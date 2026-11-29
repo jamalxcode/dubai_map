@@ -179,3 +179,4 @@
 .map3d.street .stGoName{font-weight:700}.map3d.street .stGoFig{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
 .map3d.street .stCheap{font-style:normal;font-size:10.5px;font-weight:700;color:var(--gold-ink);margin-inline-start:4px}
 @media (max-width:600px){.map3d.street .stGo ol{max-height:160px}}
+.map3d.peaks .pkNone{color:var(--oxblood);font-weight:600}

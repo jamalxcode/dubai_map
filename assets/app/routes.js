@@ -52,6 +52,9 @@
     asked = true;
     return getJSON('data/routes.json').then(d => {
       if (!d || !d.bus) throw new Error('no routes');
+      // A file missing a section still loads: that layer is simply empty.
+      d.bus.routes = d.bus.routes || []; d.bus.stops = d.bus.stops || [];
+      d.marine = d.marine || {}; d.marine.routes = d.marine.routes || []; d.marine.stations = d.marine.stations || [];
       d.bus.routes.forEach(r => { r.pts = decode(r.line); });
       d.marine.routes.forEach(r => { r.pts = decode(r.line); });
       R = d; return R;
@@ -64,7 +67,8 @@
     try { localStorage.setItem(which === 'bus' ? 'busLayer' : 'boatLayer', on ? '1' : '0'); } catch (e) { /* this visit only */ }
     if (count) countUse((which === 'bus' ? 'bus' : 'boats') + (on ? '-on' : '-off'));
     if (!on) { (which === 'bus' ? [busLayer, stopLayer] : [boatLayer]).forEach(l => l.remove()); if (pick && pick.kind === which) unpick(); credit(); return; }
-    load().then(d => { if (!d) return; if (which === 'bus') { drawBus(); busLayer.addTo(map); stopsByZoom(); } else { drawBoats(); boatLayer.addTo(map); } credit(); });
+    load().then(d => { if (!d || !(which === 'bus' ? busOn : boatOn)) return; // turned off again before the data arrived
+      if (which === 'bus') { drawBus(); busLayer.addTo(map); stopsByZoom(); } else { drawBoats(); boatLayer.addTo(map); } credit(); });
   }
   let credited = false;
   function credit() {
@@ -78,7 +82,7 @@
     busLayer.clearLayers(); stopLayer.clearLayers(); const c = C();
     for (const r of R.bus.routes) {
       const l = L.polyline(r.pts, { renderer: canvas, color: c.bus, weight: 2, opacity: 0.5, dashArray: r.intercity ? '6 5' : null, interactive: true, bubblingMouseEvents: false });
-      l.bindTooltip(T('Bus {ref}', { ref: r.ref }) + (r.name ? ': ' + r.name : ''), { sticky: true, direction: 'top' });
+      l.bindTooltip(safe(T('Bus {ref}', { ref: r.ref }) + (r.name ? ': ' + r.name : '')), { sticky: true, direction: 'top' });
       l.on('click', e => { pickRoute('bus', r); openRoute('bus', r, e.latlng); });
       busLayer.addLayer(l);
     }
@@ -93,13 +97,13 @@
     for (const r of R.marine.routes) {
       boatLayer.addLayer(L.polyline(r.pts, { renderer: canvas, color: c.casing, weight: 6, opacity: 0.85, interactive: false }));
       const l = L.polyline(r.pts, { renderer: canvas, color: c.boat, weight: 2.6, opacity: 0.95, dashArray: '7 6', bubblingMouseEvents: false });
-      l.bindTooltip(T(KIND[r.kind] || 'Ferry') + ' ' + r.ref + (r.name ? ': ' + r.name : ''), { sticky: true, direction: 'top' });
+      l.bindTooltip(safe(T(KIND[r.kind] || 'Ferry') + ' ' + r.ref + (r.name ? ': ' + r.name : '')), { sticky: true, direction: 'top' });
       l.on('click', e => { pickRoute('boat', r); openRoute('boat', r, e.latlng); });
       boatLayer.addLayer(l);
     }
     for (const s of R.marine.stations) {
       const m = L.circleMarker([s[0], s[1]], { renderer: canvas, radius: 5, weight: 2.5, color: c.boat, fillColor: c.casing, fillOpacity: 1, bubblingMouseEvents: false });
-      m.bindTooltip(name(s), { direction: 'top', offset: [0, -5] });
+      m.bindTooltip(safe(name(s)), { direction: 'top', offset: [0, -5] });
       m.on('click', () => openStop('boat', s));
       boatLayer.addLayer(m);
     }
@@ -113,9 +117,9 @@
     pickLayer.addLayer(L.polyline(r.pts, { renderer: canvas, color: c.casing, weight: 8, opacity: 0.9, interactive: false }));
     pickLayer.addLayer(L.polyline(r.pts, { renderer: canvas, color: kind === 'bus' ? c.busPick : c.boat, weight: 4.5, opacity: 1, dashArray: kind === 'boat' ? '7 6' : null, interactive: false }));
     const list = kind === 'bus' ? R.bus.stops : R.marine.stations;
-    for (const s of list) if (s[4].includes(r.ref)) {
+    for (const s of list) if ((s[4] || []).includes(r.ref)) {
       const m = L.circleMarker([s[0], s[1]], { renderer: canvas, radius: 4.5, weight: 2.5, color: kind === 'bus' ? c.busPick : c.boat, fillColor: c.casing, fillOpacity: 1, bubblingMouseEvents: false });
-      m.bindTooltip(name(s), { direction: 'top', offset: [0, -5] }); m.on('click', () => openStop(kind, s)); pickLayer.addLayer(m);
+      m.bindTooltip(safe(name(s)), { direction: 'top', offset: [0, -5] }); m.on('click', () => openStop(kind, s)); pickLayer.addLayer(m);
     }
     pickLayer.addTo(map);
   }
@@ -127,7 +131,7 @@
   const routeByRef = (kind, ref) => (kind === 'bus' ? R.bus.routes : R.marine.routes).find(r => r.ref === ref);
   const chip = (kind, ref) => '<button type="button" class="tchip rchip" data-route="' + kind + ':' + safe(ref) + '">' + safe(ref) + '</button>';
   function openRoute(kind, r, at) {
-    const n = (kind === 'bus' ? R.bus.stops : R.marine.stations).filter(s => s[4].includes(r.ref)).length;
+    const n = (kind === 'bus' ? R.bus.stops : R.marine.stations).filter(s => (s[4] || []).includes(r.ref)).length;
     const head = kind === 'bus' ? T('Bus {ref}', { ref: r.ref }) : T(KIND[r.kind] || 'Ferry') + ' ' + r.ref;
     const html = '<span class="t">' + safe(head) + '</span>' + (r.name ? '<p>' + safe(r.name) + '</p>' : '') +
       '<p class="muted">' + (kind === 'bus' ? T('{n} stops', { n: n }) : T('{n} stations', { n: n })) + (r.intercity ? ' · ' + T('Intercity') : '') + '</p>' + feedNote();
@@ -135,7 +139,7 @@
   }
   function openStop(kind, s) {
     const html = '<span class="t">' + safe(name(s)) + '</span>' +
-      (s[4].length ? '<p>' + (kind === 'bus' ? T('Buses here') : T('Boats here')) + '</p><p class="tlines">' + s[4].map(ref => chip(kind, ref)).join(' ') + '</p>'
+      ((s[4] || []).length ? '<p>' + (kind === 'bus' ? T('Buses here') : T('Boats here')) + '</p><p class="tlines">' + s[4].map(ref => chip(kind, ref)).join(' ') + '</p>'
         + (kind === 'boat' ? '<ul class="tnear">' + s[4].map(ref => { const r = routeByRef('boat', ref); return r ? '<li><b>' + safe(T(KIND[r.kind] || 'Ferry') + ' ' + ref) + '</b> ' + safe(r.name) + '</li>' : ''; }).join('') + '</ul>' : '')
         : '') + feedNote();
     clearFocus(); L.popup({ maxWidth: 300 }).setLatLng([s[0], s[1]]).setContent(html).openOn(map); countUse(kind === 'bus' ? 'bus-stop' : 'boat-station');

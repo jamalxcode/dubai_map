@@ -90,6 +90,4 @@ def same_data(name, obj):
 
 
 def write(name, obj):
-    with open(os.path.join(store.DATA, name), "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
-        f.write("\n")
+    store.write_text(os.path.join(store.DATA, name), json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n")

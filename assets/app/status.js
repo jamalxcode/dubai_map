@@ -226,11 +226,13 @@
     return out.length;
   }
 
-  function overall(nAlerts, runs, st, nNeeds) {
+  // blind: GitHub's API couldn't be read (60 requests an hour per address without signing in), so failed pulls and open
+  // alerts are unknown: never "All fine" then.
+  function overall(nAlerts, runs, st, nNeeds, blind) {
     const last = runs[0];
     const bad = nAlerts > 0 || (last && last.ok && last.ok !== 'success') || (st && st.backup);
-    $('overall').textContent = bad ? T('Needs a look') : T('All fine');
-    $('overall').className = 'num ' + (bad ? 'bad' : 'good');
+    $('overall').textContent = bad ? T('Needs a look') : blind ? T("Couldn't check GitHub just now") : T('All fine');
+    $('overall').className = 'num ' + (bad ? 'bad' : blind ? '' : 'good');
     $('overallCap').textContent = [nAlerts ? T('{n} open alerts', { n: nAlerts }) : last ? T('Last pull {t}', { t: kuwait(last.at) }) : '',
       nNeeds ? T('{n} things need you', { n: nNeeds }) : ''].filter(Boolean).join(' · ');
   }
@@ -288,7 +290,7 @@
     const runs = recentRuns(gh, log);
     pubHours(state);
     const nNeeds = needs(st, state || (meta && meta.state), issues, runs, branches, ho);
-    overall(alerts(issues), runs, st, nNeeds);
+    overall(alerts(issues), runs, st, nNeeds, gh == null || issues == null);
     window.statusState = 'ready';
   }
   main().catch(e => { $('overall').textContent = T('Unavailable'); $('overallCap').textContent = String(e && e.message || e); window.statusState = 'error'; });

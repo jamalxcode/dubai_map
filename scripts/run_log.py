@@ -58,8 +58,7 @@ def append(path, line, keep=KEEP):
     except OSError:
         lines = []
     lines.append(json.dumps(line, sort_keys=True))
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines[-keep:]) + "\n")
+    store.write_text(path, "\n".join(lines[-keep:]) + "\n")
 
 
 def publication_hours(state):

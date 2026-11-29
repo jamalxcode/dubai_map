@@ -140,7 +140,8 @@ jobs:
 
   deploy:
     needs: pull
-    if: needs.pull.outputs.changed == 'true'
+    # Saved rents are deployed even if a later step of the pull (the inbox clean-up) failed.
+    if: ${{ !cancelled() && needs.pull.outputs.changed == 'true' }}
     permissions:
       contents: read
       pages: write
@@ -153,7 +154,7 @@ jobs:
     needs: [guard, pull]
     if: ${{ !cancelled() && needs.guard.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45  # the steps' own limits add up to 30; room for checkout, loading and saving
     outputs:
       changed: ${{ steps.save.outputs.changed }}
     steps:
@@ -179,6 +180,8 @@ jobs:
       - name: "Hotel and holiday home price history (each area's median a night, one snapshot a day, never deleted)"
         continue-on-error: true  # a history gap is listed on the status page, never a reason to stop the build
         run: python3 collector/stay_history.py
+      - name: Check the stay files before saving (each parses; the price history is never shorter)
+        run: python3 scripts/check_stays.py
       - name: Save the stay prices (data branch; nothing is saved if nothing changed)
         id: save
         run: |

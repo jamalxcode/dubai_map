@@ -7,13 +7,15 @@ const median=xs=>{if(!xs.length)return null;const s=[...xs].sort((a,b)=>a-b),i=s
 const BANDS=['var(--b1)','var(--b2)','var(--b3)','var(--b4)','var(--b5)','var(--b6)']; // the price key, low to high
 // Motion through the browser's own Web Animations (no library since 29 Nov; none with reduced motion). anim() plays
 // keyframes on one element; "from" animations hold their first frame through the delay and leave no style behind.
-const FX=!!Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FX=!!Element.prototype.animate&&!!window.Animation&&'finished' in Animation.prototype&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE={out1:'cubic-bezier(.25,.46,.45,.94)',out2:'cubic-bezier(.25,.46,.45,.94)',out3:'cubic-bezier(.215,.61,.355,1)',in3:'cubic-bezier(.55,.055,.675,.19)',io3:'cubic-bezier(.645,.045,.355,1)'};
 const MOVING=new Set();
 function anim(el,frames,o={}){const a=el.animate(frames,{duration:(o.d||.4)*1000,delay:(o.delay||0)*1000,easing:o.e||EASE.out3,fill:o.fill||'backwards'});
   MOVING.add(a);const done=()=>MOVING.delete(a);a.finished.then(done,done);return a}
 const stagger=(els,frames,o,each)=>[...els].map((el,i)=>anim(el,frames,Object.assign({},o,{delay:(o.delay||0)+i*each})));
 window.motionBusy=()=>MOVING.size>0;
+// Media query changes: Safari before 14 has only addListener.
+const onMQ=(q,f)=>q.addEventListener?q.addEventListener('change',f):q.addListener(f);
 const TYPES=[['homes',T('Homes')],['flat',T('Flats')],['studio',T('Studios')],['villa',T('Villas')],['commercial',T('Commercial')],['all',T('Everything')]];
 const KIND_IN={homes:['flat','studio','villa'],flat:['flat'],studio:['studio'],villa:['villa'],commercial:['commercial'],all:null};
 
@@ -191,7 +193,7 @@ const CHIP_MQ=matchMedia('(max-width:860px)');
 function placeViews(){const v=viewCtl.getContainer().querySelector('.views')||viewChips.querySelector('.views');if(!v)return;
   if(CHIP_MQ.matches){if(v.parentNode!==viewChips)viewChips.append(v)}else if(v.parentNode!==viewCtl.getContainer())viewCtl.getContainer().prepend(v);
   viewChips.hidden=!CHIP_MQ.matches;fitViewBar()}
-placeViews();CHIP_MQ.addEventListener('change',placeViews);
+placeViews();onMQ(CHIP_MQ,placeViews);
 // Phones: the map credits fold behind an "i" button (two wrapped lines of credits covered the map's bottom);
 // one tap shows them in full. Wide screens show them as always.
 L.Control.Credits=L.Control.extend({options:{position:'bottomright'},onAdd(){
@@ -367,7 +369,7 @@ function drawTransit(){
   for(const s of TRANSIT.stations){const lines=TRANSIT.lines.filter(l=>s.lines.includes(l.id)),swap=lines.length>1,tram=s.kind==='tram';
     const base={radius:swap?6:tram?3.6:4.5,weight:swap?3:2.2};
     const m=add(L.circleMarker([s.lat,s.lng],{pane:'transit',radius:base.radius,weight:base.weight,color:lines[0]?lineColour(lines[0]):casing,fillColor:casing,fillOpacity:1,className:'tstop'}),base)
-      .bindTooltip(stationName(s)+' · '+lines.map(lineName).join(' / '),{direction:'top',offset:[0,-6]});
+      .bindTooltip(safe(stationName(s)+' · '+lines.map(lineName).join(' / ')),{direction:'top',offset:[0,-6]});
     m.on('click',()=>openStation(s))}
   sizeTransit();
 }
@@ -502,10 +504,13 @@ function renderCompare(fresh){if(!CMP)return;
 }
 // Motion (Web Animations; none with reduced motion): the panel slides in once, the two rents roll up like the header's
 // figure (our version of React Bits' Counter), then the rows settle and their bars grow out from the centre.
+// Only a new pair (or home) plays: redraws for the budget, the currency or late data just show the figures.
+let cmpKey='';
 function animateCompare(fresh){
+  const key=CMP?CMP.a.label+'|'+CMP.b.label+'|'+$('unit').value+'|'+CUR.code:'',again=!fresh&&key===cmpKey;cmpKey=key;
   const big=[...cmpPanel.querySelectorAll('.vsBig')];
-  for(const el of big){const v=+el.dataset.v;if(v)odometer(el,v,'AED ')}
-  if(!FX)return;
+  for(const el of big){const v=+el.dataset.v;if(v){odometer(el,v,'AED ');if(again)el.querySelectorAll('.strip').forEach(s=>{if(s._a)s._a.finish()})}}
+  if(!FX||again)return;
   if(fresh)anim(cmpPanel,[{transform:SHEET_MQ.matches?'translateY(40px)':'translateX(24px)',opacity:0},{transform:'none',opacity:1}],{d:.42});
   // The same sequence as before: sides from 0.12 s, rows as they finish, bars growing as the rows land.
   const sides=cmpPanel.querySelectorAll('.vsSide,.vsMid,.vsVerdict'),rows=cmpPanel.querySelectorAll('.vsRow'),bars=cmpPanel.querySelectorAll('.vsBars i');
@@ -521,7 +526,9 @@ cmpPanel.addEventListener('click',async e=>{const t=e.target;
   const f=t.closest('[data-focus]');if(f){const x=byLabel(f.dataset.focus);closeCompare();if(x)focusArea(x);return}
   const sh=t.closest('[data-cmp-share]');if(sh){let ok=false;try{await navigator.clipboard.writeText(location.href);ok=true}catch(_){}sh.textContent=ok?T('Link copied'):location.href;countUse('compare-share')}});
 L.DomEvent.disableClickPropagation(cmpPanel);L.DomEvent.disableScrollPropagation(cmpPanel);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(CMP||CMP_PICK)&&!document.querySelector('.areaSheet:not([hidden])'))closeCompare()});
+// Street, 3D and Peaks close on Escape themselves; what is open underneath stays.
+const overlayOpen=()=>!!document.querySelector('.map3d');
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlayOpen()&&(CMP||CMP_PICK)&&!document.querySelector('.areaSheet:not([hidden])'))closeCompare()});
 map.on('click',()=>{if(CMP_PICK)return;if(CMP)closeCompare()});
 window.startCompare=startCompare;
 // Hotels (the collaborator: "a hotels option where rent and sale price are"). A fourth view on the map's bar, shown
@@ -549,21 +556,21 @@ function loadHotels(){
   getJSON('data/hotels.json').then(d=>{if(!d||!(d.hotels||[]).length)return;
     HOTELS=d.hotels.map((h,i)=>({i,name:h[0],name_ar:h[1],kind:h[2],stars:h[3],lat:h[4],lng:h[5]}));attachPrices();
     const sel=$('metric');if(![...sel.options].some(o=>o.value==='hotels')){const o=document.createElement('option');o.value='hotels';o.textContent=T('Hotels');sel.append(o)}
-    if(new URLSearchParams(location.search).get('view')==='hotels')sel.value='hotels';
+    if(new URLSearchParams(location.search).get('view')==='hotels'){sel.value='hotels';swapRange()}
     syncViews();if(sel.value==='hotels')draw()}).catch(()=>{});
   getJSON('data/hotel_stats.json').then(d=>{HOTEL_STATS=d&&d.latest?d:null;if($('metric').value==='hotels')draw()}).catch(()=>{});
 }
 // Prices for places to stay (hotels, holiday homes): one small file the deploy writes (scripts/stays_page.py), else
 // (local runs) the three full files, each read once. Loaded when the browser is idle after the map is drawn, or at once
 // when the visitor asks for a stays view or a shared hotel or holiday home; the Rent view doesn't wait for them.
-let staysP=null;
+let staysP=null,staysDone=false;
 function loadStays(){if(staysP)return staysP;
   const full=()=>Promise.all(['hotel_prices','serp_stays','holiday_homes'].map(n=>getJSON('data/'+n+'.json').catch(()=>null))).then(([hotel_prices,serp,homes])=>({hotel_prices,serp,homes}));
   staysP=getJSON('data/stays.json').catch(full).then(d=>{
     if(d.hotel_prices&&(d.hotel_prices.hotels||[]).length)HOTEL_PRICES=d.hotel_prices;
     if(d.serp&&((d.serp.hotels||[]).length||(d.serp.homes||[]).length))SERP=d.serp;
     attachPrices();applyHomes(d.homes,d.serp);if($('metric').value==='hotels')draw();
-    if(window.funRefresh)funRefresh()}).catch(()=>{});
+    if(window.funRefresh)funRefresh()}).catch(()=>{}).finally(()=>{staysDone=true});
   return staysP}
 function staysSoon(){const q=new URLSearchParams(location.search),o=q.get('open')||'';
   if(STAY(q.get('view')||'')||/^[hs]:/.test(o)||STAY($('metric').value))return loadStays();
@@ -581,7 +588,7 @@ function drawHotels(){hotelLayer.clearLayers();if(!HOTELS||$('metric').value!=='
   for(const h of HOTELS){const r=h.stars>=5?4.5:h.stars>=4?4:3.2;if(priced&&!h.price&&!near)continue;
     L.circleMarker([h.lat,h.lng],priced&&!h.price?{pane:'transit',radius:2.6,weight:1.3,color:dark?'#CFC6B8':'#8A7F72',fillColor:dark?'#2B2118':'#F6F1E7',fillOpacity:1,className:'hdot none'}
       :{pane:'transit',radius:r,weight:1.4,color:dark?'#F6F1E7':'#521825',fillColor:'#C9A227',fillOpacity:1,className:'hdot'})
-      .bindTooltip(hotelName(h)+(h.stars?' · '+'★'.repeat(Math.round(h.stars)):'')+(h.price?' · '+T('AED {v} a night',{v:fmt(h.price)}):''),{direction:'top',offset:[0,-4]})
+      .bindTooltip(safe(hotelName(h)+(h.stars?' · '+'★'.repeat(Math.round(h.stars)):'')+(h.price?' · '+T('AED {v} a night',{v:fmt(h.price)}):'')),{direction:'top',offset:[0,-4]})
       .on('click',()=>openHotel(h)).addTo(hotelLayer)}
   hotelLayer.addTo(map)}
 function openHotel(h){
@@ -660,7 +667,7 @@ function applyHomes(d,g){if(HOMES)return;{
   if(!rows.length)return;HOMES_DATA=d||g;
   HOMES=rows.map(([r,src],i)=>({i,src,name:r[0],lat:r[1],lng:r[2],price:r[3],priceN:r[4],priceLo:r[5],priceHi:r[6],priceAt:r[7],rating:r[8],reviews:r[9],url:r[10]}));HOME_BY=null;
   const sel=$('metric');if(![...sel.options].some(o=>o.value==='homes')){const o=document.createElement('option');o.value='homes';o.textContent=T('Holiday homes');sel.append(o)}
-  if(new URLSearchParams(location.search).get('view')==='homes')sel.value='homes';
+  if(new URLSearchParams(location.search).get('view')==='homes'){sel.value='homes';swapRange()}
   syncViews();if(sel.value==='homes')draw()}}
 function homesBy(){if(!HOME_BY&&HOMES){HOME_BY=new Map();const lab=Transit.assign(HOMES,AREAS.filter(a=>a.lat!=null),outlinesByLabel());
   HOMES.forEach((h,i)=>{h.area=lab[i];if(!lab[i])return;const g=HOME_BY.get(lab[i])||{n:0,list:[],prices:[]};g.n++;g.list.push(h);g.prices.push(h.price);HOME_BY.set(lab[i],g)});
@@ -720,7 +727,7 @@ function stayTrend(kind,label,chartOnly,noteOnly){
   const what=kind==='homes'?T('Typical holiday home price a night'):T('Typical hotel price a night');
   if(pts.length<3)return chartOnly?'':'<p class="muted trendNote"><small>'+T('Price history kept since {d}: a trend line appears after a few days.',{d:safe(niceDate(days[0].d))})+'</small></p>';
   if(noteOnly)return '';
-  const last=pts.at(-1),cut=new Date(new Date(last.d)-TREND_DAYS*864e5).toISOString().slice(0,10),base=[...pts].reverse().find(p=>p.d<=cut);
+  const last=pts[pts.length-1],cut=new Date(new Date(last.d)-TREND_DAYS*864e5).toISOString().slice(0,10),base=[...pts].reverse().find(p=>p.d<=cut);
   const chg=base&&base.n>=TREND_MIN&&last.n>=TREND_MIN?Math.round((last.v-base.v)/base.v*100):null;
   const out='<div class="trend"><small>'+T('{what}, {a} to {b}',{what,a:pts[0].m,b:last.m})+(chg!=null?' · <b class="'+(chg>0?'up':chg<0?'down':'')+'">'+T('{sign}{v}% since {d}',{sign:chg>0?'+':'',v:chg,d:base.m})+'</b>':'')+'</small>'+
     chart(pts,{label:what,stroke:'var(--gold-ink)'})+'</div>';
@@ -974,13 +981,13 @@ function chart(pts,{label,stroke,h=40}){
 }
 function spark(monthly){
   const pts=(monthly||[]).filter(m=>m.median).map(m=>({m:m.m,v:m.median}));if(pts.length<3)return '';
-  return chart(pts,{label:T('Monthly median rent'),stroke:'#C9A227'})+'<br><small>'+safe(T('Monthly median, {a} to {b}',{a:pts[0].m,b:pts.at(-1).m}))+'</small><br>';
+  return chart(pts,{label:T('Monthly median rent'),stroke:'#C9A227'})+'<br><small>'+safe(T('Monthly median, {a} to {b}',{a:pts[0].m,b:pts[pts.length-1].m}))+'</small><br>';
 }
 // Sale price per sq ft, month by month (Dubai Data, months with at least 5 sales), and the change on a year ago.
 function saleTrend(a){
   const t=a.sale_trend||[];if(t.length<6)return '';
   const yoy=a.sale_yoy;
-  return '<div class="trend"><small>'+T('Sale price per sq ft, {a} to {b}',{a:t[0].m,b:t.at(-1).m})+(yoy!=null?' · <b class="'+(yoy>0?'up':yoy<0?'down':'')+'">'+T('{sign}{v}% on a year ago',{sign:yoy>0?'+':'',v:yoy})+'</b>':'')+'</small>'+
+  return '<div class="trend"><small>'+T('Sale price per sq ft, {a} to {b}',{a:t[0].m,b:t[t.length-1].m})+(yoy!=null?' · <b class="'+(yoy>0?'up':yoy<0?'down':'')+'">'+T('{sign}{v}% on a year ago',{sign:yoy>0?'+':'',v:yoy})+'</b>':'')+'</small>'+
     chart(t.map(x=>({m:x.m,v:x.psf})),{label:T('Sale price per sq ft, monthly'),stroke:'var(--gold-ink)'})+'</div>';
 }
 // Notes from our own history (history.py) and the cross-checks: change since an earlier publication,
@@ -1187,7 +1194,7 @@ function animateWide(on){
     // side (and back); nothing is resized or redrawn while it plays.
     const sign=root.dir==='rtl'?1:-1,W=on?pane.getBoundingClientRect().width:0;
     const play=(from,to,then)=>{pane.style.willChange='transform';const a=anim(pane,[{transform:from},{transform:to}],{d:.45,e:EASE.io3,fill:'forwards'});wideAnim=a;
-      a._then=()=>{pane.style.willChange='';then()};a.onfinish=()=>{if(wideAnim===a)wideAnim=null;a._then();a.cancel()}};
+      a._on=on;a._then=()=>{pane.style.willChange='';then()};a.onfinish=()=>{if(wideAnim===a)wideAnim=null;a._then();a.cancel()}};
     if(on)play('translateX(0)','translateX('+sign*W+'px)',()=>setWide(true,true));
     else{setWide(false,true,true);const w=pane.getBoundingClientRect().width;play('translateX('+sign*w+'px)','translateX(0)',()=>{if(LABEL.metric)renderLabels()})}
     return;
@@ -1197,16 +1204,17 @@ function animateWide(on){
   const box=`inset(${Math.max(0,r.top)}px ${Math.max(0,vw-r.right)}px ${Math.max(0,vh-r.bottom)}px ${Math.max(0,r.left)}px round 12px)`,full='inset(0px 0px 0px 0px round 0px)';
   if(on){wrap._from=r;wrap.parentNode.style.minHeight=r.height+'px'; // the page keeps its place under the map
     setWide(true,false);
-    const a=anim(wrap,[{clipPath:box},{clipPath:full}],{d:.42,e:EASE.out3,fill:'none'});wideAnim=a;a._then=()=>{};a.onfinish=()=>{if(wideAnim===a)wideAnim=null};
+    const a=anim(wrap,[{clipPath:box},{clipPath:full}],{d:.42,e:EASE.out3,fill:'none'});wideAnim=a;a._on=true;a._then=()=>{};a.onfinish=()=>{if(wideAnim===a)wideAnim=null};
   }else{
-    const a=anim(wrap,[{clipPath:full},{clipPath:box}],{d:.36,e:EASE.in3,fill:'forwards'});wideAnim=a;
+    const a=anim(wrap,[{clipPath:full},{clipPath:box}],{d:.36,e:EASE.in3,fill:'forwards'});wideAnim=a;a._on=false;
     a._then=()=>{wrap.parentNode.style.minHeight='';setWide(false,false)};a.onfinish=()=>{if(wideAnim===a)wideAnim=null;a._then();a.cancel()};
   }
 }
-wideBtn.addEventListener('click',()=>{const on=!isWide();animateWide(on);countUse(on?'map-wide':'map-narrow')});
+const wideTarget=()=>wideAnim&&wideAnim._on!=null?wideAnim._on:isWide();
+wideBtn.addEventListener('click',()=>{const on=!wideTarget();animateWide(on);countUse(on?'map-wide':'map-narrow')});
 // Full screen on a narrow screen never carries over to the two-pane layout, and vice versa.
-WIDE_MQ.addEventListener('change',()=>{let saved=null;try{saved=localStorage.getItem('mapWide')}catch(e){}setWide(WIDE_MQ.matches&&saved==='1',false)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&isWide()&&!WIDE_MQ.matches&&!document.querySelector('.areaSheet:not([hidden])'))animateWide(false)});
+onMQ(WIDE_MQ,()=>{if(wideAnim){const a=wideAnim;wideAnim=null;a.onfinish=null;a.cancel();const pn=document.querySelector('.pane');if(pn)pn.style.willChange='';map.getContainer().parentNode.parentNode.style.minHeight=''}let saved=null;try{saved=localStorage.getItem('mapWide')}catch(e){}setWide(WIDE_MQ.matches&&saved==='1',false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlayOpen()&&wideTarget()&&!WIDE_MQ.matches&&!document.querySelector('.areaSheet:not([hidden])'))animateWide(false)});
 (()=>{let saved=null;try{saved=localStorage.getItem('mapWide')}catch(e){}if(WIDE_MQ.matches&&saved==='1')map.whenReady(()=>setWide(true,false));else paintWide()})();
 // Re-lay out and pan an open breakdown after its content changed size (photos arriving): Leaflet only
 // checks the size when content is set through it.
@@ -1253,7 +1261,7 @@ map.on('popupopen',async e=>{
 });
 map.on('popupclose',e=>{if(e.popup===sheetPopup)closeSheet(true)});
 map.on('click',()=>closeSheet());
-SHEET_MQ.addEventListener('change',()=>closeSheet());
+onMQ(SHEET_MQ,()=>closeSheet());
 
 // Photo viewer: a photo from an area's breakdown, large, with its author and licence and a link to its
 // Commons page; swipe or use the arrows for the others; Escape or × closes it. Phones and desktop.
@@ -1290,7 +1298,7 @@ document.addEventListener('click',e=>{
 });
 addEventListener('keydown',e=>{
   if(viewer&&!viewer.hidden){if(e.key==='Escape'){e.stopPropagation();closeViewer()}else if(e.key==='ArrowRight')showPhoto(vAt+(T.lang==='ar'?-1:1));else if(e.key==='ArrowLeft')showPhoto(vAt+(T.lang==='ar'?1:-1));return}
-  if(e.key==='Escape'){closeSheet();
+  if(e.key==='Escape'&&!overlayOpen()){closeSheet();
     // A focused area's breakdown on a computer: Escape closes it and gives the map back; focus returns to its label.
     if(FOCUS&&focusPopup&&map.hasLayer(focusPopup)){const lab=FOCUS.label;map.closePopup(focusPopup);
       const el=[...document.querySelectorAll('.rl[data-area]')].find(x=>x.dataset.area===lab);if(el)el.focus({preventScroll:true})}}
@@ -1350,7 +1358,8 @@ function openFromURL(){const o=new URLSearchParams(location.search).get('open');
   const tryOpen=()=>{
     if(k==='a'){const a=byLabel(key);if(a&&a.lat!=null){focusArea(a);openDone=true;return}}
     else{const list=k==='h'?HOTELS:HOMES,h=(list||[]).find(x=>x.name+'|'+x.lat+'|'+x.lng===key);
-      if(h){map.setView([h.lat,h.lng],16,{animate:false});(k==='h'?openHotel:openHome)(h);openDone=true;return}}
+      // A hotel's card waits for the prices (or 8 s), so it opens with its price, not without.
+      if(h&&(k!=='h'||staysDone||Date.now()-t0>8000)){map.setView([h.lat,h.lng],16,{animate:false});(k==='h'?openHotel:openHome)(h);openDone=true;return}}
     if(Date.now()-t0<12000)setTimeout(tryOpen,300);else openDone=true}; // not found (renamed or gone): the map just opens
   setTimeout(tryOpen,400)}
 function readURL(){
@@ -1358,7 +1367,10 @@ function readURL(){
   if(q.get('at')&&document.referrer&&!document.referrer.startsWith(location.origin))countUse('map-link-opened'); // a shared map link, from elsewhere
   if(v&&[...$('metric').options].some(o=>o.value===v))$('metric').value=v;
   const mx=+q.get('max'),mn=+q.get('min'); // a budget from a link (the landing pages: "1-bed under AED 60,000")
-  if(mx>0)$('max').value=String(mx);if(mn>0)$('min').value=String(mn);
+  // A Hotels or Holiday homes link whose view isn't on the bar yet (its data comes later): the budget is a nightly one,
+  // kept for that view (swapRange puts it in the boxes when the view opens), never read as a yearly rent.
+  if(STAY(v||'')&&$('metric').value!==v){RANGES.stay={min:mn>0?String(mn):'',max:mx>0?String(mx):''}}
+  else{if(mx>0)$('max').value=String(mx);if(mn>0)$('min').value=String(mn)}
   if(mx>0||mn>0)document.querySelector('.f-range').open=true; // a shared budget shows its boxes
   if(at.length===3&&at.every(isFinite)&&Math.abs(at[0]-25.1)<1&&Math.abs(at[1]-55.3)<1.2)setVisView([at[0],at[1]],Math.min(18,Math.max(8,at[2])));
   if(h){const [k,u='']=h.split(':');if([...$('home').options].some(o=>o.value===k+'|'+u)){
@@ -1578,7 +1590,7 @@ function paintToggle(){const dark=document.documentElement.dataset.theme==='dark
 function setTheme(t,save){document.documentElement.dataset.theme=t;if(save)try{localStorage.setItem('theme',t)}catch(e){}paintToggle();if(transitOn)drawTransit();if(HOTELS)drawHotels();if(HOMES)drawHomes();if(CMP)drawCompare();restyleBase();
   if(LABEL.metric)renderLabels()}
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let saved;try{saved=localStorage.getItem('theme')}catch(_){}if(!saved)setTheme(e.matches?'dark':'light',false)});
+onMQ(matchMedia('(prefers-color-scheme: dark)'),e=>{let saved;try{saved=localStorage.getItem('theme')}catch(_){}if(!saved)setTheme(e.matches?'dark':'light',false)});
 paintToggle();
 // The base map comes after the rent data, and only once the map is on (or near) the screen: on phones the map
 // sits below the first screen, so MapLibre (1 MB) isn't fetched by visitors who never scroll to it.

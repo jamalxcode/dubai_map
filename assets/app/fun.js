@@ -53,10 +53,14 @@
     FACTS = facts();
     const s = FACTS.map(f => f.id).join() + '|' + T.lang + '|' + (STAY($('metric').value) ? 'stay' : 'rent');
     if (s === sig) return; sig = s;
+    const keep = $('guessBox'), act = strip.contains(document.activeElement) ? document.activeElement : null;
+    const actSel = act ? [...act.attributes].filter(x => /^data-/.test(x.name)).map(x => '[' + x.name + '="' + CSS.escape(x.value) + '"]').join('') : '';
     strip.innerHTML = '<div class="funHead"><h2>' + T('Dubai right now') + '</h2>' + tipsHtml() + '</div><div class="funChips">' +
       FACTS.map((f, i) => '<button type="button" class="funChip" data-fact="' + i + '">' + safe(f.txt) + '</button>').join('') +
       '<button type="button" class="funChip act" data-tour>' + T('Take the 60-second tour') + '</button>' +
       '<button type="button" class="funChip act" data-guess>' + T('Guess the rent') + '</button></div><div class="guessBox" id="guessBox" hidden></div>';
+    if (keep) strip.querySelector('#guessBox').replaceWith(keep); // a guess in progress stays
+    if (actSel) { const el = strip.querySelector(actSel); if (el) el.focus({ preventScroll: true }); }
   }
   strip.addEventListener('click', e => {
     const f = e.target.closest('[data-fact]'); if (f) { const x = FACTS[+f.dataset.fact]; if (x) { countUse('fact', x.id); x.go(); scrollToMap(); } return; }
@@ -131,7 +135,8 @@
     }
     return out.slice(0, 6);
   }
-  function startTour() { TOUR = { list: stops(), i: 0 }; if (!TOUR.list.length) return; countUse('tour'); scrollToMap(); map.closePopup(); showStop(); }
+  let tourFrom = null;
+  function startTour() { tourFrom = document.activeElement; TOUR = { list: stops(), i: 0 }; if (!TOUR.list.length) return; countUse('tour'); scrollToMap(); map.closePopup(); showStop(); }
   function showStop() {
     const st = TOUR.list[TOUR.i], n = TOUR.list.length;
     pickView(st.view); map.flyTo([st.a.lat, st.a.lng], 14, { duration: FX ? 1.2 : 0, animate: FX });
@@ -142,7 +147,8 @@
       '<button type="button" class="link" data-tour-open>' + T('Open this area') + '</button><button type="button" class="funX" data-tour-end aria-label="' + safe(T('End the tour')) + '">×</button></p>';
     tourBox.querySelector('.btn').focus({ preventScroll: true });
   }
-  function endTour() { TOUR = null; tourBox.hidden = true; }
+  function endTour() { TOUR = null; tourBox.hidden = true;
+    const back = tourFrom && document.contains(tourFrom) ? tourFrom : strip.querySelector('[data-tour]'); tourFrom = null; if (back) back.focus({ preventScroll: true }); }
   tourBox.addEventListener('click', e => {
     if (!TOUR) return;
     if (e.target.closest('[data-tour-next]')) { TOUR.i++; showStop(); } else if (e.target.closest('[data-tour-back]')) { TOUR.i--; showStop(); }
@@ -192,7 +198,7 @@
   const SL_MQ = matchMedia('(max-width:860px)'), slHome = slider.getContainer().parentNode;
   function placeSlider() { const el = slider.getContainer(), chips = document.querySelector('.viewChips');
     if (SL_MQ.matches && chips) { if (el.parentNode !== chips) chips.after(el); el.classList.add('out'); } else if (el.parentNode !== slHome) { slHome.append(el); el.classList.remove('out'); } }
-  placeSlider(); SL_MQ.addEventListener('change', placeSlider);
+  placeSlider(); onMQ(SL_MQ, placeSlider);
   let RANGE = null;
   function syncSlider(metric) {
     const el = slider.getContainer(), stay = STAY(metric), on = metric === 'median' || (stay && stayPriced(metric));
@@ -328,7 +334,9 @@
   btn3d.addEventListener('click', e => { e.preventDefault(); m3 ? close3d() : open3d(); });
   function open3d() {
     if (!canGL()) return;
+    if (m3) close3d();
     if (window.closeStreet) closeStreet();
+    if (typeof closePeaks === 'function' && mP) closePeaks();
     box3 = document.createElement('div'); box3.className = 'map3d';
     box3.innerHTML = '<div class="m3" id="m3"></div><button type="button" class="btn primary m3x">' + T('Back to 2D') + '</button><p class="m3n">' + T('Drag with two fingers or right-click to turn and tilt.') + '</p>';
     document.querySelector('.mapWrap').append(box3);
@@ -516,7 +524,10 @@
   }
   addEventListener('keydown', e => { if (e.key === 'Escape' && mP) closePeaks(); });
   // Switching the view (or the home) while Peaks is open redraws the mountains for it, from the same spot.
-  const redrawPeaks = () => { if (!mP) return; const c = mP.getCenter(), z = mP.getZoom(), b = mP.getBearing(), pt = mP.getPitch();
+  const redrawPeaks = () => { if (!mP) return;
+    if (!buildSurface($('unit').value, peakMetric())) { const k = boxP && boxP.querySelector('.pkKey');
+      if (k && !k.querySelector('.pkNone')) k.insertAdjacentHTML('afterbegin', '<small class="pkNone">' + T('Too few areas have this figure for mountains; still showing the last one.') + '</small>'); return; }
+    const c = mP.getCenter(), z = mP.getZoom(), b = mP.getBearing(), pt = mP.getPitch();
     closePeaks(); map.setView([c.lat, c.lng], Math.round(z), { animate: false }); openPeaks(); if (mP) mP.jumpTo({ center: c, zoom: z, bearing: b, pitch: pt }); };
   $('metric').addEventListener('change', () => setTimeout(redrawPeaks, 0));
   $('home').addEventListener('change', () => setTimeout(redrawPeaks, 0));
@@ -526,7 +537,7 @@
   let tries = 0;
   (function wait() {
     if (window.atlasState === 'ready' && AREAS.length) { renderStrip(); if (++tries < 30) setTimeout(wait, 1000); }
-    else setTimeout(wait, 300);
+    else if (window.atlasState !== 'error') setTimeout(wait, 300);
   })();
   window.funRefresh = () => { sig = ''; renderStrip(); };
   $('metric').addEventListener('change', () => renderStrip()); // tips follow the view

@@ -79,7 +79,9 @@
     return keep === '' && allHomes ? '' : units.some(u => u.u === keep) ? keep : (units[0] ? units[0].u : '');
   }
 
-  const rentValue = () => { const n = parseInt(el('ckRent').value.replace(/[^\d]/g, ''), 10); return n > 0 ? n : null; };
+  // Arabic-Indic and Persian digits count too (an Arabic keyboard types ٧٥٠٠٠).
+  const latinDigits = s => String(s || '').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x0660).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x06F0);
+  const rentValue = () => { const n = parseInt(latinDigits(el('ckRent').value).replace(/[^\d]/g, ''), 10); return n > 0 ? n : null; };
 
   /** Resolve the typed area. Returns the area, or null after showing suggestions. */
   function resolveArea(text) {
@@ -229,7 +231,7 @@
     }).join('');
     box.innerHTML = `
       ${store.saved.length ? `<h3>${T('My areas')}</h3><ul class="mine-list">${savedHtml}</ul>` : ''}
-      ${recent.length ? `<div class="mine-recent"><span class="muted">${T('Recent:')}</span> ${recent.map(h => `<button type="button" class="chip" data-area="${esc(h.area)}" data-unit="${esc(h.unit)}">${esc(h.area)}${h.unit ? ' · ' + esc(US(h.unit)) : ''}</button>`).join('')}
+      ${recent.length ? `<div class="mine-recent"><span class="muted">${T('Recent:')}</span> ${recent.map(h => `<button type="button" class="chip" data-area="${esc(h.area)}" data-unit="${esc(h.unit)}">${esc(T.place(h.area))}${h.unit ? ' · ' + esc(US(h.unit)) : ''}</button>`).join('')}
         <button type="button" class="link" data-act="clear-history">${T('Clear')}</button></div>` : ''}
       <details class="mine-settings">
         <summary>${T('Reminders and your saved data')}</summary>
@@ -265,7 +267,7 @@
     let i = RI.isSaved(store, current.area.label, current.unit);
     if (i < 0) { saveCurrent(); i = RI.isSaved(store, current.area.label, current.unit); }
     const s = store.saved[i];
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); // the visitor's own date, not UTC's
     el('ckRemindHere').innerHTML = `
       <form class="ck-remind" id="ckRemindForm">
         <label class="field">${T('My lease renews on')}<input type="date" id="ckRenews" min="${today}" value="${s.renews || ''}" required></label>
@@ -317,7 +319,7 @@
     if (!store.seenThrough || !isReturning) { store.seenThrough = THROUGH; save(); return; }
     const w = RI.whatsNew(store, THROUGH, BY_LABEL);
     if (!w || !store.prefs.whatsNew) { if (w) { store.seenThrough = THROUGH; save(); } return; }
-    const items = w.changes.slice(0, 4).map(c => `<li><button type="button" class="link" data-area="${esc(c.area)}" data-unit="${esc(c.unit)}">${esc(c.area)}${c.unit ? ' · ' + esc(US(c.unit)) : ''}</button>: ${aed(c.to)} <small class="${c.pct > 0 ? 'up' : 'down'}">${T('{sign}{pct}% since you saved it', { sign: c.pct > 0 ? '+' : '', pct: c.pct })}</small></li>`).join('');
+    const items = w.changes.slice(0, 4).map(c => `<li><button type="button" class="link" data-area="${esc(c.area)}" data-unit="${esc(c.unit)}">${esc(T.place(c.area))}${c.unit ? ' · ' + esc(US(c.unit)) : ''}</button>: ${aed(c.to)} <small class="${c.pct > 0 ? 'up' : 'down'}">${T('{sign}{pct}% since you saved it', { sign: c.pct > 0 ? '+' : '', pct: c.pct })}</small></li>`).join('');
     box.innerHTML = `<p>${T('<b>New figures since your last visit</b>: rents now run to {to} (was {from}).', { to: esc(dateText(w.to)), from: esc(dateText(w.from)) })}</p>
       ${items ? `<ul>${items}</ul>` : `<p class="muted">${T('Your saved areas have not changed.')}</p>`}
       <p class="muted ck-city"></p>
@@ -408,11 +410,15 @@
     const form = el('ckForm');
     // Tapping the one-line card opens it; nothing else changes until the visitor acts.
     el('ckArea').addEventListener('focus', () => { if (isCompact()) compact(false); });
-    PHONE.addEventListener('change', () => compact(PHONE.matches && !current));
+    onMQ(PHONE, () => compact(PHONE.matches && !current));
     form.addEventListener('submit', e => { e.preventDefault(); check(); });
     el('ckArea').addEventListener('change', () => check());
     let t;
-    el('ckRent').addEventListener('input', () => { const n = rentValue(); const txt = n ? n.toLocaleString('en-AE') : ''; if (el('ckRent').value !== txt) el('ckRent').value = txt;
+    el('ckRent').addEventListener('input', () => { const box = el('ckRent'), n = rentValue(), txt = n ? n.toLocaleString('en-AE') : '';
+      if (box.value !== txt) { // keep the caret after the same number of digits, not at the end
+        const pos = box.selectionStart, digitsBefore = latinDigits(box.value.slice(0, pos == null ? box.value.length : pos)).replace(/\D/g, '').length;
+        box.value = txt; let i = 0, seen = 0; while (i < txt.length && seen < digitsBefore) { if (/\d/.test(txt[i])) seen++; i++; }
+        try { box.setSelectionRange(i, i); } catch (_) { /* not focused */ } }
       clearTimeout(t); t = setTimeout(() => { if (current) { current.rent = rentValue(); render(); remember(); } }, 350); });
     const remember = () => { store = RI.remember(store, { area: current.area.label, unit: current.unit, rent: current.rent, at: new Date().toISOString() }); save(); };
 

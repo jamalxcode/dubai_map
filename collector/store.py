@@ -236,6 +236,28 @@ def iter_all():
                 yield from read_partition(os.path.join(root, name)).values()
 
 
+def write_text(path, text):
+    """Write a file whole or not at all: to a temporary file beside it, then renamed over it. A job stopped mid-write
+    (a step's time limit) leaves the previous file, never a truncated one that the next run would read as empty."""
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
+    tmp = os.path.join(folder, f".{os.path.basename(path)}.{os.getpid()}.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def write_json(path, obj, **kw):
+    """json.dump through write_text (compact by default)."""
+    import json
+    kw.setdefault("ensure_ascii", False)
+    if "indent" not in kw:
+        kw.setdefault("separators", (",", ":"))
+    write_text(path, json.dumps(obj, **kw))
+
+
 def today_dubai():
     from datetime import timedelta, timezone
     return datetime.now(timezone(timedelta(hours=4))).date()

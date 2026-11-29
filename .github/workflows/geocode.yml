@@ -17,8 +17,10 @@ permissions:
   actions: write    # to keep this workflow's schedule switched on (step below)
   contents: write   # pushes to the data branch
 
+# Its own queue: GitHub keeps only one waiting run per group, so sharing the daily pull's group let a late timer run of
+# the pull cancel this weekly job while it waited. If both save at once, data-branch.sh puts one on top of the other.
 concurrency:
-  group: ejari-pull   # never runs at the same time as the daily data job
+  group: weekly-places
   cancel-in-progress: false
 
 jobs:

@@ -10,6 +10,7 @@ Standard library only.
 import json
 import time
 import urllib.error
+import http.client
 import urllib.request
 from datetime import datetime, timezone
 
@@ -54,7 +55,7 @@ def request(url, data=None, headers=None, method=None, attempts=3, timeout=60, m
                 sleep(wait)
                 continue
             raise StopForToday(f"HTTP {e.code}") from None
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException, OSError) as e:  # incl. a connection dropped mid-read
             if attempt < attempts:
                 sleep(20 * attempt)
                 continue

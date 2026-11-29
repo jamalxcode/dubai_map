@@ -259,7 +259,10 @@
       'SUMMARY:' + icsEsc(opts.title), 'DESCRIPTION:' + icsEsc(opts.details + (opts.url ? '\n' + opts.url : '')),
     ];
     if (opts.url) lines.push('URL:' + opts.url);
-    if (opts.everyMonths) lines.push('RRULE:FREQ=MONTHLY;INTERVAL=' + opts.everyMonths);
+    // A day after the 28th would skip months that don't have it (RFC 5545): repeat on that day, or the month's last
+    // day when it is shorter (the first of the two in each month).
+    const dom = +String(opts.date).slice(8, 10);
+    if (opts.everyMonths) lines.push('RRULE:FREQ=MONTHLY;INTERVAL=' + opts.everyMonths + (dom > 28 ? ';BYMONTHDAY=' + dom + ',-1;BYSETPOS=1' : ''));
     if (opts.alarmDays != null)
       lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(opts.title),
         'TRIGGER:-P' + opts.alarmDays + 'D', 'END:VALARM');
@@ -267,9 +270,12 @@
     return lines.join('\r\n') + '\r\n';
   }
 
+  // Same day n months on, or that month's last day when it is shorter (30 Nov + 3 months = 28 or 29 Feb, not 2 Mar).
   function addMonths(isoDate, months) {
-    const d = new Date(isoDate + 'T00:00:00Z');
-    d.setUTCMonth(d.getUTCMonth() + months);
+    const d = new Date(isoDate + 'T00:00:00Z'), day = d.getUTCDate();
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + months);
+    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    d.setUTCDate(Math.min(day, last));
     return d.toISOString().slice(0, 10);
   }
 

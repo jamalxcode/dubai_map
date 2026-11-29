@@ -1019,7 +1019,8 @@ try {
       await page.waitForTimeout(3000);
       const g1 = await page.evaluate(() => ({ on: streetGoogle(), cls: document.querySelector('.map3d.street').classList.contains('google'), pano: !!document.querySelector('.gsv .fakePano'),
         here: (streetHere() || {}).label, signs: document.querySelectorAll('.gsvSigns .stSign').length, shown: document.querySelectorAll('.gsvSigns .stSign:not(.stOff)').length,
-        pad: getComputedStyle(document.querySelector('.stPad')).display, mode: document.querySelector('.stMode').textContent }));
+        pad: getComputedStyle(document.querySelector('.stPad')).display, mode: document.querySelector('.stMode').textContent, panos: document.querySelectorAll('.gsv').length }));
+      check(g1.panos === 1, `Street with Google: one panorama (${g1.panos})`);
       check(g1.on && g1.cls && g1.pano && g1.here === a1 && g1.signs >= 2 && g1.pad === 'none' && /Drawn street/.test(g1.mode) && loads === 1,
         `Street with Google: its panorama fills the view in ${g1.here}, ${g1.signs} price signs over it (${g1.shown} in sight), our pad hidden, one script load`);
       // Turning: the signs in sight change with the way you face.
@@ -1049,12 +1050,14 @@ try {
       await page.evaluate(() => { console.error('Google Maps JavaScript API error: RefererNotAllowedMapError'); window.gm_authFailure(); }); await page.waitForTimeout(600);
       const fb = await page.evaluate(() => ({ on: streetGoogle(), cls: document.querySelector('.map3d.street').classList.contains('google'), pano: !!document.querySelector('.gsv'),
         pad: getComputedStyle(document.querySelector('.stPad')).display, note: document.querySelector('.stNote').textContent, here: (streetHere() || {}).label, mode: document.querySelector('.stMode').textContent }));
-      check(!fb.on && !fb.cls && !fb.pano && fb.pad !== 'none' && /drawn street/.test(fb.note) && /RefererNotAllowedMapError/.test(fb.note) && !!fb.here && /Try Google again/.test(fb.mode),
-        `Street with Google: when Google refuses the key, the drawn street takes over in ${fb.here}, the note names Google's reason ("${fb.note.trim()}"), and "${fb.mode}" stays offered`);
-      // Opening Street again tries Google again (a refusal earlier in the visit doesn't stick).
+      check(!fb.on && !fb.cls && !fb.pano && fb.pad !== 'none' && /drawn street/.test(fb.note) && /RefererNotAllowedMapError/.test(fb.note) && !!fb.here && /Reload to try Google again/.test(fb.mode),
+        `Street with Google: when Google refuses the key, the drawn street takes over in ${fb.here}, the note names Google's reason ("${fb.note.trim()}"), and "${fb.mode}" is offered`);
+      // Google reports a refused key once per page load: reopening Street says so and stays on the drawn street (no
+      // second panorama that would show Google's grey error).
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
       await page.evaluate(l => openStreet(AREAS.find(a => a.label === l)), a1); await page.waitForTimeout(2500);
-      check(await page.evaluate(() => streetGoogle()), 'Street with Google: opening Street again tries Google again');
+      const again = await page.evaluate(() => ({ on: streetGoogle(), note: document.querySelector('.stNote').textContent, panos: document.querySelectorAll('.gsv').length }));
+      check(!again.on && again.panos === 0 && /refused the key earlier/.test(again.note), `Street with Google: reopening after a refusal stays on the drawn street and says why ("${again.note.trim()}")`);
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
       check(await page.evaluate(() => !document.querySelector('.map3d')), 'Street with Google: Escape returns to the map');
     } else check(true, 'Street with Google: no WebGL in this browser, so Street stays hidden');

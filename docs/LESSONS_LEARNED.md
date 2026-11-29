@@ -345,3 +345,18 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** the pull's second deploy (stay prices) failed with "Multiple artifacts named github-pages": both deploys in the run uploaded under the default name.
 - **Rule:** every deploy after the first in one workflow run passes its own `artifact` name to `pages.yml` (upload and deploy both use it); test a new workflow shape with a real run before calling it done.
+
+## A failed load must stop the job, not start it from empty (29 Nov 2026)
+
+- **Problem:** `data-branch.sh load` hid a failed fetch and carried on with main's near-empty `data/`; the save would then have replaced the published state, run log and stay price history.
+- **Rule:** a job that saves must stop when it can't load what it saves over; "nothing there yet" is only for a branch that provably doesn't exist. Files are written whole (temporary file, then rename), and anything kept forever (rent and stay history) is never replaced by a shorter copy: the writer refuses an unreadable file, and a check before saving compares with the published one.
+
+## Time limits need room for the slowest day (29 Nov 2026)
+
+- **Problem:** the weekly job's single 15-minute limit cut a run off; the stays job's 30 minutes equalled the sum of its steps' limits.
+- **Rule:** give each slow source its own limit (with `continue-on-error`, so one stuck source doesn't stop the rest), and the job more than their sum; check the runs' durations after adding a step.
+
+## Async starts need a ticket (29 Nov 2026)
+
+- **Problem:** Street's Google start checked "already on" only before its awaits, so a second start (the switch pressed while loading, or reopening) opened a second panorama, counted by Google.
+- **Rule:** each async start takes a number; after every await it gives up if a newer start, a close or a switch has happened since. Remember failures the service reports once per page load (a refused key) and offer a reload instead of a retry that can't work.

@@ -27,6 +27,7 @@ from datetime import date, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import net  # noqa: E402
 import state as st  # noqa: E402
+import store  # noqa: E402
 from transit import BBOX  # noqa: E402
 
 BASE = os.environ.get("XOTELO_URL") or "https://data.xotelo.com/api"
@@ -159,7 +160,7 @@ def main(argv=None, today=None, get=None):
     ap.add_argument("--hotels", default=HOTELS)
     ap.add_argument("--budget", type=int, default=BUDGET)
     a = ap.parse_args(argv)
-    today = today or date.today()
+    today = today or store.today_dubai()  # Dubai's date, as the rents (runners keep UTC)
     s = st.load()
     b = s.setdefault("hotel_prices", {})
 
@@ -233,8 +234,7 @@ def main(argv=None, today=None, get=None):
     if len(keys) < MIN_HOTELS and len(old.get("keys") or {}) >= MIN_HOTELS:  # a broken match, not fewer prices
         return done("failed", f"only {len(keys)} of our places matched Xotelo's list; the last prices stay", code=1)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    with open(a.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    store.write_json(a.out, out)
     b["last_ok_at"], b["priced"], b["hotels"] = st.now_iso(), len(rows), len(rows)
     if len(rows) < MIN_HOTELS:
         return done("partial", f"{len(rows)} hotels priced so far; more each pull")

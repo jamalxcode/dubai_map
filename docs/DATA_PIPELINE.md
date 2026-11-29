@@ -68,6 +68,8 @@ Generated files (the `GENERATED` list in `scripts/data-branch.sh`):
 4. **Check before publishing** (`tests/test_data.py`): the files must be well-formed, the counts must add up, and the placed contracts must match the total. If anything looks broken, nothing is saved.
 5. **Log** (`scripts/run_log.py`): one line per pull in `runs.jsonl`, and the hours at which Dubai Data's publications were first seen, in the run's summary.
 6. **Save:** commit the generated files to the `data` branch.
+   - Loading the branch at the start of a job retries and stops the job if it fails (`data-branch.sh load`): a job never starts from empty data it would then save over the published files. Collectors write each file whole (`store.write_json`: a temporary file renamed over the old one).
+   - The stays job checks its files first (`scripts/check_stays.py`): each parses, and the price history has at least the days already published.
    - Files are only added or updated, never deleted.
    - If nothing changed, nothing is committed.
    - If another job saved in the meantime, this one puts its change on top and retries.

@@ -60,7 +60,7 @@ Not used, by the owner's choice: LiteAPI (its live key needs a payment card). DL
 ### If something looks wrong
 | You see | Meaning | Fix |
 |---|---|---|
-| Street shows the drawn street with "Google refused the key" and a code in brackets | Google refused the key (`gm_authFailure`); the code says why | see the codes below; then press **Try Google again** or reopen Street |
+| Street shows the drawn street with "Google refused the key" and a code in brackets | Google refused the key (`gm_authFailure`); the code says why. Google reports this once per page load, so Street stays on the drawn street until the page is reloaded | see the codes below; then press **Reload to try Google again** |
 | ... `RefererNotAllowedMapError` | the page's address isn't in the key's website list | add `https://jamalxcode.github.io/*` and `https://jamalxcode.github.io/dubai_map/*`, Save, wait 5 minutes |
 | ... `ApiNotActivatedMapError` or `ApiTargetBlockedMapError` | Maps JavaScript API isn't enabled, or isn't ticked on the key | enable it in the Library and tick it under API restrictions |
 | ... `OverQuotaMapError` | the daily cap (Quotas) or the month's allowance is used up | wait for the next day, or raise the cap a little |

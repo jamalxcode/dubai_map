@@ -141,7 +141,7 @@ def build(z, today=None):
             ar[r.get("record_id") or r.get("field_value")] = r["translation"]
     stops = {s["stop_id"]: s for s in rows(z, "stops.txt") if s["stop_id"] in served}
     cal = list(rows(z, "calendar.txt"))
-    out = {"fetched": (today or datetime.date.today()).isoformat(), "source": SOURCE,
+    out = {"fetched": (today or store.today_dubai()).isoformat(), "source": SOURCE,
            "feed": {"from": iso(min((c["start_date"] for c in cal), default="")), "to": iso(max((c["end_date"] for c in cal), default=""))},
            "bus": {"routes": [], "stops": []}, "marine": {"routes": [], "stations": []}}
     order = lambda ref: (len(ref), ref)
@@ -234,8 +234,7 @@ def main(argv=None, today=None):
         net.log("not saved: " + "; ".join(bad[:5]), "routes")
         return 1
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    with open(a.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    store.write_json(a.out, out)
     net.log(f"saved {a.out} ({os.path.getsize(a.out) // 1024} KB)", "routes")
     return 0
 

@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hotel_prices as hp  # noqa: E402
 import net  # noqa: E402
 import state as st  # noqa: E402
+import store  # noqa: E402
 
 KINDS = {"Condominium", "Villa", "Cottage"}
 SOURCE = "Xotelo (booking sites' rates on TripAdvisor): lowest offer for one unit, 2 adults, one night; average of sample nights"
@@ -43,7 +44,7 @@ def main(argv=None, today=None, get=None):
     ap.add_argument("--hotel-prices", default=HOTEL_PRICES)
     ap.add_argument("--budget", type=int, default=BUDGET)
     a = ap.parse_args(argv)
-    today = today or date.today()
+    today = today or store.today_dubai()  # Dubai's date, as the rents (runners keep UTC)
     s = st.load()
     b = s.setdefault("holiday_homes", {})
 
@@ -112,8 +113,7 @@ def main(argv=None, today=None, get=None):
            "places": places, "tried": tried}
     net.log(f"priced {len(got)} of {len(todo)} asked ({len(jobs)} requests, {errors} failed); {len(rows)} have a price", "holiday_homes")
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    with open(a.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    store.write_json(a.out, out)
     b["last_ok_at"], b["priced"] = st.now_iso(), len(rows)
     return done("ok")
 

@@ -931,6 +931,32 @@ Asked: "review build so far, any efficiency improvements that can be made?", the
 - **Checked:** a first-load check (one stays file or each full file once, read after the map is ready, no motion library, the Holiday homes button appears), tests with and without `stays.json`, the rolling number landing on the right digits and a double tap on the wide button; `tests/test_stays_page.py`; every suite passes.
 - **After merging:** a test pull showed the rents live 26 s after it started (they used to wait about 11 minutes), but the second deploy failed: two artifacts named "github-pages" in one run. `pages.yml` now takes the artifact's name as an input (`github-pages-stays` for the stay prices).
 
+## Decision on 2026-11-29 (ninety-sixth pass): a bug review, and the fixes
+
+Asked: "review code so far, is it working well, find any bugs, potential bugs? fix things that can go wrong". Four reviews in parallel (Street, 3D and Peaks; atlas.js; the collectors and workflows; companion, routes, status, fun.js), each finding checked against the code before fixing; the live runs and source states checked too (all sources with a key "ok").
+- **Data safety (most serious):**
+  - a failed load of the data branch was ignored, so a job could start from main's near-empty `data/` and save over the published state, run log and stay price history; `data-branch.sh load` now retries and stops the job (only a branch that doesn't exist yet starts empty);
+  - an unreadable `stay_history.json` was treated as empty and replaced by one day; the run now stops and leaves it;
+  - every data file is written whole or not at all (`store.write_text` / `write_json`: a temporary file renamed over the old one);
+  - the stays job checks its files before saving (`scripts/check_stays.py`: each parses, the history is never shorter than the published one), and has 45 minutes, not 30, for steps whose limits add up to 30;
+  - saved rents are deployed even if the later inbox clean-up fails;
+  - the weekly job had one 15-minute limit and a run was cut off at 15; it now has 50, with a limit per source, and its own queue (sharing the pull's let a late timer run cancel it while waiting);
+  - a connection dropped mid-download now stops that source for today instead of crashing the collector without a state;
+  - places-to-stay dates are Dubai's, as the rents' (the runners' clock is UTC).
+- **Page:**
+  - names from OpenStreetMap and RTA's feed in hover labels (hotels, stations, bus and boat routes) are escaped;
+  - a shared hotel link waits for the prices (up to 8 s) so its card opens with its price;
+  - a second tap on the wide-map button mid-move reverses it (it repeated it); resizing across 1,100 px mid-move no longer applies the wrong layout;
+  - Compare's animation plays for a new pair only, not on every budget keystroke;
+  - a Hotels or Holiday homes link's budget is kept as a nightly budget, not read as a yearly rent;
+  - Escape in Street, 3D or Peaks no longer also closes the card or Compare underneath;
+  - older browsers: motion stays off where `Animation.finished` is missing (Chrome 80–83 would have stopped the page), media query listeners fall back to `addListener` (Safari 13), no `.at(-1)` (Safari before 15.4).
+- **Street:** one Google panorama at a time (pressing the switch while Google loaded, or reopening, could open two and be counted twice); a refused key is remembered for the page load (Google reports it once) with "Reload to try Google again"; Google's script is added once; Ctrl, Cmd and Alt shortcuts are left to the browser (Cmd+S also walked backwards for good); drag-to-look stops when the button is released anywhere; the movement loop stops when only Shift is held; Space on the pad no longer moves twice.
+- **3D and Peaks:** 3D closes Peaks first (it opened on top of it); Peaks keeps the last mountains with a note when a view has too few areas, instead of vanishing.
+- **Elsewhere:** turning Bus or Boats off before the data arrived no longer draws it anyway, and a routes file missing a section still loads; the status page says "Couldn't check GitHub just now" instead of "All fine" when GitHub's API limit is hit; market-check reminders set after the 28th no longer skip months (the date clamps to the month's end, and the calendar rule falls back to the last day); the rent box accepts Arabic-Indic digits and keeps the caret; the reminder's earliest date is the visitor's own; Guess the rent and keyboard focus survive the facts strip being rebuilt; the tour returns focus where it was; recent areas show their tidy names.
+- **Left as they are:** the run log describes the previous stays run (documented); the budget slider can sit at its minimum when Max is below it after a view switch (rare).
+- **Checked:** new tests (`test_safety.py`: whole-file writes, the history kept, dropped connections; reminder dates; one panorama; reopening after a refusal); every suite passes; the wide-map double tap in a browser.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

@@ -36,9 +36,8 @@ def load():
 
 
 def save(state):
-    with open(path(), "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2, sort_keys=True)
-        f.write("\n")
+    import json as _j
+    store.write_text(path(), _j.dumps(state, indent=2, sort_keys=True) + "\n")
 
 
 # The site pulls three times a day (cron-job.org, with GitHub's schedule as a backup). Each

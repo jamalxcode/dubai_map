@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hotel_prices as hp  # noqa: E402
 import net  # noqa: E402
 import state as st  # noqa: E402
+import store  # noqa: E402
 from transit import BBOX  # noqa: E402
 
 API = os.environ.get("SERPAPI_URL") or "https://serpapi.com/search.json"
@@ -131,8 +132,7 @@ def write(out_path, seen, today, month, used, q):
            "month": month, "used": used, "monthly": MONTHLY, "last_query": q,
            "hotels": sorted(hotels, key=lambda r: (r[1], r[2])), "homes": sorted(homes, key=lambda r: (r[1], r[2])), "seen": seen}
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    store.write_json(out_path, out)
     return hotels, homes
 
 
@@ -141,7 +141,7 @@ def main(argv=None, today=None, get=None):
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--force", action="store_true", help="search even if searched in the last 6 hours")
     a = ap.parse_args(argv)
-    today = today or date.today()
+    today = today or store.today_dubai()  # Dubai's date, as the rents (runners keep UTC)
     s = st.load()
     b = s.setdefault("serp_stays", {})
     key = os.environ.get("SERPAPI_KEY")

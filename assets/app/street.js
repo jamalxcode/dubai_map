@@ -184,7 +184,7 @@
 
   // Moving: forward or back along the way you face, turning on the spot; kept inside Dubai.
   function step(t) {
-    raf = 0; if (!mS || !held.size) { last = 0; return; }
+    raf = 0; if (!mS || !['f', 'b', 'l', 'r'].some(k => held.has(k))) { last = 0; return; } // Shift alone doesn't move
     const dt = last ? Math.min(0.1, (t - last) / 1000) : 1 / 60; last = t;
     const run = held.has('run'), fwd = (held.has('f') ? 1 : 0) - (held.has('b') ? 1 : 0), turn = (held.has('r') ? 1 : 0) - (held.has('l') ? 1 : 0);
     let b = mS.getBearing() + turn * TURN * dt; const c = mS.getCenter();
@@ -204,7 +204,9 @@
     if (e.key === 'Escape') { closeStreet(); return; }
     if (gOn) return; // Google's panorama has its own keys
     if (e.key === 'Shift') { e.type === 'keydown' ? held.add('run') : held.delete('run'); return; }
-    const k = KEYS[e.key]; if (!k) return; e.preventDefault();
+    const k = KEYS[e.key]; if (!k) return;
+    if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey)) return; // the browser's shortcuts (Cmd+S, Ctrl+D…)
+    e.preventDefault();
     if (e.type === 'keydown') { if (e.shiftKey) held.add('run'); go(k); } else stop(k);
   }
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
@@ -213,8 +215,8 @@
   // Drag (mouse or one finger) to look around, like a street photo: sideways turns, up and down tilts.
   function lookDrag(cv) {
     let sx = 0, sy = 0, b0 = 0, p0 = 0, on = false, id = null;
-    cv.addEventListener('pointerdown', e => { if (e.button > 0 || !e.isPrimary) return; on = true; id = e.pointerId; sx = e.clientX; sy = e.clientY; b0 = mS.getBearing(); p0 = mS.getPitch(); });
-    cv.addEventListener('pointermove', e => { if (!on || e.pointerId !== id) return;
+    cv.addEventListener('pointerdown', e => { if (e.button > 0 || !e.isPrimary) return; on = true; id = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* old browser */ } sx = e.clientX; sy = e.clientY; b0 = mS.getBearing(); p0 = mS.getPitch(); });
+    cv.addEventListener('pointermove', e => { if (!on || e.pointerId !== id) return; if (e.pointerType === 'mouse' && !e.buttons) { on = false; return; }
       mS.jumpTo({ bearing: b0 - (e.clientX - sx) * 0.25, pitch: Math.max(50, Math.min(85, p0 - (e.clientY - sy) * 0.15)) }); });
     const end = e => { if (e.pointerId === id) on = false; };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -242,17 +244,18 @@
     mS = new maplibregl.Map({ container: 'mS', style: styleFor(), center: [s.lng, s.lat], zoom: 16.5, pitch: 0, bearing: 0, maxPitch: 85,
       minZoom: 17, maxZoom: 22, dragPan: false, dragRotate: false, keyboard: false, attributionControl: { compact: true } });
     btn.setAttribute('aria-pressed', 'true'); countUse('street');
-    gFailed = false; gWant = !!svKey(); modeLabel(); // a refusal earlier in the visit doesn't stop a new try
-    const mb = box.querySelector('.stMode'); if (mb) mb.addEventListener('click', () => { if (gOn) dropGoogle(''); else { const c = mS.getCenter(); gWant = true; startGoogle({ lat: c.lat, lng: c.lng }); } });
+    gWant = !!svKey() && !gRefused; modeLabel();
+    if (gRefused) note(T('Google refused the key earlier; showing the drawn street.') + (gErr ? ' (' + gErr + ')' : ''));
+    const mb = box.querySelector('.stMode'); if (mb) mb.addEventListener('click', () => { if (gRefused) { location.reload(); return; } if (gOn) dropGoogle(''); else { const c = mS.getCenter(); gWant = true; startGoogle({ lat: c.lat, lng: c.lng }); } });
     if (gWant) startGoogle(s);
     box.querySelector('.m3x').addEventListener('click', closeStreet);
     box.querySelectorAll('.stPad button').forEach(b => {
       const k = b.dataset.k;
       b.addEventListener('pointerdown', e => { e.preventDefault(); go(k); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => stop(k)));
-      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(k); } });
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b._kbd = true; go(k); } });
       b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') stop(k); });
-      b.addEventListener('click', e => { if (e.detail === 0) { go(k); setTimeout(() => stop(k), 350); } }); // a screen reader's "click"
+      b.addEventListener('click', e => { if (e.detail !== 0) return; if (b._kbd) { b._kbd = false; return; } go(k); setTimeout(() => stop(k), 350); }); // a screen reader's "click"
     });
     lookDrag(mS.getCanvasContainer());
     const ph = box.querySelector('.stPhoto'); if (ph) ph.addEventListener('toggle', () => { shot = null; photo(); if (ph.open) countUse('street-photo'); });
@@ -312,7 +315,7 @@
   }
   function closeStreet() {
     if (!mS) return; const c = gOn ? (p => ({ lat: p.lat, lng: p.lng }))(gPos()) : mS.getCenter();
-    gOn = false; gPano = null; gSigns = []; gWant = false; loaded = false; dropNow = null; gLayer = gSignBox = null;
+    gOn = false; gPano = null; gSigns = []; gWant = false; loaded = false; dropNow = null; gLayer = gSignBox = null; gTok++;
     held.clear(); if (raf) cancelAnimationFrame(raf); raf = 0; last = 0;
     try { mS.remove(); } catch (_) { /* already gone */ }
     mS = null; signs = []; signAt = null; shot = null; hereKey = ''; here = null; if (box) box.remove(); box = null;
@@ -325,39 +328,46 @@
   // street stays underneath, kept at the same spot, and takes over when Google can't: no key, the key doesn't allow
   // the Maps JavaScript API (gm_authFailure), the script doesn't load, or no panorama within 600 m. Google counts one
   // panorama load each time it starts (5,000 a month free, 29 Nov); walking inside it is free.
+  // gTok: each start of Google gets a number; a start overtaken by a newer one, a close or a switch gives up after its
+  // awaits (two panoramas could otherwise open and both be counted). gRefused: Google reports a refused key once per
+  // page load, so after that only a reload can try again.
+  let gTok = 0, gRefused = false, gReady = null;
   let gOn = false, gPano = null, gLayer = null, gSignBox = null, gFailed = false, gSigns = [], gLoad = null, gWant = false, loaded = false, dropNow = null, gAt = null, gQ = false;
-  function modeLabel() { const b = box && box.querySelector('.stMode'); if (!b) return; b.hidden = false; b.textContent = gOn ? T('Drawn street') : gFailed ? T('Try Google again') : T('Google Street View'); }
+  function modeLabel() { const b = box && box.querySelector('.stMode'); if (!b) return; b.hidden = false; b.disabled = !gOn && gWant && !gRefused && !gFailed;
+    b.textContent = gOn ? T('Drawn street') : gRefused ? T('Reload to try Google again') : gFailed ? T('Try Google again') : T('Google Street View'); }
   // Google writes its reason to the console ("Google Maps JavaScript API error: RefererNotAllowedMapError"); kept so the
   // note can name it (the owner can then fix the key: see docs/API_KEYS.md).
   let gErr = '';
   (function () { const ce = console.error, cw = console.warn, grab = a => { const m = /Google Maps JavaScript API (?:error|warning): (\w+)/.exec(a.map(String).join(' ')); if (m) gErr = m[1]; };
     console.error = function (...a) { grab(a); return ce.apply(this, a); }; console.warn = function (...a) { grab(a); return cw.apply(this, a); }; })();
   function note(msg) { const n = box && box.querySelector('.stNote'); if (n) n.textContent = msg ? msg + ' ' : ''; }
+  // Google's script is added once per page: a slow one keeps loading after we stop waiting (15 s), and the next try
+  // waits for that same script instead of adding a second.
   function loadGoogle() {
     if (window.google && google.maps && google.maps.StreetViewPanorama) return Promise.resolve();
-    if (gLoad) return gLoad;
-    gLoad = new Promise((res, rej) => {
+    if (!gReady) gReady = new Promise((res, rej) => {
       window.__atlasGmReady = () => res();
       const sc = document.createElement('script'); sc.async = true;
       sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(svKey()) + '&v=weekly&loading=async&callback=__atlasGmReady&language=' + (T.lang === 'ar' ? 'ar' : 'en') + '&region=AE';
-      sc.onerror = () => rej(new Error('script')); document.head.append(sc); setTimeout(() => rej(new Error('timeout')), 15000);
+      sc.onerror = () => { gReady = null; sc.remove(); rej(new Error('script')); }; document.head.append(sc);
     });
-    gLoad.catch(() => { gLoad = null; });
-    return gLoad;
+    return Promise.race([gReady, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
   }
   // Google calls this when the key doesn't allow the Maps JavaScript API (or this address).
-  window.gm_authFailure = () => { gFailed = true; countUse('street-google-refused', gErr || 'auth');
+  window.gm_authFailure = () => { gFailed = true; gRefused = true; countUse('street-google-refused', gErr || 'auth');
     setTimeout(() => dropGoogle(T('Google refused the key; showing the drawn street.') + (gErr ? ' (' + gErr + ')' : '')), 60); };
   async function startGoogle(s) {
-    if (!svKey() || gOn) return;
-    gFailed = false; gErr = '';
-    note(T('Loading Google Street View…'));
-    try { await loadGoogle(); } catch (_) { gWant = false; note(T('Google Street View didn\'t load; showing the drawn street.')); if (dropNow) dropNow(); modeLabel(); return; }
-    if (!box || !gWant) return;
+    if (!svKey() || gOn || gRefused) return;
+    const t = ++gTok, stale = () => t !== gTok || !box || !gWant || gOn || gRefused;
+    gFailed = false;
+    note(T('Loading Google Street View…')); modeLabel();
+    try { await loadGoogle(); if (google.maps.importLibrary) await google.maps.importLibrary('streetView'); }
+    catch (_) { if (t !== gTok) return; gWant = false; gFailed = true; note(T('Google Street View didn\'t load; showing the drawn street.')); if (dropNow) dropNow(); modeLabel(); return; }
+    if (stale()) return;
     let data = null;
     const svc = new google.maps.StreetViewService();
     for (const radius of [150, 600]) { try { data = (await svc.getPanorama({ location: { lat: s.lat, lng: s.lng }, radius, source: google.maps.StreetViewSource.OUTDOOR })).data; break; } catch (_) { /* wider */ } }
-    if (!box || !gWant || gFailed) return;
+    if (stale()) return;
     if (!data) { gWant = false; note(T('Google has no Street View near here; showing the drawn street.')); if (dropNow) dropNow(); modeLabel(); return; }
     gLayer = document.createElement('div'); gLayer.className = 'gsv';
     gSignBox = document.createElement('div'); gSignBox.className = 'gsvSigns';
@@ -372,7 +382,7 @@
     gMoved();
   }
   function dropGoogle(msg) {
-    if (!box) return;
+    if (!box) return; gTok++;
     const was = gOn, p = gOn && gPano ? gPos() : null;
     gOn = false; gWant = false; gPano = null; gSigns = []; gAt = null;
     if (gLayer) gLayer.remove(); if (gSignBox) gSignBox.remove(); gLayer = gSignBox = null;

@@ -27,11 +27,23 @@ result() {
 }
 
 load() {
-  if git fetch -q --depth=1 origin "$BRANCH" 2>/dev/null; then
-    git archive FETCH_HEAD data | tar -x
-    echo "loaded ./data from $BRANCH @ $(git rev-parse --short FETCH_HEAD)"
-  else
+  # A failed fetch must stop the job: carrying on would start from main's near-empty data/ and the save would then
+  # replace the published files (state, run log, stay price history) with it. Only a branch that really doesn't exist
+  # yet (ls-remote exit code 2) starts from ./data as it is.
+  local i
+  for i in 1 2 3; do
+    if git fetch -q --depth=1 origin "$BRANCH"; then
+      git archive FETCH_HEAD data | tar -x
+      echo "loaded ./data from $BRANCH @ $(git rev-parse --short FETCH_HEAD)"; return 0
+    fi
+    sleep $((i * 5))
+  done
+  if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+    echo "could not load the $BRANCH branch (it exists); stopping so nothing is saved over it" >&2; exit 1
+  elif [ $? -eq 2 ]; then
     echo "no $BRANCH branch on origin yet; using ./data as it is"
+  else
+    echo "could not reach origin to load $BRANCH; stopping so nothing is saved over it" >&2; exit 1
   fi
 }
 

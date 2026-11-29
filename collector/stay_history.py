@@ -104,7 +104,7 @@ def summarise(rows, area_of, today):
 
 
 def main(today=None):
-    today = today or date.today()
+    today = today or store.today_dubai()  # Dubai's date, as the rents (runners keep UTC)
     areas = (load("areas.json") or {}).get("areas") or []
     outlines = (load("outlines.json") or {}).get("areas") or []
     if not areas:
@@ -120,11 +120,14 @@ def main(today=None):
     if len(day) == 1:
         print("stay_history: no current prices; nothing saved")
         return 0
+    if os.path.exists(path("stay_history.json")) and load("stay_history.json") is None:
+        # Unreadable (truncated, half-written): writing today alone would erase every day kept so far.
+        print("stay_history: stay_history.json can't be read; nothing saved (the history is never replaced)", file=sys.stderr)
+        return 1
     hist = load("stay_history.json") or {}
     days = [d for d in hist.get("days") or [] if d.get("d") != day["d"]] + [day]
     days.sort(key=lambda d: d["d"])
-    with open(path("stay_history.json"), "w", encoding="utf-8") as f:
-        json.dump({"about": ABOUT, "days": days}, f, ensure_ascii=False, separators=(",", ":"))
+    store.write_json(path("stay_history.json"), {"about": ABOUT, "days": days})
     print(f"stay_history: {len(days)} days; today: " + ", ".join(f"{k} {v['all'][1]} places, median AED {v['all'][0]}" for k, v in day.items() if k != "d"))
     return 0
 
