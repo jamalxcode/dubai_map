@@ -110,6 +110,14 @@
     "state": "no_key",
     "status": "no credentials"
   },
+  "routes": {
+    "feed_from": "2025-08-29",
+    "feed_to": "2025-12-31",
+    "last_ok_at": "2026-11-29T12:39:23+00:00",
+    "state": "ok",
+    "status": "ok",
+    "via": "mirror"
+  },
   "serp_stays": {
     "homes": 328,
     "hotels": 12,
