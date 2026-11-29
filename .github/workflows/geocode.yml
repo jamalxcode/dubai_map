@@ -24,7 +24,9 @@ concurrency:
 jobs:
   place:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Each source has its own limit, so one slow Overpass answer can't use up the job's time; the job had a single
+    # 15-minute limit and a run was cut off at 15 (22 Nov) before the routes step was even added.
+    timeout-minutes: 50
     outputs:
       changed: ${{ steps.save.outputs.changed }}
     steps:
@@ -40,24 +42,30 @@ jobs:
       - name: Load the current data (data branch)
         run: scripts/data-branch.sh load
       - name: Official community points (Dubai Municipality)
+        timeout-minutes: 5
         continue-on-error: true
         run: python3 collector/dm_communities.py
       - name: OpenStreetMap for what is left
+        timeout-minutes: 10
         continue-on-error: true
         run: python3 collector/geocode_missing.py
       - name: Metro and Tram lines and stations (OpenStreetMap)
+        timeout-minutes: 10
         # One Overpass request; keeps the current file if it can't be reached or the result looks wrong.
         continue-on-error: true
         run: python3 collector/transit.py
       - name: Bus and marine routes (RTA's GTFS feed)
+        timeout-minutes: 8
         # One download (about 16 MB); keeps the current file if it can't be reached or the result looks wrong.
         continue-on-error: true
         run: python3 collector/routes.py
       - name: Hotels (OpenStreetMap)
+        timeout-minutes: 10
         # One Overpass request; keeps the current file if it can't be reached or the result looks wrong.
         continue-on-error: true
         run: python3 collector/hotels.py
       - name: What's near each area (beaches, golf, parks, malls, schools; OpenStreetMap)
+        timeout-minutes: 12
         continue-on-error: true  # the Near filter and the card lines hide without it
         run: python3 collector/lifestyle.py
       - name: Rebuild and check
