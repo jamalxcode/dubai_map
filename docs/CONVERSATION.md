@@ -557,7 +557,11 @@ Reviewed with measurements (page downloads, request timings, job step times). Do
 
 ### 29 Nov · "review code so far, is it working well, find any bugs, potential bugs? fix things that can go wrong"
 
-Done (decisions, ninety-sixth pass): the live system was healthy; four reviews found about 35 issues, the serious ones in the data pipeline (a failed load could have saved near-empty data over the published files; an unreadable price history could be replaced by one day; the weekly job was being cut off at 15 minutes). All fixed except two minor ones (listed in the pass), with new tests.
+Done (decisions, ninety-sixth pass): the live system was healthy; four reviews found about 35 issues, the serious ones in the data pipeline (a failed load could have saved near-empty data over the published files; an unreadable price history could be replaced by one day; the weekly job was being cut off at 15 minutes). All fixed except two minor ones (listed in the pass), with new tests. Verified with a real pull on 29 Nov: data loaded, rents published, hotels priced, the new stays check passed (11 days of price history kept), both deploys live.
+
+### 30 Nov · "save to repo convo, decisions and lessons learned"
+
+Done: the review round is in decisions (ninety-sixth pass), this log and lessons learned (a failed load must stop the job; time limits need room; async starts need a ticket).
 
 ## Open items
 

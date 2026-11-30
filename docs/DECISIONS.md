@@ -955,7 +955,7 @@ Asked: "review code so far, is it working well, find any bugs, potential bugs? f
 - **3D and Peaks:** 3D closes Peaks first (it opened on top of it); Peaks keeps the last mountains with a note when a view has too few areas, instead of vanishing.
 - **Elsewhere:** turning Bus or Boats off before the data arrived no longer draws it anyway, and a routes file missing a section still loads; the status page says "Couldn't check GitHub just now" instead of "All fine" when GitHub's API limit is hit; market-check reminders set after the 28th no longer skip months (the date clamps to the month's end, and the calendar rule falls back to the last day); the rent box accepts Arabic-Indic digits and keeps the caret; the reminder's earliest date is the visitor's own; Guess the rent and keyboard focus survive the facts strip being rebuilt; the tour returns focus where it was; recent areas show their tidy names.
 - **Left as they are:** the run log describes the previous stays run (documented); the budget slider can sit at its minimum when Max is below it after a view switch (rare).
-- **Checked:** new tests (`test_safety.py`: whole-file writes, the history kept, dropped connections; reminder dates; one panorama; reopening after a refusal); every suite passes; the wide-map double tap in a browser.
+- **Checked:** new tests (`test_safety.py`: whole-file writes, the history kept, dropped connections; reminder dates; one panorama; reopening after a refusal); every suite passes; the wide-map double tap in a browser; a real pull afterwards (data loaded, the stays check passed with 11 days kept, both deploys live).
 
 ## Change log
 
