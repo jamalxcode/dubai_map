@@ -957,6 +957,18 @@ Asked: "review code so far, is it working well, find any bugs, potential bugs? f
 - **Left as they are:** the run log describes the previous stays run (documented); the budget slider can sit at its minimum when Max is below it after a view switch (rare).
 - **Checked:** new tests (`test_safety.py`: whole-file writes, the history kept, dropped connections; reminder dates; one panorama; reopening after a refusal); every suite passes; the wide-map double tap in a browser; a real pull afterwards (data loaded, the stays check passed with 11 days kept, both deploys live).
 
+## Decision on 2026-11-30 (ninety-seventh pass): alternatives for what the owner can't get
+
+Asked (with the status page showing "5 things need you"): "how can i fix this, i cannot get access to the apis, or do the recommendations, i need alternative solutions and methods that work".
+- **Looked at each item:** four were extras the site already works without, listed as if they were problems; one (old branches) is housekeeping sessions aren't allowed to do.
+- **The status page:** "Needs you" now holds only real problems (a source failing, a pull failing, stale prices, a missing key for a source in use). The rest sit in a folded "Optional extras: the map works without them" list with what each would add and how, if ever wanted (the Dubai Pulse key, DLD's permission, a booking partner's panel, newer bus timetables, old branches).
+- **Live prices on a visitor's dates, without a partner account:** hotel and holiday home cards have "Live prices for your dates" (check-in and nights); Booking.com and Expedia open searched for that place with those dates, 2 adults, 1 room; the dates are kept for the visit. A Google Hotels link joins Google Maps and Tripadvisor. The partner widget still works if one is ever added.
+- **Old timetables:** the map shows bus and boat routes and stops, not departure times, so a feed past its end date matters only when RTA changes routes; it is a note, not a problem.
+- **Old branches:** a "Delete merged branches" job (Actions, run by the owner with one click; a dry-run option lists first) deletes only branches already merged into main and keeps main, data, gh-pages and rera-check. Sessions still never delete branches themselves.
+- **Not worked around:** the Dubai Pulse key and DLD's service stay as they are (no VPN, no UAE-only access from outside); Dubai Data and Continental Club, both built on DLD's figures, keep the map complete.
+- **Found while testing:** the routes collector, run on a file by hand (the tests), saved a near-empty `data/state.json` over the real one; it now leaves the state alone, with a test.
+- **Checked:** the status check (real problems listed, five extras folded, nothing else counted), the dates check (1 night, then 3, kept by the next card), every suite.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

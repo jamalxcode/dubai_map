@@ -360,3 +360,13 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** Street's Google start checked "already on" only before its awaits, so a second start (the switch pressed while loading, or reopening) opened a second panorama, counted by Google.
 - **Rule:** each async start takes a number; after every await it gives up if a newer start, a close or a switch has happened since. Remember failures the service reports once per page load (a refused key) and offer a reload instead of a retry that can't work.
+
+## An extra is not a problem (30 Nov 2026)
+
+- **Problem:** the status page listed things the site works without (keys and permissions the owner can't get, a partner account, old timetables) as "Needs you", so it always read "5 things need you" and the owner couldn't act on any of them.
+- **Rule:** "Needs you" is for problems that break or age something people see; upgrades go in a folded extras list with what they would add. When the owner can't get access, find what already works (the open data in use, links with the visitor's dates, a one-click job they run) instead of asking again.
+
+## Tests must not write to the real data folder (30 Nov 2026)
+
+- **Problem:** the routes test ran the collector on a test file, which then saved a state with only its own block over the real `data/state.json`; later checks read the wrong state.
+- **Rule:** a collector given a file by hand never touches shared state; tests patch `store.DATA` to a temporary folder and assert the real files are untouched.

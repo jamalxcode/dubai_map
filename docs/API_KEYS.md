@@ -11,7 +11,7 @@ Every outside service the atlas uses: what it's for, whether it needs a key, whe
 | SerpApi (Google Hotels) | hotel and holiday home prices Xotelo lacks | yes | secret `SERPAPI_KEY` (collectors only, never in the page) | free plan (we use at most 240 searches a month) | on since 21 Nov 2026 |
 | Dubai Pulse (DLD rent contracts API) | contract-level rents | key and secret | secrets `DUBAI_PULSE_KEY`, `DUBAI_PULSE_SECRET` | free | waiting on Digital Dubai (open item 1) |
 | GitHub token for cron-job.org | starts the daily pull three times a day | fine-grained token (Actions: read and write) | in cron-job.org only | free | on; renew before it expires |
-| Booking partner widget | live hotel prices on a visitor's dates | widget link, not a secret | `assets/app/partners.js` | affiliate | waiting on the owner (open item 5c) |
+| Booking partner widget | live hotel prices inside the card | widget link, not a secret | `assets/app/partners.js` | affiliate | optional: cards already open Booking.com and Expedia with the visitor's dates (30 Nov) |
 | Xotelo, Frankfurter (ECB rates), OpenFreeMap, OpenStreetMap (Overpass, Nominatim), Wikimedia Commons, the Mobility Database (RTA's GTFS), Dubai Data, Continental Club | prices, rates, base map, places, photos, buses and boats, rents | none | n/a | free | on |
 | GoatCounter | feature counts (nothing personal) | none (public endpoint) | `index.html` | free | on |
 

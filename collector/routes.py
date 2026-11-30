@@ -204,7 +204,8 @@ def main(argv=None, today=None):
     ap.add_argument("--from-file", help="a GTFS zip saved earlier (tests, offline runs)")
     a = ap.parse_args(argv)
     path, via = a.from_file, "file"
-    s = st.load() if not a.from_file else {}
+    keep_state = not a.from_file  # a file given by hand (tests, offline runs) never touches data/state.json
+    s = st.load() if keep_state else {}
     b = s.setdefault("routes", {})
     try:
         if not path and os.path.exists(INBOX):
@@ -215,14 +216,14 @@ def main(argv=None, today=None):
         z = zipfile.ZipFile(path)
     except Exception as e:  # noqa: BLE001 - any failure keeps the current file
         net.log(f"RTA's feed not reachable ({e}); keeping the current file", "routes")
-        if s:
+        if keep_state:
             st.set_status(b, "failed", f"RTA's feed not reachable ({e}); the current routes stay")
             st.save(s)
         return 0
     out = build(z, today)
     out["via"] = via
     bad = check(out)
-    if s:
+    if keep_state:
         b["feed_from"], b["feed_to"], b["via"] = out["feed"]["from"], out["feed"]["to"], via
         st.set_status(b, "failed" if bad else "ok", ("; ".join(bad[:3]) + "; the current routes stay") if bad else "")
         if not bad:

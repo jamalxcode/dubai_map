@@ -597,8 +597,8 @@ function openHotel(h){
     '<p>'+T(HOTEL_KIND[h.kind]||'Hotel')+(h.stars?' · <span aria-label="'+safe(T('{n} stars',{n:h.stars}))+'">'+'★'.repeat(Math.round(h.stars))+'</span>':'')+ratingText(h)+(area?' · '+safe(T.place(area.label)):'')+'</p>'+hotelPrice(h)+
     '<p class="see hlinks"><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">'+T('Google Maps')+'</a><span class="sep" aria-hidden="true">·</span>'+
     (safeUrl(h.url)?'<a href="'+safe(safeUrl(h.url))+'" target="_blank" rel="noopener">'+T('Prices on Tripadvisor')+'</a><span class="sep" aria-hidden="true">·</span>':'')+
-    '<a href="https://www.booking.com/searchresults.html?ss='+q+'" target="_blank" rel="noopener">'+T('Prices on Booking.com')+'</a></p>'+
-    priceWidget(h)+shareLine('h',h.name+'|'+h.lat+'|'+h.lng)+
+    '<a href="https://www.google.com/travel/hotels/Dubai?q='+q+'" target="_blank" rel="noopener">'+T('Google Hotels')+'</a></p>'+
+    myDates(h.name)+priceWidget(h)+shareLine('h',h.name+'|'+h.lat+'|'+h.lng)+
     '<p class="muted tnote">'+T('Place: © OpenStreetMap contributors. Prices are set by the booking site, not this page.')+'</p>';
   clearFocus();L.popup({maxWidth:300}).setLatLng([h.lat,h.lng]).setContent(html).openOn(map);countUse('hotel');
 }
@@ -677,6 +677,24 @@ function drawHomes(){homeLayer.clearLayers();if(!HOMES||$('metric').value!=='hom
   for(const h of HOMES)L.circleMarker([h.lat,h.lng],{pane:'transit',radius:3.6,weight:1.6,color:dark?'#F6F1E7':'#C9A227',fillColor:'#2B2118',fillOpacity:1,className:'hhdot'})
     .bindTooltip(safe(h.name)+' · '+T('AED {v} a night',{v:fmt(h.price)}),{direction:'top',offset:[0,-4]}).on('click',()=>openHome(h)).addTo(homeLayer);
   homeLayer.addTo(map)}
+// Live prices for the visitor's own dates, without a partner account: Booking.com and Expedia searches for this place
+// with the check-in date and nights picked here (2 adults, 1 room). The dates are remembered for the visit, so every
+// card opens with them. Prices are the booking sites', on their pages.
+let MYD=(()=>{try{return JSON.parse(sessionStorage.getItem('myDates'))||null}catch(_){return null}})();
+const isoDay=n=>{const x=new Date(Date.now()+n*864e5);return new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function datesLinks(name,ci,n){const out=new Date(new Date(ci+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10),q=encodeURIComponent(name+' Dubai');
+  return {booking:'https://www.booking.com/searchresults.html?ss='+q+'&checkin='+ci+'&checkout='+out+'&group_adults=2&no_rooms=1&group_children=0',
+    expedia:'https://www.expedia.com/Hotel-Search?destination='+q+'&startDate='+ci+'&endDate='+out+'&adults=2&rooms=1'}}
+function myDates(name){const ci=MYD&&MYD.ci>=isoDay(0)?MYD.ci:isoDay(14),n=MYD&&MYD.n||1,l=datesLinks(name,ci,n);
+  return '<div class="myDates" data-name="'+safe(name)+'"><span class="mdHead">'+T('Live prices for your dates')+'</span>'+
+    '<label>'+T('Check-in')+' <input type="date" class="mdIn" value="'+ci+'" min="'+isoDay(0)+'" max="'+isoDay(500)+'"></label> '+
+    '<label>'+T('Nights')+' <select class="mdN">'+[1,2,3,4,5,6,7,10,14].map(k=>'<option'+(k===n?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
+    '<span class="hlinks mdLinks"><a class="mdB" href="'+safe(l.booking)+'" target="_blank" rel="noopener">Booking.com</a><span class="sep" aria-hidden="true">·</span>'+
+    '<a class="mdE" href="'+safe(l.expedia)+'" target="_blank" rel="noopener">Expedia</a></span></div>'}
+document.addEventListener('change',e=>{const box=e.target.closest&&e.target.closest('.myDates');if(!box)return;
+  const ci=box.querySelector('.mdIn').value,n=+box.querySelector('.mdN').value||1;if(!/^\d{4}-\d{2}-\d{2}$/.test(ci))return;
+  MYD={ci,n};try{sessionStorage.setItem('myDates',JSON.stringify(MYD))}catch(_){}
+  const l=datesLinks(box.dataset.name,ci,n);box.querySelector('.mdB').href=l.booking;box.querySelector('.mdE').href=l.expedia;countUse('my-dates')});
 const safeUrl=u=>/^https:\/\/(www\.)?tripadvisor\.[a-z.]+\//.test(u||'')?u:'';
 function openHome(h){
   const q=encodeURIComponent(h.name+' Dubai'),area=h.area?byLabel(h.area):null,g=h.src==='google',ta=g?'':safeUrl(h.url),lst=g&&/^https:\/\//.test(h.url||'')?h.url:'';
@@ -685,7 +703,7 @@ function openHome(h){
     '<p class="see hlinks"><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">'+T('Google Maps')+'</a>'+
     (ta?'<span class="sep" aria-hidden="true">·</span><a href="'+safe(ta)+'" target="_blank" rel="noopener">'+T('Prices on Tripadvisor')+'</a>':'')+
     (lst?'<span class="sep" aria-hidden="true">·</span><a href="'+safe(lst)+'" target="_blank" rel="noopener nofollow">'+T('The listing')+'</a>':'')+
-    '<span class="sep" aria-hidden="true">·</span><a href="https://www.booking.com/searchresults.html?ss='+q+'" target="_blank" rel="noopener">'+T('Prices on Booking.com')+'</a></p>'+
+'</p>'+myDates(h.name)+
     shareLine('s',h.name+'|'+h.lat+'|'+h.lng)+
     '<p class="muted tnote">'+(g?T('Place and price: Google Hotels vacation rentals, via SerpApi. Prices are set by the listing site, not this page.'):T('Place and prices: booking sites, via Xotelo (TripAdvisor). Prices are set by the booking site, not this page.'))+'</p>';
   clearFocus();L.popup({maxWidth:300}).setLatLng([h.lat,h.lng]).setContent(html).openOn(map);countUse('home');

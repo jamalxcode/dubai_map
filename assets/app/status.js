@@ -148,7 +148,8 @@
   // can't resolve by itself belongs here (docs/INTERFACE_RULES.md, 7b): add new ones when a new kind appears.
   function needs(st, state, issues, runs, branches, ho) {
     const s = state || {}, p = (st && st.pending) || {}, out = [];
-    const add = (title, why, todo, link) => out.push({ title, why, todo, link });
+    const add = (title, why, todo, link) => out.push({ title, why, todo, link }), extras = [];
+    const extra = (title, why, todo, link) => extras.push({ title, why, todo, link });
     for (const u of p.unplaced || [])
       add(T('Place {area} on the map', { area: T.place(u.area) }), T('{n} contracts are in the table but not on the map: no official or checked point exists for this name.', { n: fmt(u.n) }),
         T('Find the area on Makani, the DLD map or Google Maps and send its coordinates (lat, lng), or another name it is known by (e.g. "Al Twar 5" for Al Twar Fifth). A checked point goes in data/area_locations.csv.'));
@@ -163,18 +164,18 @@
     for (const i of (issues || []).filter(i => !i.pull_request))
       add(i.title.replace(/^Data alert:\s*/, ''), T('An open alert from the freshness check, since {t}.', { t: kuwait(i.created_at) }), T('Open the alert for details; it closes itself once the problem is gone.'), i.html_url);
     if ((s.pulse || {}).state === 'no_key')
-      add(T('Get the Dubai Pulse API key'), T('It unlocks contract-level data: rent ranges, rent per m², new vs renewal, monthly trends, and Dubai\'s official hotel room rates and occupancy (DET) for the Hotels view.'),
+      extra(T('Get the Dubai Pulse API key'), T('It unlocks contract-level data: rent ranges, rent per m², new vs renewal, monthly trends, and Dubai\'s official hotel room rates and occupancy (DET) for the Hotels view.'),
         T('Follow up the Digital Dubai request, or have someone with UAE Pass request dld_rent_contracts-open-api on data.dubai; then add DUBAI_PULSE_KEY and DUBAI_PULSE_SECRET as repository secrets.'), 'https://data.dubai');
     // Nightly prices in hotel cards come from a booking partner's widget (the owner's choice, 18 Nov): ask for it until set.
     if (!(window.PRICE_WIDGET && /^https:\/\//.test(window.PRICE_WIDGET.url || '')))
-      add(T("Add a booking partner's price widget"), T('Hotel cards can then show live nightly prices from that partner, in their own panel, when a visitor taps for them.'),
+      extra(T("Add a booking partner's price widget"), T("Not needed for live prices: hotel and holiday home cards already open Booking.com and Expedia with the visitor's own dates. A partner's panel would show them inside the card instead."),
         T("Join a booking site's affiliate programme (Booking.com's or Expedia Group's, for example; free), create a hotel price or search widget in its dashboard, and send its link, or paste it into assets/app/partners.js."), 'https://www.booking.com/affiliate-program/v2/index.html');
     // Bus and boat routes come from RTA's GTFS feed (collector/routes.py). The mirror's copy can lag Dubai Pulse's, which
     // answers only from the UAE: once the timetable has run out, ask for a newer copy by hand.
     const ro = s.routes || {};
     if (ro.state === 'failed') add(T('Bus and boat routes are failing'), ro.status || '', T("The Mobility Database's copy of RTA's feed may have moved; the last good routes stay on the map."), 'https://mobilitydatabase.org/feeds/gtfs/mdb-3359');
     else if (ro.feed_to && ro.feed_to < new Date().toISOString().slice(0, 10))
-      add(T('Bus and boat timetables are out of date'), T("The RTA timetable feed in use runs to {d}. A newer one is on Dubai Pulse, which answers only from the UAE.", { d: day(ro.feed_to) }),
+      extra(T('Bus and boat timetables are out of date'), T("The RTA timetable feed in use runs to {d}. The map shows routes and stops, not departure times, so this matters only when RTA adds or changes routes. A newer one is on Dubai Pulse, which answers only from the UAE.", { d: day(ro.feed_to) }),
         T('Someone in the UAE downloads rta_gtfs-open from Dubai Pulse, saves it as a zip named rta_gtfs.zip and adds it to data/inbox/ on main; the weekly run then uses it.'), 'https://www.dubaipulse.gov.ae/data/rta-public-transports/rta_gtfs-open');
     const hp = s.hotel_prices || {};
     // Hotel prices come from Xotelo (free, no key; the owner's choice, 19 Nov). Only a failure needs a person.
@@ -211,18 +212,21 @@
     const hs = s.hotel_stats || {};
     if (hs.state === 'failed') add(T("Dubai's hotel room rates are failing"), hs.status || '', T("Check that the Dubai Pulse key still works and that the tourism department's dataset is still published; the last good figures stay meanwhile."), 'https://data.dubai');
     else if (hs.state === 'no_key' && (s.pulse || {}).state !== 'no_key')
-      add(T('Get the Dubai Pulse API key'), T("It unlocks Dubai's official hotel room rates and occupancy (DET) for the Hotels view."),
+      extra(T('Get the Dubai Pulse API key'), T("It unlocks Dubai's official hotel room rates and occupancy (DET) for the Hotels view."),
         T('Add DUBAI_PULSE_KEY and DUBAI_PULSE_SECRET as repository secrets.'), 'https://data.dubai');
     if ((s.dld || {}).state === 'off')
-      add(T("Ask DLD for written permission"), T("DLD's own open-data service stays off without it."), T('If DLD agrees in writing, set the repository variable DLD_ENABLED=1.'));
+      extra(T("Ask DLD for written permission"), T("Not needed: the map runs on Dubai Data and Continental Club, both built on DLD's published figures. DLD's own service would add contract-level detail."), T('If DLD agrees in writing, set the repository variable DLD_ENABLED=1.'));
     // Branches kept on purpose (docs/CONVERSATION.md, open item 4): the site, the published data, and work parked by the owner.
     const KEEP = ['main', 'data', 'gh-pages', 'rera-check'];
     const stale = (branches || []).filter(b => !KEEP.includes(b.name));
-    if (stale.length) add(T('Delete {n} old branches', { n: stale.length }), stale.map(b => b.name).join(', '),
-      T('Coding sessions may not delete branches: delete them under the repository\'s Branches page if they are no longer needed.'), 'https://github.com/' + REPO + '/branches/all');
+    if (stale.length) extra(T('Delete {n} old branches', { n: stale.length }), stale.map(b => b.name).join(', '),
+      T('Open the "Delete merged branches" job and press "Run workflow": it deletes only branches already merged into main (main, data and rera-check stay) and lists any others.'), 'https://github.com/' + REPO + '/actions/workflows/branches.yml');
     $('needs').innerHTML = out.length ? out.map(n => '<li><b>' + esc(n.title) + '</b>' + (n.why ? '<br><span class="muted">' + esc(n.why) + '</span>' : '') +
       '<br><span class="todo">' + esc(T('What to do:')) + ' ' + esc(n.todo) + '</span>' + (n.link ? ' <a href="' + esc(n.link) + '" target="_blank" rel="noopener">' + esc(T('Open')) + '</a>' : '') + '</li>').join('')
       : '<li>' + esc(T('Nothing needs you right now.')) + '</li>';
+    const ex = $('extras'); if (ex) { ex.innerHTML = extras.map(n => '<li><b>' + esc(n.title) + '</b>' + (n.why ? '<br><span class="muted">' + esc(n.why) + '</span>' : '') +
+      '<br><span class="todo">' + esc(T('If you want it:')) + ' ' + esc(n.todo) + '</span>' + (n.link ? ' <a href="' + esc(n.link) + '" target="_blank" rel="noopener">' + esc(T('Open')) + '</a>' : '') + '</li>').join('');
+      const box = $('extrasBox'); if (box) box.hidden = !extras.length; const c = $('extrasN'); if (c) c.textContent = extras.length ? ' (' + extras.length + ')' : ''; }
     return out.length;
   }
 

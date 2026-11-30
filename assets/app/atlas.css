@@ -764,3 +764,9 @@ details.f-range[open]>summary{margin-bottom:5px}
   .viewSw .metroBtn::before,.viewSw .metroBtn::after,.viewSw .names::before,.viewSw .names::after{display:none}
   .viewSw .metroBtn.on,.viewSw .metroBtn.on:hover,.viewSw button.names[aria-pressed="true"]{background:var(--oxblood);color:var(--ivory)}
 }
+/* Live prices for the visitor's dates (atlas.js myDates): a small form in hotel and holiday home cards. */
+.myDates{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.myDates .mdHead{flex-basis:100%;font-weight:600}
+.myDates label{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.myDates input,.myDates select{font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
+.myDates .mdLinks{flex-basis:100%}

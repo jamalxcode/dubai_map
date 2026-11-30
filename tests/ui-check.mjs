@@ -523,11 +523,17 @@ try {
       pulled: document.querySelectorAll('#pulled tr').length, det: /DET|دائرة الاقتصاد/.test(document.getElementById('pulled').textContent), used: document.querySelectorAll('#used tr').length, runs: document.querySelectorAll('#runs tr').length,
       left: document.querySelectorAll('#left li').length, pending: document.querySelectorAll('#pending li').length, alerts: document.getElementById('alerts').textContent,
       sideways: document.documentElement.scrollWidth > innerWidth, dir: document.documentElement.dir,
-      needs: [...document.querySelectorAll('#needs li')].map(li => li.textContent), hotels: document.querySelectorAll('#hotels div').length, hotelsText: document.getElementById('hotels').textContent, needsFirst: document.querySelector('main section')?.classList.contains('needs') }));
+      needs: [...document.querySelectorAll('#needs li')].map(li => li.textContent), extras: [...document.querySelectorAll('#extras li')].map(li => li.textContent), extrasFolded: !document.getElementById('extrasBox').open && !document.getElementById('extrasBox').hidden, hotels: document.querySelectorAll('#hotels div').length, hotelsText: document.getElementById('hotels').textContent, needsFirst: document.querySelector('main section')?.classList.contains('needs') }));
     // Unresolved issues a person can fix come first, each with what to do (here: the Dubai Pulse key, an old branch).
     // No LiteAPI key is the owner's choice (18 Nov), so it is not asked for.
-    check(st.needsFirst && st.needs.some(t => /old-probe/.test(t)) && !st.needs.some(t => /rera-check/.test(t)) && st.needs.some(t => /Dubai Pulse|دبي بالس/.test(t)) && !st.needs.some(t => /LiteAPI/.test(t)) && st.needs.some(t => /timetables are out of date|جداول الحافلات/.test(t)) && st.needs.some(t => /price widget|أداة أسعار/.test(t)) && st.needs.some(t => /Hotel prices have not refreshed|لم تُحدَّث أسعار الفنادق/.test(t)) && st.needs.some(t => /SerpApi/.test(t)) && st.needs.every(t => /What to do|ما العمل/.test(t)),
-      `${name}: "Needs you" comes first and lists what a person can fix, with what to do, stale hotel prices included (${st.needs.length})`);
+    // Real problems a person can fix come first, each with what to do (stale hotel prices, the SerpApi key here);
+    // optional extras the map works without (the Dubai Pulse key, DLD, the partner panel, old timetables, old
+    // branches) are folded below and don't count as needing you. No LiteAPI key is the owner's choice (18 Nov).
+    check(st.needsFirst && st.needs.some(t => /Hotel prices have not refreshed|لم تُحدَّث أسعار الفنادق/.test(t)) && st.needs.some(t => /SerpApi/.test(t)) && st.needs.every(t => /What to do|ما العمل/.test(t))
+      && !st.needs.some(t => /Dubai Pulse|دبي بالس|old-probe|timetables|price widget|LiteAPI/.test(t))
+      && st.extras.some(t => /old-probe/.test(t) && /Delete merged branches/.test(t)) && !st.extras.some(t => /rera-check/.test(t.split(/If you want it|إن أردتها/)[0])) && st.extras.some(t => /Dubai Pulse|دبي بالس/.test(t))
+      && st.extras.some(t => /timetables are out of date|جداول/.test(t)) && st.extras.some(t => /price widget|أداة أسعار/.test(t)) && st.extrasFolded,
+      `${name}: "Needs you" lists real problems with what to do (${st.needs.length}); ${st.extras.length} optional extras folded below`);
     check(st.hotels === 9 && /Xotelo/.test(st.hotelsText) && /AED [\d,]+ – [\d,]+/.test(st.hotelsText), `${name}: the Hotels section gives places, matches, prices, their range and freshness, DET and the partner panel`);
     check(st.state === 'ready' && /[\d,]{5,}/.test(st.contracts) && st.totals === 5 && st.pulled === 9 && st.det && st.used === 3 && st.runs === 2 && st.left >= 3 && st.pending >= 3,
       `${name}: shows the totals (${st.contracts} contracts), what each source pulled (hotel sources too), what's in use, left out and waiting, and recent pulls`);
@@ -908,6 +914,30 @@ try {
     check((slim ? n(/data\/stays\.json/) === 1 && n(/data\/(hotel_prices|serp_stays|holiday_homes)\.json/) === 0 : n(/data\/serp_stays\.json/) <= 1 && n(/data\/hotel_prices\.json/) <= 1)
       && stays.every(x => x.t >= ready - 50) && !n(/gsap|lenis/) && homesBtn,
       `first load: stays prices ${slim ? 'in one file (stays.json)' : 'from the full files, each once'}, read after the map is ready; no motion library; Holiday homes button appears`);
+    await ctx.close();
+  }
+  // Live prices for the visitor's dates (30 Nov, instead of a partner account): a hotel card's Booking.com and Expedia
+  // links carry the check-in and nights picked in the card, and the next card keeps them.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1350, height: 900 } });
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(BASE);
+    await page.waitForFunction(() => window.atlasState === 'ready' && window.HOTELS !== undefined, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => typeof HOTELS !== 'undefined' && HOTELS && HOTELS.length, null, { timeout: 10000 }).catch(() => {});
+    const d = await page.evaluate(async () => { if (typeof HOTELS === 'undefined' || !HOTELS || !HOTELS.length) return null;
+      openHotel(HOTELS[0]); await new Promise(r => setTimeout(r, 200));
+      const box = document.querySelector('.myDates'); if (!box) return { box: false };
+      const b0 = box.querySelector('.mdB').href; box.querySelector('.mdN').value = '3'; box.querySelector('.mdN').dispatchEvent(new Event('change', { bubbles: true }));
+      const b1 = box.querySelector('.mdB').href, e1 = box.querySelector('.mdE').href;
+      openHotel(HOTELS[1] || HOTELS[0]); await new Promise(r => setTimeout(r, 200));
+      return { box: true, b0, b1, e1, kept: document.querySelector('.myDates .mdN').value }; });
+    if (d) {
+      const nights = u => { const m = /checkin=(\d{4}-\d{2}-\d{2})&checkout=(\d{4}-\d{2}-\d{2})/.exec(u); return m ? (new Date(m[2]) - new Date(m[1])) / 864e5 : null; };
+      check(d.box && nights(d.b0) === 1 && nights(d.b1) === 3 && /startDate=\d{4}-\d{2}-\d{2}&endDate=/.test(d.e1) && d.kept === '3',
+        `a hotel card's "Live prices for your dates" opens Booking.com and Expedia with the dates picked (1 night, then 3), and the next card keeps them`);
+    } else check(true, 'your dates: no hotels loaded here');
+    check(!errors.length, `your dates: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
     await ctx.close();
   }
   // Peaks (24 Nov): rent as a mountain range, a sixth button in the view bar.

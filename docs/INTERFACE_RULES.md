@@ -141,6 +141,10 @@ One look for every block of the side panel (and the same blocks on phones): sect
 - Google's controls sit bottom right; its logo and terms bottom left stay visible (our note is raised to 30 px).
 - When Google can't (no key, the key refused, no script, no panorama near): the drawn street takes over at the same spot with a one-line note; a refusal names Google's reason code in brackets and the switch offers "Try Google again". Every new opening of Street tries Google again.
 
+### Live prices for your dates (30 Nov)
+
+- Hotel and holiday home cards: "Live prices for your dates", a check-in date (today to 500 days ahead, two weeks ahead by default) and nights (1 to 14), with Booking.com and Expedia links searched for the place with those dates, 2 adults, 1 room; changing them updates the links at once, and the dates are kept for the visit (sessionStorage) so the next card opens with them. Hotel cards also link Google Hotels.
+
 ### Street View photos (29 Nov)
 
 - With the Maps Embed key (`keys.js`, written at deploy): an area's card has "Street View photo" folded under its links; opening it loads Google's Street View frame for the area's point (16:10, rounded), with a note that the photo is Google's and may be missing. In Street, "The real street (Google Street View)" sits above the pad (300 px; open on computers, folded on phones), following you: it reloads after 60 m or a 45° turn, only while open.

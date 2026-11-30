@@ -73,6 +73,19 @@ class Routes(unittest.TestCase):
                 self.assertTrue(os.path.exists(outp))
             finally:
                 rt.MIN.update(bus_routes=100, bus_stops=1500, marine_routes=5)
+            self.assertFalse(os.path.exists(os.path.join(d, "state.json")))
+
+    def test_a_file_given_by_hand_never_touches_the_state(self):
+        import store
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(store, "DATA", d):
+            p = os.path.join(d, "gtfs.zip")
+            z = feed()
+            with zipfile.ZipFile(p, "w") as w:
+                for n in z.namelist():
+                    w.writestr(n, z.read(n))
+            rt.main(["--from-file", p, "--out", os.path.join(d, "routes.json")])
+            self.assertFalse(os.path.exists(os.path.join(d, "state.json")), "tests and offline runs leave data/state.json alone")
 
 
 if __name__ == "__main__":
