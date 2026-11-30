@@ -18,7 +18,8 @@ permissions:
   contents: write   # pushes to the data branch
 
 # Its own queue: GitHub keeps only one waiting run per group, so sharing the daily pull's group let a late timer run of
-# the pull cancel this weekly job while it waited. If both save at once, data-branch.sh puts one on top of the other.
+# the pull cancel this weekly job while it waited. It waits for a running pull before loading; if they still clash, the
+# save stops with an error rather than losing either job's work.
 concurrency:
   group: weekly-places
   cancel-in-progress: false
@@ -28,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     # Each source has its own limit, so one slow Overpass answer can't use up the job's time; the job had a single
     # 15-minute limit and a run was cut off at 15 (22 Nov) before the routes step was even added.
-    timeout-minutes: 50
+    timeout-minutes: 85  # up to 30 minutes waiting for a running pull, then the sources' own limits
     outputs:
       changed: ${{ steps.save.outputs.changed }}
     steps:
@@ -41,6 +42,15 @@ jobs:
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/geocode.yml/enable" && echo "schedule kept on"
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: Wait while a daily pull is running (both save the same files; up to 30 minutes)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 1 60); do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/daily-ejari.yml/runs?status=in_progress&per_page=5" --jq '.total_count' || echo 0)
+            if [ "${n:-0}" = "0" ]; then echo "no daily pull running"; exit 0; fi
+            echo "a daily pull is running; waiting ($i)"; sleep 30
+          done
+          echo "still running after 30 minutes; going ahead (a clash makes the save stop, never lose data)"
       - name: Load the current data (data branch)
         run: scripts/data-branch.sh load
       - name: Official community points (Dubai Municipality)

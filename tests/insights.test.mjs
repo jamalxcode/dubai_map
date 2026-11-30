@@ -111,6 +111,7 @@ test('calendar file: all-day event, reminder before, optional repeat', () => {
   assert.equal(RI.addMonths('2027-08-31', 6), '2028-02-29');
   assert.match(RI.ics({ uid: 'z', title: 't', date: '2027-05-31', details: '', everyMonths: 3 }), /RRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=31,-1;BYSETPOS=1/, 'no skipped months after the 28th');
   assert.doesNotMatch(RI.ics({ uid: 'z', title: 't', date: '2027-05-12', details: '', everyMonths: 3 }), /BYMONTHDAY/);
+  assert.match(RI.ics({ uid: 'z', title: 't', date: '2027-02-28', day: 30, details: '', everyMonths: 3 }), /BYMONTHDAY=30,-1;BYSETPOS=1/, 'set on the 30th: later reminders keep the 30th though the first falls on 28 Feb');
 });
 
 test('areas with no count per home type (older districts): no all-homes figure, still comparable', () => {

@@ -32,16 +32,18 @@ jobs:
             [ "$ref" = "HEAD" ] && continue
             case "$keep" in *" $ref "*) continue;; esac
             if git merge-base --is-ancestor "origin/$ref" origin/main; then
-              if [ "$DRY" = "1" ]; then echo "would delete: $ref"; else git push -q origin --delete "$ref" && echo "deleted: $ref"; fi
-              deleted=$((deleted + 1))
+              if [ "$DRY" = "1" ]; then echo "would delete: $ref"; deleted=$((deleted + 1))
+              elif git push -q origin --delete "$ref"; then echo "deleted: $ref"; deleted=$((deleted + 1))
+              else echo "could not delete: $ref (protected?)"; kept="$kept $ref"; fi
             else
               kept="$kept $ref"
             fi
           done
           if [ "$DRY" = "1" ]; then echo "merged branches found: $deleted"; else echo "merged branches deleted: $deleted"; fi
-          [ -n "$kept" ] && echo "not merged into main, left as they are:$kept" || echo "no unmerged branches"
+          if [ -n "$kept" ]; then echo "not merged into main, left as they are:$kept"; else echo "no unmerged branches"; fi
           {
             echo "### Branches"
             echo "Merged into main and $([ "$DRY" = "1" ] && echo 'would be deleted' || echo 'deleted'): $deleted"
-            [ -n "$kept" ] && echo "Not merged, kept:$kept"
+            if [ -n "$kept" ]; then echo "Not merged, kept:$kept"; fi
           } >> "$GITHUB_STEP_SUMMARY"
+          # (A last "[ test ] && echo" returned false when nothing was left unmerged and failed the run, 30 Nov.)

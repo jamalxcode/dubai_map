@@ -305,7 +305,7 @@
     download('rent-check-every-' + months + '-months.ics', RI.ics({
       uid: 'market-check-every-' + months + '@dubai-rent-atlas',
       title: T('Check Dubai rents') + (first ? ': ' + first.area : ''),
-      date: RI.addMonths(new Date().toISOString().slice(0, 10), months), everyMonths: months, alarmDays: 0,
+      date: RI.addMonths(new Date().toISOString().slice(0, 10), months), day: new Date().getDate(), everyMonths: months, alarmDays: 0,
       details: T('A reminder you set on Dubai Real Estate Atlas to see how rents have moved. Delete this event to stop it.'),
       url: first ? siteUrl(first.area, first.unit) : location.origin + location.pathname,
     }), 'text/calendar');

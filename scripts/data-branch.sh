@@ -85,7 +85,14 @@ save() {
         echo "saved to $BRANCH @ $(git rev-parse --short HEAD) (page files changed: $page)"; result "$page"; exit 0
       fi
       sleep $((i * 5))
-      git fetch -q --depth=1 origin "$BRANCH" && git reset -q --hard FETCH_HEAD && git cherry-pick "$mine" >/dev/null
+      git fetch -q --depth=1 origin "$BRANCH"
+      git reset -q --hard FETCH_HEAD
+      # A clash with what the other job saved must stop here: carrying on would push their tip unchanged and report
+      # "saved" with this job's work silently gone.
+      if ! git cherry-pick "$mine" >/dev/null 2>&1; then
+        git cherry-pick --abort 2>/dev/null || true
+        echo "could not save: another job changed the same files on $BRANCH meanwhile; nothing of this run was saved (run it again)" >&2; exit 1
+      fi
     done
     echo "could not push to $BRANCH" >&2; exit 1
   )

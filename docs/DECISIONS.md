@@ -969,6 +969,15 @@ Asked (with the status page showing "5 things need you"): "how can i fix this, i
 - **Found while testing:** the routes collector, run on a file by hand (the tests), saved a near-empty `data/state.json` over the real one; it now leaves the state alone, with a test.
 - **Checked:** the status check (real problems listed, five extras folded, nothing else counted), the dates check (1 night, then 3, kept by the next card), every suite.
 
+## Decision on 2026-11-30 (ninety-eighth pass): a second check, and the fixes
+
+Asked: "check for any bugs and issues". The live runs (all green except the owner's first run of the branch clean-up) and the source states (all with a key "ok") were checked, the three suites run, and a review of everything changed since the last one.
+- **Data could still be lost in one case:** when two jobs saved at once and changed the same file, `data-branch.sh save` dropped this job's commit, pushed the other job's tip unchanged and printed "saved". Pre-existing, but the weekly job's own queue (29 Nov) made it reachable. The save now stops with an error and leaves the other job's work; the weekly job also waits (up to 30 minutes) while a daily pull is running. `tests/test_data_branch.py` replays both cases with throwaway repositories.
+- **The branch clean-up job:** it deleted every merged branch as meant, then showed red: its last line, a test with nothing left unmerged, returned false. Fixed; a branch that can't be deleted (protected) is now listed instead of counted.
+- **Reminders:** set on the 30th, a "every 3 months" reminder whose first date falls on 28 Feb then repeated on the 28th; the calendar rule now keeps the day asked for.
+- **Your dates:** dates read back from the visit's storage are checked (a date and a listed number of nights) before use.
+- **Checked:** every suite, the save race both ways.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

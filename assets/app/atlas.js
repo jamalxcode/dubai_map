@@ -680,7 +680,8 @@ function drawHomes(){homeLayer.clearLayers();if(!HOMES||$('metric').value!=='hom
 // Live prices for the visitor's own dates, without a partner account: Booking.com and Expedia searches for this place
 // with the check-in date and nights picked here (2 adults, 1 room). The dates are remembered for the visit, so every
 // card opens with them. Prices are the booking sites', on their pages.
-let MYD=(()=>{try{return JSON.parse(sessionStorage.getItem('myDates'))||null}catch(_){return null}})();
+const NIGHTS=[1,2,3,4,5,6,7,10,14];
+let MYD=(()=>{try{const d=JSON.parse(sessionStorage.getItem('myDates'));return d&&/^\d{4}-\d{2}-\d{2}$/.test(d.ci)&&NIGHTS.includes(d.n)?d:null}catch(_){return null}})(); // only a date and a listed number of nights
 const isoDay=n=>{const x=new Date(Date.now()+n*864e5);return new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function datesLinks(name,ci,n){const out=new Date(new Date(ci+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10),q=encodeURIComponent(name+' Dubai');
   return {booking:'https://www.booking.com/searchresults.html?ss='+q+'&checkin='+ci+'&checkout='+out+'&group_adults=2&no_rooms=1&group_children=0',
@@ -688,11 +689,11 @@ function datesLinks(name,ci,n){const out=new Date(new Date(ci+'T12:00:00Z').getT
 function myDates(name){const ci=MYD&&MYD.ci>=isoDay(0)?MYD.ci:isoDay(14),n=MYD&&MYD.n||1,l=datesLinks(name,ci,n);
   return '<div class="myDates" data-name="'+safe(name)+'"><span class="mdHead">'+T('Live prices for your dates')+'</span>'+
     '<label>'+T('Check-in')+' <input type="date" class="mdIn" value="'+ci+'" min="'+isoDay(0)+'" max="'+isoDay(500)+'"></label> '+
-    '<label>'+T('Nights')+' <select class="mdN">'+[1,2,3,4,5,6,7,10,14].map(k=>'<option'+(k===n?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
+    '<label>'+T('Nights')+' <select class="mdN">'+NIGHTS.map(k=>'<option'+(k===n?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
     '<span class="hlinks mdLinks"><a class="mdB" href="'+safe(l.booking)+'" target="_blank" rel="noopener">Booking.com</a><span class="sep" aria-hidden="true">·</span>'+
     '<a class="mdE" href="'+safe(l.expedia)+'" target="_blank" rel="noopener">Expedia</a></span></div>'}
 document.addEventListener('change',e=>{const box=e.target.closest&&e.target.closest('.myDates');if(!box)return;
-  const ci=box.querySelector('.mdIn').value,n=+box.querySelector('.mdN').value||1;if(!/^\d{4}-\d{2}-\d{2}$/.test(ci))return;
+  const ci=box.querySelector('.mdIn').value,n=+box.querySelector('.mdN').value||1;if(!/^\d{4}-\d{2}-\d{2}$/.test(ci)||isNaN(Date.parse(ci))||!NIGHTS.includes(n))return;
   MYD={ci,n};try{sessionStorage.setItem('myDates',JSON.stringify(MYD))}catch(_){}
   const l=datesLinks(box.dataset.name,ci,n);box.querySelector('.mdB').href=l.booking;box.querySelector('.mdE').href=l.expedia;countUse('my-dates')});
 const safeUrl=u=>/^https:\/\/(www\.)?tripadvisor\.[a-z.]+\//.test(u||'')?u:'';

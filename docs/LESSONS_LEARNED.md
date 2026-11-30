@@ -370,3 +370,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** the routes test ran the collector on a test file, which then saved a state with only its own block over the real `data/state.json`; later checks read the wrong state.
 - **Rule:** a collector given a file by hand never touches shared state; tests patch `store.DATA` to a temporary folder and assert the real files are untouched.
+
+## A retry that can fail quietly is worse than no retry (30 Nov 2026)
+
+- **Problem:** the save's retry put this job's commit on top of another's with `fetch && reset && cherry-pick` in one `&&` list; a clashing cherry-pick didn't stop the script under `set -e`, the next push succeeded with the other job's tip, and the log said "saved".
+- **Rule:** in shell, test each step of a recovery explicitly (`if ! step; then …; exit 1; fi`); never end a block with `[ test ] && cmd` (its false result becomes the exit code); when two jobs can write the same files, make them wait for each other and make a clash fail loudly. Replay the race in a test with throwaway repositories.

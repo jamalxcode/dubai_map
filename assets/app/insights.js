@@ -261,7 +261,7 @@
     if (opts.url) lines.push('URL:' + opts.url);
     // A day after the 28th would skip months that don't have it (RFC 5545): repeat on that day, or the month's last
     // day when it is shorter (the first of the two in each month).
-    const dom = +String(opts.date).slice(8, 10);
+    const dom = opts.day || +String(opts.date).slice(8, 10); // the day asked for (30 Nov), even when the first date is clamped (28 Feb)
     if (opts.everyMonths) lines.push('RRULE:FREQ=MONTHLY;INTERVAL=' + opts.everyMonths + (dom > 28 ? ';BYMONTHDAY=' + dom + ',-1;BYSETPOS=1' : ''));
     if (opts.alarmDays != null)
       lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(opts.title),
