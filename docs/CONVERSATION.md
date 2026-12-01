@@ -599,6 +599,10 @@ Done (decisions, pass 103): the button is named for the view (Rent / Sale price 
 
 Done (decisions, pass 104): the note is a small box under the button. A year of per-area night prices, rents or yields can't be made: no open source has them (only sale prices have monthly history); ours build up daily, a full year by November 2027, and the slider says so. Offered: Dubai-wide official room rates (DET) if a public source can be found or the Dubai Pulse key arrives.
 
+### 1 Dec · "yes do 2"
+
+Done (decisions, pass 105): a manual check, "Check for Dubai-wide hotel rate history", asked from GitHub's runners. Dubai Pulse timed out and DET's site refused (403) every monthly report, so no public city-wide monthly room rate is reachable from outside the UAE. Going round DET's refusal (archive copies, a browser disguise) was not done. The per-area histories keep building, and DET's rate arrives with the Dubai Pulse key. Branch `hotel-history-probe` merged.
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.

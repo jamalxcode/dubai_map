@@ -405,3 +405,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** the owner asked for a year of hotel, holiday home and yield history, but only our own records exist (from mid-November); the open sources give the latest figures only.
 - **Rule:** never backfill a timeline with estimates; say where each history starts and when it will reach a year, and look for a real source (official city-wide figures) instead.
+
+## A refusal is an answer (1 Dec 2026)
+
+- **Problem:** DET's site answered 403 to GitHub's runners for every monthly tourism report, and Dubai Pulse timed out. Copies in a web archive or a browser-like identity could have got past it.
+- **Rule:** a site that refuses us is a closed source. Record it, don't go round it, and wait for the proper access (here the Dubai Pulse key). Probe from GitHub's runners with a read-only manual job that saves nothing, so the answer is in a log a person can re-run.

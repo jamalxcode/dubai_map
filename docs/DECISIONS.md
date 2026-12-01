@@ -1023,6 +1023,14 @@ Asked (with a screenshot of a large black box over the map): "fix this black box
 - **A year of history:** no source we use has older per-area figures for rents, yields, or hotel and holiday home nights. Dubai Data publishes those as the latest 12 months only (its monthly history is for sales, which is why Sale price over time covers two years), and Xotelo and Google Hotels give today's prices only. Our own records began on 16 Nov (rents), 19 Nov (hotels; holiday homes have enough priced areas from about 22 Nov) and 1 Dec (yields). Making up earlier figures would break the site's first rule, so the slider now says so: "No earlier figures exist in the open data, so a full year builds up by November 2027."
 - **What could add a longer view:** Dubai's official monthly average room rate (DET, city-wide, years back) arrives with the Dubai Pulse key; a public source for it outside Dubai Pulse could be probed from GitHub's runners. Offered to the owner.
 
+## Decision on 2026-12-01 (pass 105): no public Dubai-wide room rate reachable from outside
+
+Asked: "yes do 2" (look for a public source of Dubai's official monthly average room rate, to give "Hotel price over time" a year-long city-wide line).
+- **The check:** a manual workflow, "Check for Dubai-wide hotel rate history" (`hotel-history-check.yml`, `scripts/probe_hotel_history.py`), asks from GitHub's runners, politely and saving nothing: Dubai Pulse's open CSV of DET's hotel figures and its catalogue entry, then DET's monthly "Tourism performance report" pages for the last 14 months.
+- **Result (1 Dec):** Dubai Pulse timed out (it doesn't answer outside the UAE, as before) and DET's site answered 403 (refused) to every page, including reports that exist. The session's own network can't reach either. No other source publishes the monthly series openly: news items give single figures (AED 538 for 2024, AED 579 for 2025) and Statista's series are paywalled.
+- **Not done:** reading copies of DET's pages from the Internet Archive or sending a browser-like identity to get past the refusal. DET refuses outside requests, and going round a refusal is a workaround, like a VPN or CAPTCHA (the site's rules). Typing yearly figures from news items by hand was also rejected: a year-long line needs monthly figures, and two yearly averages would look like a trend that isn't measured.
+- **So:** the per-area histories keep building daily, and the slider keeps saying when each reaches a year. DET's monthly rate still arrives by itself with the Dubai Pulse key (`hotel_stats.py`). The check stays as a manual job to re-run if either site opens up.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".
