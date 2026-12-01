@@ -579,6 +579,10 @@ Done (decisions, ninety-eighth pass): live system healthy. Fixed: a rare case wh
 
 Answered: three.js as the engine is a poor fit (MapLibre already does WebGL; Street View can't go into a custom scene; weight and testing cost). Done (decisions, ninety-ninth pass): Over time (a clock in the key: a slider through two years of sale prices per sq ft, and rents since 16 Nov, growing daily), linked views (a Peaks summit opens Street there, "See as mountains" in cards, a mini-map in Street) and Price towers in the 3D view.
 
+### 1 Dec · "good feature, but too many steps and not intuitive, make it a single press"
+
+Done (decisions, one-hundredth pass): "Over time" is now one button in the view bar: one press opens and plays (switching to sale price per sq ft when the current view has no real history yet), a second press returns. On computers the view bar is two lines so every view shows.
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.

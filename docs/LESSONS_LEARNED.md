@@ -385,3 +385,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** the sale price history went back to Nov 2021, but before Nov 2024 only one to nineteen areas had figures: the slider opened on a near-empty map.
 - **Rule:** count what each frame covers and start where coverage is solid (here: at least half the best month's areas); say where the figures come from and how far back they reach.
+
+## Count the presses to the good part (1 Dec 2026)
+
+- **Problem:** Over time worked, but reaching it took four steps (a view, a sub-switch, a small clock in the key, play), so the owner found it unintuitive.
+- **Rule:** a headline feature gets one visible button where people already look (the view bar), which picks sensible defaults (the view with the best data) and plays at once; a second press undoes it. Check every button is visible without scrolling at common widths.

@@ -1,4 +1,5 @@
-/* Over time: a slider that takes the map back through time (the owner's request, 1 Dec). Two honest timelines:
+/* Over time: one press on "Over time" in the view bar takes the map back through time (the owner's request, 1 Dec). Two
+ * honest timelines:
  *  - Rent: our own snapshots, one per publication since 16 Nov 2026 (data/rent_history.json, written at deploy from
  *    data/history/ by scripts/rent_history.py); the home picked, or all homes. Short at first, longer every day.
  *  - Sale price per sq ft: Dubai Data's monthly figures, about two years, already in each area (sale_trend).
@@ -97,22 +98,31 @@
   function close() {
     stopPlay(); window.TIMEV = null; frames = null;
     if (bar) bar.hidden = true; document.documentElement.classList.remove('timeOn');
-    draw();
+    vbtn.setAttribute('aria-pressed', 'false');
+    // Back to the view the visitor was on, if "Over time" had switched it.
+    if (back && $('metric').value === 'sale_psf' && [...$('metric').options].some(o => o.value === back)) { const m = back; back = null; $('metric').value = m; $('metric').dispatchEvent(new Event('change')); }
+    else { back = null; draw(); }
   }
-  // The key offers it in the views that have a history (re-added after every draw: the key is rebuilt each time).
+  // One press (the owner, 1 Dec: the key's clock took four steps): "Over time" in the view bar, after Peaks and Street.
+  // It opens on the view's own history when that has a real one (sale price per sq ft; rents once 12 snapshots exist),
+  // otherwise it switches to sale price per sq ft (two years) and plays; pressed again, it closes and returns.
+  const RENT_MIN = 12;
+  let back = null;
+  const vbtn = document.createElement('button'); vbtn.type = 'button'; vbtn.className = 'peaksBtn timeVBtn'; vbtn.textContent = T('Over time');
+  vbtn.title = T('See how the figures changed'); vbtn.setAttribute('aria-pressed', 'false');
+  (function addBtn() { const v = document.querySelector('.views'), after = v && (v.querySelector('.stBtn') || v.querySelector('.peaksBtn'));
+    if (after) after.after(vbtn); else setTimeout(addBtn, 300); })();
+  vbtn.addEventListener('click', async e => { e.preventDefault(); e.stopPropagation();
+    if (frames) return close();
+    const m = $('metric').value; await loadRent();
+    const rich = m === 'sale_psf' || (m === 'median' && RH && RH.dates.length >= RENT_MIN);
+    if (!rich) { if (![...$('metric').options].some(o => o.value === 'sale_psf')) return; back = m; $('metric').value = 'sale_psf'; $('metric').dispatchEvent(new Event('change')); }
+    await open(); if (frames) vbtn.setAttribute('aria-pressed', 'true'); else back = null; });
+  // Another view (or a home without history) ends it.
   const orig = draw;
   draw = function () {
     const r = orig.apply(this, arguments);
-    const m = $('metric').value, lg = $('legend');
-    if (frames && (frames.metric !== m)) { close(); return r; } // a view without this timeline: back to now
-    if (lg && !lg.hidden && HAS(m) && !lg.querySelector('.timeBtn') && (m === 'sale_psf' || !asked || RH)) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'timeBtn'; b.setAttribute('aria-pressed', String(!!frames));
-      // A small clock in the key's title row: it adds no height (a taller key crowds an open card on small windows).
-      b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.4V8l2.6 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-      b.setAttribute('aria-label', frames ? T('Over time: on') : T('Over time')); b.title = T('See how the figures changed');
-      b.addEventListener('click', e => { e.stopPropagation(); frames ? close() : open(); });
-      lg.append(b);
-    }
+    if (frames && frames.metric !== $('metric').value) { back = null; close(); }
     return r;
   };
   // A new home type rebuilds the rent timeline for it, from the same frame.

@@ -948,25 +948,29 @@ try {
     await page.goto(BASE);
     await page.waitForFunction(() => window.atlasState === 'ready', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1500);
-    // Sale price per sq ft: two years of Dubai Data's monthly figures, on one colour scale.
+    // One press: "Over time" in the view bar, from the Rent view (whose history is still short), switches to sale price
+    // per sq ft (two years of Dubai Data's months), plays, keeps one colour key; pressed again, back to Rent.
     const t1 = await page.evaluate(async () => {
-      const s = $('metric'); s.value = 'sale_psf'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 400));
-      const b = document.querySelector('.legend .timeBtn'); if (!b) return { btn: false };
-      b.click(); await new Promise(r => setTimeout(r, 500));
+      const b = document.querySelector('.views .timeVBtn'); if (!b) return { btn: false };
+      const from = $('metric').value; b.click(); await new Promise(r => setTimeout(r, 900));
+      const playing = (document.querySelector('.timeBar .tmPlay') || {}).textContent !== '▶';
       const p = document.querySelector('.timeBar .tmPlay'); if (p && p.textContent !== '▶') p.click();
-      const first = timeState(), key0 = document.querySelector('.legend .ticks').textContent, lab0 = document.querySelector('.rl b') && document.querySelector('.rl b').textContent;
-      const i = document.querySelector('.timeBar input'); i.value = i.max; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
+      const first = timeState(), metric = $('metric').value, pressed = b.getAttribute('aria-pressed');
+      const i = document.querySelector('.timeBar input'); i.value = '0'; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
+      const key0 = document.querySelector('.legend .ticks').textContent, lab0 = document.querySelector('.rl b') && document.querySelector('.rl b').textContent;
+      i.value = i.max; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
       const last = timeState(), key1 = document.querySelector('.legend .ticks').textContent;
-      document.querySelector('.timeBar .tmNow').click(); await new Promise(r => setTimeout(r, 300));
-      return { btn: true, first, last, sameKey: key0 === key1, lab0, closed: !window.TIMEV && document.querySelector('.timeBar').hidden };
+      b.click(); await new Promise(r => setTimeout(r, 500));
+      return { btn: true, from, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, closed: !window.TIMEV && document.querySelector('.timeBar').hidden, backTo: $('metric').value, unpressed: b.getAttribute('aria-pressed') };
     });
-    check(t1.btn && t1.first && t1.first.n >= 12 && t1.first.idx === 0 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '') && t1.closed,
-      `Over time: sale price per sq ft from ${t1.first && t1.first.name} to ${t1.last && t1.last.name} (${t1.first && t1.first.n} months), one colour key throughout, "Now" returns`);
+    check(t1.btn && t1.from === 'median' && t1.metric === 'sale_psf' && t1.pressed === 'true' && t1.first && t1.first.n >= 12 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '')
+      && t1.closed && t1.backTo === 'median' && t1.unpressed === 'false',
+      `Over time, one press: from Rent to sale price per sq ft (${t1.first && t1.first.n} months, ${t1.playing ? 'playing' : 'not playing'}), one colour key throughout; pressed again, back to Rent`);
     // Rent: our own snapshots (data/rent_history.json, written at deploy) for the home picked.
     if (existsSync(join(ROOT, 'data/rent_history.json'))) {
       const t2 = await page.evaluate(async () => {
         const s = $('metric'); s.value = 'median'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 400));
-        const b = document.querySelector('.legend .timeBtn'); if (!b) return null; b.click(); await new Promise(r => setTimeout(r, 900));
+        await openTime(); await new Promise(r => setTimeout(r, 600));
         const st = timeState(); const n = document.querySelectorAll('.rl').length; closeTime(); return { st, n };
       });
       check(!!t2 && t2.st && t2.st.metric === 'median' && t2.st.n >= 2 && t2.n > 0, `Over time: rents from our snapshots (${t2 && t2.st && t2.st.n} so far), labels drawn`);

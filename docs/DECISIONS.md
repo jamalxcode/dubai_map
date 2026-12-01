@@ -987,6 +987,13 @@ Asked: "can we use three.js to make interaction with dubai maps more interesting
 - **Found while testing:** the first "Over time" button made the key taller, and at 960×620 an open card then met the key; the button became a clock in the key's title row.
 - **Checked:** a browser check for each (24 months with one key and "Now" closing; rent snapshots drawn; card to Peaks to Street; the mini-map jump; 128 towers 60–1,460 m with buildings hidden), a GPU-emulated look at the towers and the mini-map, phones; every suite passes.
 
+## Decision on 2026-12-01 (one-hundredth pass): Over time in one press
+
+Asked: "good feature, but too many steps and not intuitive, make it a single press" (Over time took Sale price, Per sq ft, the key's clock, then play).
+- **What:** "Over time" is a button in the view bar after Peaks and Street. One press opens the slider and plays: on the view's own history when it has a real one (sale price per sq ft; rents once 12 snapshots exist), otherwise it switches to sale price per sq ft (two years). Pressed again it closes and returns to the view the visitor was on. The key's clock is gone (one control per job).
+- **Every view visible:** with eight views the computer's view bar had to scroll, hiding Street and Over time; from 1,100 px it is now two lines (views, then layer switches), within the open part of the map. Between 861 and 1,099 px the map is only about 444 px tall, so a second line left an open card overlapping the key; there it stays one scrolling line.
+- **Checked:** one press from Rent switches to sale price per sq ft and plays, one key throughout, a second press returns to Rent; the bar on computers in English and Arabic; every suite.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".
