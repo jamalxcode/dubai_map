@@ -90,11 +90,19 @@
     bar.setAttribute('aria-label', T('Over time: {what}', { what: F.what }));
     bar.querySelector('input').max = String(F.keys.length - 1);
     bar.querySelector('.tmSrc').textContent = F.src + (F.metric === 'median' && F.keys.length < 30 ? ' ' + T('Rents change slowly: the history grows with every publication.') : '');
-    bar.hidden = false; document.documentElement.classList.add('timeOn');
+    bar.hidden = false; document.documentElement.classList.add('timeOn'); placeBar();
     countUse('time', F.metric);
     setFrame(0);
     if (FX && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(play, 400); // a first play shows what it does
   }
+  // On computers the bar sits just under the map's view bar (two lines from 1,100 px), never under it.
+  function placeBar() {
+    if (!bar || bar.hidden) return; bar.style.top = '';
+    if (!matchMedia('(min-width:861px)').matches) return;
+    const vs = document.querySelector('.mapWrap .leaflet-top.leaflet-right .viewSw'), wrap = document.querySelector('.mapWrap');
+    if (vs && wrap) bar.style.top = Math.round(vs.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top + 8) + 'px';
+  }
+  addEventListener('resize', placeBar);
   function close() {
     stopPlay(); window.TIMEV = null; frames = null;
     if (bar) bar.hidden = true; document.documentElement.classList.remove('timeOn');

@@ -175,7 +175,7 @@ L.Control.View=L.Control.extend({options:{position:'topright'},onAdd(){
 const viewCtl=new L.Control.View().addTo(map);
 // On narrow maps the five views don't fit beside the zoom buttons: the bar gets the width that's left and scrolls,
 // with the chosen view scrolled into sight.
-function fitViewBar(){const bar=viewCtl.getContainer(),z=map.zoomControl&&map.zoomControl.getContainer();if(!bar||!z)return;
+function fitViewBar(){const bar=viewCtl.getContainer(),z=map.zoomControl&&map.zoomControl.getContainer();if(!bar||!z)return;bar.style.width='';
   const m=map.getContainer().getBoundingClientRect(),zr=z.getBoundingClientRect();if(!m.width)return;
   // Phones: the views are chips above the map; the layer switches get the room beside the zoom column (wider in
   // Arabic: "All of Dubai", "Near me"), whichever side it is on, and scroll inside it.
@@ -183,7 +183,13 @@ function fitViewBar(){const bar=viewCtl.getContainer(),z=map.zoomControl&&map.zo
   const cov=typeof coverX==='function'?coverX():null,u1=cov&&cov.x0>1?m.left+cov.x0:m.right; // the side panel may cover the far side
   bar.style.maxWidth=Math.max(140,(cov?u1-zr.right:document.documentElement.dir==='rtl'?zr.left-m.left:m.right-zr.right)-20)+'px';
   const v=bar.querySelector('.views'),on=v&&v.querySelector('button[aria-pressed="true"]');
-  if(on&&v.scrollWidth>v.clientWidth&&document.documentElement.dir!=='rtl')v.scrollLeft=Math.max(0,on.offsetLeft-(v.clientWidth-on.offsetWidth)/2)}
+  if(on&&v.scrollWidth>v.clientWidth&&document.documentElement.dir!=='rtl')v.scrollLeft=Math.max(0,on.offsetLeft-(v.clientWidth-on.offsetWidth)/2);
+  // Two lines from 1,100 px (panel.css): the bar is as wide as its longer line, not stretched to the room it may use.
+  if(v&&WIDE_LINES.matches){const sum=els=>els.filter(e=>!e.hidden&&e.offsetParent!==null).reduce((t,e)=>t+e.getBoundingClientRect().width,0);
+    const w=Math.max(sum([...v.children]),sum([...bar.children].filter(e=>e!==v)));if(w){const cs=getComputedStyle(bar),edge=['borderLeftWidth','borderRightWidth','paddingLeft','paddingRight'].reduce((t,k)=>t+(parseFloat(cs[k])||0),0);bar.style.width=Math.ceil(w+edge)+3+'px'}}}
+const WIDE_LINES=matchMedia('(min-width:1100px)');
+// Views and switches that join the bar later (Peaks, Street, Over time, 3D, Bus, Boats) resize it.
+new MutationObserver(()=>requestAnimationFrame(fitViewBar)).observe(viewCtl.getContainer(),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 map.on('resize',fitViewBar);addEventListener('load',fitViewBar);
 // Phones: the five views leave the map for a row of chips just above it, where all of them show (they wrap), in
 // either language; the map keeps its layer switches (Metro, place names) in the corner.
@@ -793,7 +799,7 @@ function renderLabels(){
   const items=POINTS.map(p=>{const pt=map.latLngToLayerPoint([p.a.lat,p.a.lng]);return Object.assign({x:pt.x,y:pt.y,lat:p.a.lat,lng:p.a.lng},p)});
   const box=map.getContainer().getBoundingClientRect();
   const cov=coverX(),mr=map.getContainer().getBoundingClientRect();
-  const blocks=[...map.getContainer().parentNode.querySelectorAll('.leaflet-control,.legend,.mapWideBtn')].map(e=>e.getBoundingClientRect())
+  const blocks=[...map.getContainer().parentNode.querySelectorAll('.leaflet-control,.legend,.mapWideBtn,.timeBar:not([hidden])')].map(e=>e.getBoundingClientRect())
     .concat(cov?[{left:mr.left+cov.x0,right:mr.left+cov.x1,top:mr.top,bottom:mr.bottom,width:cov.x1-cov.x0,height:mr.height}]:[]) // the side panel over the map
     .filter(r=>r.width&&r.left<box.right&&r.right>box.left&&r.top<box.bottom&&r.bottom>box.top)
     .map(r=>{const c=map.containerPointToLayerPoint([r.left-box.left+r.width/2,r.top-box.top+r.height/2]);return {x:c.x,y:c.y,w:r.width,h:r.height}});

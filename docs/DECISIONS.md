@@ -994,6 +994,13 @@ Asked: "good feature, but too many steps and not intuitive, make it a single pre
 - **Every view visible:** with eight views the computer's view bar had to scroll, hiding Street and Over time; from 1,100 px it is now two lines (views, then layer switches), within the open part of the map. Between 861 and 1,099 px the map is only about 444 px tall, so a second line left an open card overlapping the key; there it stays one scrolling line.
 - **Checked:** one press from Rent switches to sale price per sq ft and plays, one key throughout, a second press returns to Rent; the bar on computers in English and Arabic; every suite.
 
+## Decision on 2026-12-01 (pass 101): Over time and the view bar, tidied
+
+Asked (with a screenshot): "better but there's some overlaps and there's a long blank space on the choice bar, right on the right side".
+- **Overlaps:** the Over time bar sat at a fixed height and slid under the new two-line view bar; it now sits just under the view bar wherever it ends. Map labels didn't know about the Over time bar (it isn't a Leaflet control) and one hid under it; labels now keep clear of it like any control. In Arabic it now centres in the open part of the map (the panel is on the right).
+- **Blank space:** the two-line bar stretched to the full width it was allowed; it is now as wide as its longer line, measured from its buttons (with the bar's border), and measured again when a button joins later.
+- **Checked:** a new browser check (the bar below the view bar, no label under it, under 20 px spare at the bar's end), screenshots at 1,800 (panel hidden), 1,300 in English and Arabic, and a phone; every suite.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

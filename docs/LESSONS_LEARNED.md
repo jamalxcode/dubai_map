@@ -390,3 +390,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** Over time worked, but reaching it took four steps (a view, a sub-switch, a small clock in the key, play), so the owner found it unintuitive.
 - **Rule:** a headline feature gets one visible button where people already look (the view bar), which picks sensible defaults (the view with the best data) and plays at once; a second press undoes it. Check every button is visible without scrolling at common widths.
+
+## Overlays that aren't map controls still need room (1 Dec 2026)
+
+- **Problem:** the Over time bar was placed at a fixed height and wasn't in the list labels keep clear of; when the view bar grew to two lines, the bar slid under it and a label hid under the bar. The two-line bar also stretched to its maximum width.
+- **Rule:** place floating bars relative to what is above them (measured), add every floating box to the label blockers, size wrapping bars from their content, and check with the side panel both shown and hidden, in both languages.

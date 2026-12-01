@@ -963,6 +963,13 @@ try {
       b.click(); await new Promise(r => setTimeout(r, 500));
       return { btn: true, from, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, closed: !window.TIMEV && document.querySelector('.timeBar').hidden, backTo: $('metric').value, unpressed: b.getAttribute('aria-pressed') };
     });
+    const lay = await page.evaluate(async () => { const b = document.querySelector('.views .timeVBtn'); b.click(); await new Promise(r => setTimeout(r, 900));
+      const p = document.querySelector('.timeBar .tmPlay'); if (p && p.textContent !== '▶') p.click(); await new Promise(r => setTimeout(r, 300));
+      const R = e => e.getBoundingClientRect(), ov = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
+      const vs = R(document.querySelector('.viewSw')), tb = R(document.querySelector('.timeBar')), last = [...document.querySelectorAll('.viewSw .views button:not([hidden])')].pop();
+      const out = { under: ov(vs, tb), labels: [...document.querySelectorAll('.rl')].filter(l => ov(R(l), tb)).length, gap: Math.round(vs.right - R(last).right), lines: Math.round(vs.height / 34) };
+      b.click(); await new Promise(r => setTimeout(r, 400)); return out; });
+    check(!lay.under && lay.labels === 0 && lay.gap < 20, `Over time bar: below the view bar, no label under it, the view bar as wide as its views (${lay.gap} px spare)`);
     check(t1.btn && t1.from === 'median' && t1.metric === 'sale_psf' && t1.pressed === 'true' && t1.first && t1.first.n >= 12 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '')
       && t1.closed && t1.backTo === 'median' && t1.unpressed === 'false',
       `Over time, one press: from Rent to sale price per sq ft (${t1.first && t1.first.n} months, ${t1.playing ? 'playing' : 'not playing'}), one colour key throughout; pressed again, back to Rent`);
