@@ -1037,6 +1037,16 @@ Asked (with a screenshot of the drawn street): "street view is not showing, fix 
 - **Cause:** the daily pull (both its deploys) and the weekly places job deploy through `pages.yml` as a reusable workflow, and a reusable workflow gets no secrets unless the caller passes them. So `GOOGLE_MAPS_EMBED_KEY` was empty there, `keys.js` went out with its placeholder, and Street (and the card photos) quietly fell back to the drawn street. A push to `main` deploys with the secret, so Street View worked for a few hours after each change and then vanished at the next pull: the live `keys.js` still had the placeholder on 1 Dec.
 - **Fix:** `secrets: inherit` on the three calls (`daily-ejari.yml` twice, `geocode.yml`), and a test (`test_every_deploy_gets_the_secrets`) that fails if any workflow deploys through `pages.yml` without it.
 
+## Decision on 2026-12-01 (pass 107): review of Over time and the 1 Dec features
+
+Asked: "do a bug and issue review, fix anything needed fixing". Reviewed everything since the last review (Over time, label charts, Price towers, the Street mini-map, yield and sale-price history, the workflows). Fixed:
+- **Today's figures where today is meant:** `areaValue(a, metric, unit, live)` gains `live`, which skips the time slider. Used by the rent check's price key (`priceKey`, which caches its scale: built during Rent over time it kept a past, single-home-type scale for the whole visit), a card's headline fact (it ranked the frame's figure against a card showing today's), the share text and Save as image (they shared a past figure as current), and the legend's "Older districts have rents only" note (it showed during Yield over time because past dates have no yields).
+- **The label charts are a year:** each label's chart takes the frames dated within a year of the frame shown, not the last 12 frames (12 days for rents and nights).
+- **Escape, one thing at a time:** with a card, its sheet or a comparison open, Escape closes that and leaves the slider; the slider's handler runs first (capture) so it sees what is open.
+- **The first play:** Over time starts playing 400 ms after it opens; that delayed start is now cancelled by a close, a pause or a drag (it once ran after a close and threw "Cannot read properties of null", or undid a pause).
+- **Checks:** the browser check confirms the card fact matches today's with the slider on, and Escape keeps the slider while closing a card.
+- **Looked at, left as is:** past hotel and holiday home figures aren't marked thin by that day's count (today's count marks them); the budget slider and Peaks follow the frame shown, as the labels do.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

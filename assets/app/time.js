@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   if (typeof map === 'undefined' || typeof draw !== 'function') return;
-  let RH = null, SH = null, bar = null, frames = null, idx = 0, playT = 0;
+  let RH = null, SH = null, bar = null, frames = null, idx = 0, playT = 0, startT = 0;
   const once = {};
   const fetchOnce = (k, url, ok) => once[k] || (once[k] = getJSON(url).then(d => ok(d) ? d : null).catch(() => null));
   const loadRent = () => fetchOnce('rent', 'data/rent_history.json', d => d && (d.dates || []).length).then(d => (RH = d));
@@ -79,16 +79,18 @@
     idx = Math.max(0, Math.min(frames.keys.length - 1, i));
     const F = frames, k = idx;
     window.TIMEV = { metric: F.metric, scale: F.scale, get: (a) => { const v = F.get(a, k); return v > 0 ? v : null; },
-      // The year up to the frame shown (12 frames), for the labels' charts.
-      series: (a) => { const from = Math.max(0, k - 11), out = []; for (let i = from; i <= k; i++) out.push(F.get(a, i)); return out; } };
+      // The year up to the frame shown (frames dated after the same day a year before), for the labels' charts.
+      series: (a) => { const key = F.keys[k], cut = (+key.slice(0, 4) - 1) + key.slice(4), out = [];
+        for (let i = 0; i <= k; i++) if (F.keys[i] > cut) out.push(F.get(a, i)); return out; } };
     bar.querySelector('input').value = String(idx);
     bar.querySelector('.tmWhen').textContent = F.names[idx];
     bar.querySelector('input').setAttribute('aria-valuetext', F.names[idx]);
     draw();
   }
-  function stopPlay() { if (playT) { clearInterval(playT); playT = 0; } const b = bar && bar.querySelector('.tmPlay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', T('Play')); } }
+  function stopPlay() { clearTimeout(startT); startT = 0; if (playT) { clearInterval(playT); playT = 0; } const b = bar && bar.querySelector('.tmPlay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', T('Play')); } }
   function play() {
     if (playT) return stopPlay();
+    if (!frames) return;
     if (idx >= frames.keys.length - 1) setFrame(0);
     const b = bar.querySelector('.tmPlay'); b.textContent = '❚❚'; b.setAttribute('aria-label', T('Pause'));
     playT = setInterval(() => { if (idx >= frames.keys.length - 1) return stopPlay(); setFrame(idx + 1); }, frames.keys.length > 20 ? 600 : 900);
@@ -120,7 +122,7 @@
     vbtn.setAttribute('aria-pressed', 'true'); vbtn.textContent = label(F.metric);
     countUse('time', F.metric);
     setFrame(0);
-    if (FX && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(play, keepPlaying ? 0 : 400); // a first play shows what it does
+    if (FX && !matchMedia('(prefers-reduced-motion: reduce)').matches) startT = setTimeout(() => { startT = 0; if (frames && !playT) play(); }, keepPlaying ? 0 : 400); // a first play shows what it does; cancelled by a close or a press
   }
   // On computers the bar sits just under the map's view bar (two lines from 1,100 px), never under it.
   function placeBar() {
@@ -177,6 +179,7 @@
   // A new home type rebuilds a rent or yield timeline for it, from the same frame.
   $('home').addEventListener('change', () => setTimeout(() => { syncBtn(); if (!frames || !['median', 'yield'].includes(frames.metric)) return;
     const F = build(frames.metric, $('unit').value); if (!F) return close(); F.scale = scaleOf(F); frames = F; stopPlay(); setFrame(Math.min(idx, F.keys.length - 1)); }, 0));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && frames && !document.querySelector('.map3d')) close(); });
+  // Escape closes it only when nothing nearer is open (a card, its sheet, a comparison, an overlay): one thing per press.
+  addEventListener('keydown', e => { if (e.key === 'Escape' && frames && !document.querySelector('.map3d, .leaflet-popup, .areaSheet:not([hidden]), .cmpPanel:not([hidden]), .cmpPick:not([hidden])')) close(); }, true); // capture: before Leaflet or atlas.js close the card
   window.openTime = open; window.closeTime = close; window.timeState = () => frames ? { metric: frames.metric, idx, n: frames.keys.length, name: frames.names[idx] } : null;
 })();

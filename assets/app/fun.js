@@ -226,8 +226,8 @@
   // ---- One headline fact on an area's card (rent, sale price, yield) ---------------------------------------
   window.cardFact = (a, m) => {
     if (!['median', 'sale', 'sale_psf', 'yield'].includes(m) || !solid(a)) return '';
-    const unit = $('unit').value, v = areaValue(a, m, unit); if (v == null) return '';
-    const vals = AREAS.filter(solid).map(x => areaValue(x, m, unit)).filter(x => x != null).sort((p, q) => p - q), n = vals.length; if (n < 20) return '';
+    const unit = $('unit').value, v = areaValue(a, m, unit, true); if (v == null) return ''; // today's, as the card shows
+    const vals = AREAS.filter(solid).map(x => areaValue(x, m, unit, true)).filter(x => x != null).sort((p, q) => p - q), n = vals.length; if (n < 20) return '';
     const below = vals.filter(x => x < v).length, above = vals.filter(x => x > v).length, home = homeName();
     let t = '';
     if (m === 'yield') t = above === 0 ? T('The best yield in Dubai for {home}', { home }) : above < n * 0.1 ? T('Among the 10% best yields in Dubai for {home}', { home }) : '';
@@ -288,7 +288,7 @@
     const cssCol = c => { const v = /var\((--[\w-]+)\)/.exec(c || ''); return v ? rootCs.getPropertyValue(v[1]).trim() : (c || '#521825'); };
     let name, fig, sub, col;
     if (kind === 'a') {
-      const a = byLabel(key); if (!a) return; const v = areaValue(a, m, $('unit').value); name = T.place(a.label);
+      const a = byLabel(key); if (!a) return; const v = areaValue(a, m, $('unit').value, true); name = T.place(a.label);
       fig = v == null ? '' : m === 'yield' ? Number(v).toFixed(1) + '%' : 'AED ' + fmt(m === 'sale' ? k(v) : v);
       sub = { median: T('median yearly rent, {home}', { home: homeName() }), sale: T('median sale price, {home}', { home: homeName() }), yield: T('gross rental yield, {home}', { home: homeName() }),
         hotels: hotelPriced() ? T('typical hotel price a night') : T('places to stay'), homes: T('typical holiday home price a night'), median_sqm: T('median rent per m² a year') }[m] || '';

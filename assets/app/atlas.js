@@ -76,7 +76,7 @@ function scaleFor(vals,fix){ // fix: {lo,hi} kept across the time slider's frame
 const SCALES={};
 window.priceKey=unit=>{
   const k=TYPE+'|'+(unit||'');if(SCALES[k])return SCALES[k];
-  const vals=(CACHE.homes||AREAS).map(a=>areaValue(a,'median',unit||'')).filter(v=>v>0).sort((a,b)=>a-b);
+  const vals=(CACHE.homes||AREAS).map(a=>areaValue(a,'median',unit||'',true)).filter(v=>v>0).sort((a,b)=>a-b);
   const sc=scaleFor(vals),top=sc.hi||1;
   return SCALES[k]={top,color:sc.colorOf,share:v=>Math.min(100,Math.round(v/top*100))};
 };
@@ -988,9 +988,10 @@ function fillUnits(){
   else if(!unitChosen){const d=['1-bedroom apartments','1 bed'].find(x=>units.has(x));if(d)$('unit').value=d}
 }
 
-function areaValue(a,metric,unit){
-  // The time slider (time.js): while it is on a past date or month, the view's figures are that date's.
-  if(window.TIMEV&&TIMEV.metric===metric)return TIMEV.get(a,unit);
+function areaValue(a,metric,unit,live){
+  // The time slider (time.js): while it is on a past date or month, the view's figures are that date's (labels, key,
+  // outlines). live: today's figure whatever the slider shows (cards, shares, the rent check's key, cached scales).
+  if(!live&&window.TIMEV&&TIMEV.metric===metric)return TIMEV.get(a,unit);
   if(metric==='hotels'){const g=hotelsBy(),x=g&&g.get(a.label);return !x?null:hotelPriced()?x.typical:x.n} // places, not prices: any home size
   if(metric==='homes'){const g=homesBy(),x=g&&g.get(a.label);return x?x.typical:null}
   const u=unit?(a.by_unit.find(x=>x.u===unit)||{}):null;
@@ -1372,7 +1373,7 @@ function shareURL(open){const q=new URLSearchParams();q.set('view',$('metric').v
   if(!STAY($('metric').value))q.set('home',$('home').value.replace('|',':'));q.set('open',open);if(T.lang==='ar')q.set('lang','ar');
   return SITE()+'?'+q.toString().replace(/%3A/g,':').replace(/%7C/g,'|')}
 function shareText(open){const k=open.slice(0,1),key=open.slice(2),m=$('metric').value;
-  if(k==='a'){const a=byLabel(key);if(!a)return T('Dubai Real Estate Atlas');const v=areaValue(a,m,$('unit').value),home=($('unit').value?T.unit($('unit').value):TYPENAME()).toLowerCase();
+  if(k==='a'){const a=byLabel(key);if(!a)return T('Dubai Real Estate Atlas');const v=areaValue(a,m,$('unit').value,true),home=($('unit').value?T.unit($('unit').value):TYPENAME()).toLowerCase();
     if(v==null)return T('{area} on the Dubai Real Estate Atlas',{area:T.place(a.label)});
     return m==='hotels'?(hotelPriced()?T('{area}: typical hotel price AED {v} a night',{area:T.place(a.label),v:fmt(v)}):T('{area}: {n} places to stay',{area:T.place(a.label),n:fmt(v)}))
       :m==='homes'?T('{area}: typical holiday home price AED {v} a night',{area:T.place(a.label),v:fmt(v)})
@@ -1522,7 +1523,7 @@ function draw(){
   if(hotelsView&&!hotelPriced()){$('legend').innerHTML=hotelLegend();$('legend').hidden=false;$('legend').classList.remove('folded')}
   else if(hotelsView)$('legend').insertAdjacentHTML('beforeend',hotelNotes());
   else if(metric==='homes')$('legend').insertAdjacentHTML('beforeend',homeNotes());
-  else if(metric!=='median'&&!stayView&&AREAS.some(a=>a.lat!=null&&areaValue(a,'median',unit)!=null&&areaValue(a,metric,unit)==null))
+  else if(metric!=='median'&&!stayView&&AREAS.some(a=>a.lat!=null&&areaValue(a,'median',unit,true)!=null&&areaValue(a,metric,unit,true)==null))
     $('legend').insertAdjacentHTML('beforeend','<div class="note">'+T('Older districts have rents only, so they show in the rent view.')+'</div>');
   if(stayView&&stayPriced(metric)&&POINTS.some(p=>p.thin))$('legend').insertAdjacentHTML('beforeend','<div class="note"><span class="thinMark"></span>'+T('Dashed: fewer than {n} places with a price',{n:STAY_THIN})+'</div>');
   if(!stayView&&POINTS.some(p=>p.thin))$('legend').insertAdjacentHTML('beforeend','<div class="note"><span class="thinMark"></span>'+(POINTS.some(p=>p.a.unconfirmed||(p.a.by_unit||[]).some(u=>u.unconfirmed))?T('Dashed: fewer than {n} contracts, or a big change waiting to be confirmed',{n:THIN}):T('Dashed: fewer than {n} contracts',{n:THIN}))+'</div>');

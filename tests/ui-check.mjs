@@ -959,6 +959,11 @@ try {
       const first = timeState(), metric = $('metric').value, pressed = b.getAttribute('aria-pressed');
       const i = document.querySelector('.timeBar input'); i.value = '0'; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
       const key0 = document.querySelector('.legend .ticks').textContent, lab0 = document.querySelector('.rl b') && document.querySelector('.rl b').textContent;
+      // Cards, shares and the rent check's key use today's figures, not the frame shown (review, 1 Dec).
+      const fa = AREAS.find(x => (x.sale_trend || []).length > 6 && x.sale_psf && cardFact(x, 'sale_psf')), factOn = fa ? cardFact(fa, 'sale_psf') : '';
+      // Escape with a card open closes the card, not the slider.
+      const lab = document.querySelector('.rl[data-area]'); if (lab) { lab.click(); await new Promise(r => setTimeout(r, 400)); }
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); const escKept = !!timeState(); map.closePopup(); if (typeof closeSheet === 'function') closeSheet();
       i.value = i.max; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
       const last = timeState(), key1 = document.querySelector('.legend .ticks').textContent;
       const L = [...document.querySelectorAll('.rl')].map(e => e.getBoundingClientRect()); let ov = 0;
@@ -968,14 +973,18 @@ try {
       s.value = 'homes'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 1500));
       const moved = timeState(), movedName = b.textContent;
       b.click(); await new Promise(r => setTimeout(r, 500));
+      const s2 = $('metric'); s2.value = 'sale_psf'; s2.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 500));
+      const factOff = fa ? cardFact(fa, 'sale_psf') : '';
       const names = {}; for (const m of ['median', 'sale', 'yield']) { s.value = m; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 700)); names[m] = [b.textContent, b.getAttribute('aria-disabled')]; }
       // A greyed-out view says why in a small note under the button (it once stretched down the whole map).
       let note = null; if (names.yield[1] === 'true') { b.click(); await new Promise(r => setTimeout(r, 300)); const nb = document.querySelector('.timeNote'); const r = nb && nb.getBoundingClientRect(); note = r ? { h: Math.round(r.height), w: Math.round(r.width), text: nb.textContent } : null; }
-      return { btn: true, name, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, sparks, moved, movedName, names, note,
+      return { btn: true, name, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, sparks, moved, movedName, names, note, fact: [!!fa, factOn === factOff], escKept,
         closed: !window.TIMEV && document.querySelector('.timeBar').hidden, sparksAfter: document.querySelectorAll('.rl .spark').length };
     });
     check(t1.btn && t1.sparks.labels > 3 && t1.sparks.lines >= t1.sparks.labels - 1 && t1.sparks.overlaps === 0 && t1.sparksAfter === 0,
       `Over time: each label carries a one-year chart (${t1.sparks && t1.sparks.lines} of ${t1.sparks && t1.sparks.labels}), labels still apart, gone after closing`);
+    check(t1.btn && t1.fact && t1.fact[0] && t1.fact[1], 'Over time: a card\'s headline fact uses today\'s figure, not the frame shown');
+    check(t1.btn && t1.escKept, 'Over time: Escape with a card open closes the card and keeps the slider');
     check(t1.btn && t1.name === 'Sale price over time' && t1.metric === 'sale_psf' && t1.pressed === 'true' && t1.first && t1.first.n >= 12 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '') && t1.closed,
       `"${t1.name}": one press plays ${t1.first && t1.first.n} months (${t1.playing ? 'playing' : 'not playing'}) on one colour key; pressed again, it closes`);
     check(t1.moved && t1.moved.metric === 'homes' && t1.movedName === 'Holiday home price over time' && t1.names.median[0] === 'Rent over time' && t1.names.sale[0] === 'Sale price over time' && t1.names.yield[0] === 'Yield over time',

@@ -416,3 +416,13 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** Street View worked after each push and disappeared after the next daily pull. The pull deploys through `pages.yml` with `uses:`, and a called workflow receives no secrets unless the caller writes `secrets: inherit`, so the Google key was blank in those deploys. The deploy log said "Street View photos off" each time, but only the push deploys were looked at.
 - **Rule:** every `uses: ./.github/workflows/...` that needs a secret gets `secrets: inherit` (a test checks pages.yml callers). When a feature "worked before", compare the live file with what the last deploy of each kind wrote, not just the last push.
+
+## A global switch reaches every reader (1 Dec 2026)
+
+- **Problem:** Over time works by making `areaValue` return the frame shown (`window.TIMEV`). Every other reader of `areaValue` got past figures too: a cached colour scale for the rent check, a card's headline fact, the share text, a legend note.
+- **Rule:** when a global changes what a shared function returns, list its callers and decide for each one whether it wants the switched value or today's; give the latter an explicit way out (`live`) and never cache a switched value.
+
+## A delayed action must be cancellable (1 Dec 2026)
+
+- **Problem:** Over time's first play was a bare `setTimeout(play, 400)`; closing within that time ran `play()` on nothing (a script error), and pressing pause in that window was undone by the delayed toggle.
+- **Rule:** keep the timer of any delayed start, clear it on close and on every user action, and re-check the state when it fires.
