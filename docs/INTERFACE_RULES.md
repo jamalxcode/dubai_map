@@ -141,6 +141,13 @@ One look for every block of the side panel (and the same blocks on phones): sect
 - Google's controls sit bottom right; its logo and terms bottom left stay visible (our note is raised to 30 px).
 - When Google can't (no key, the key refused, no script, no panorama near): the drawn street takes over at the same spot with a one-line note; a refusal names Google's reason code in brackets and the switch offers "Try Google again". Every new opening of Street tries Google again.
 
+### Over time, linked views, Price towers (1 Dec)
+
+- **Over time** (time.js): a small clock in the key's title row (no extra height: a taller key crowds an open card on small windows), in the Rent and Sale price per sq ft views. It opens a bar (top of the map on computers, its foot on phones, the key and credits lifted above it): play/pause, a slider with the date or month, "Now" (closes; Escape too), and where the figures come from. Rent: our snapshots since 16 Nov 2026 for the home picked (it says rents change slowly and the history grows); sale price per sq ft: Dubai Data's months from the first with figures for at least half as many areas as the best month (Nov 2024 onward). One colour key for the whole timeline (5th to 95th percentile of every value in it), so colours change with prices; areas without a figure then are left off. It plays once on opening (not with reduced motion); another view closes it.
+- **Linked views:** a named peak in Peaks opens Street there (the key says "Tap a named peak to walk its streets"); an area's card offers "See as mountains" (Peaks centred on that area) beside "Walk the streets here".
+- **Street's mini-map:** bottom start (above the note; beside the panel on computers; 112×86 on phones), the areas as dots in their price colours on a box fitted to them, you as an oxblood arrow facing your way; a dot takes you there.
+- **Price towers** (3D view): a "Price towers" switch beside "Back to 2D" raises every area shown (filters apply) as a tower over its outline (a small hexagon where none), 60 to 1,460 m by its place on the key, coloured on the key; buildings and the flat price fill hide while it is on; a note says what height means and that it is one figure per area.
+
 ### Live prices for your dates (30 Nov)
 
 - Hotel and holiday home cards: "Live prices for your dates", a check-in date (today to 500 days ahead, two weeks ahead by default) and nights (1 to 14), with Booking.com and Expedia links searched for the place with those dates, 2 adults, 1 room; changing them updates the links at once, and the dates are kept for the visit (sessionStorage) so the next card opens with them. Hotel cards also link Google Hotels.

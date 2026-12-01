@@ -112,7 +112,7 @@
 
   // The panel: the area you are in, with every home type, and the Google Street View link for this spot.
   function updateHere() {
-    if (!mS || !box) return; const c = mS.getCenter(), a = areaAt({ lat: c.lat, lng: c.lng });
+    if (!mS || !box) return; miniMe(); const c = mS.getCenter(), a = areaAt({ lat: c.lat, lng: c.lng });
     const g = box.querySelector('.stGoogle');
     g.href = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + '&heading=' + Math.round((mS.getBearing() + 360) % 360);
     photo();
@@ -129,6 +129,39 @@
     el.querySelector('.stCard').addEventListener('click', () => { closeStreet(); focusArea(a); });
     el.querySelectorAll('.stU').forEach(b => b.addEventListener('click', () => pickUnit(b.dataset.u)));
     if (matchMedia('(max-width:600px)').matches) { const d = el.querySelector('details'); if (d) d.open = false; }
+  }
+
+  // The mini-map (1 Dec): every area as a dot in its price colour on Dubai's box, you as an arrow facing your way; a
+  // dot takes you there. Keyboard users have the same jumps in the "You are in" list.
+  // The box fits the areas (with a margin), stretched to the mini-map's shape so distances stay true.
+  let MB = null;
+  function fitBox() {
+    const pts = AREAS.filter(a => a.lat != null && a.lat > 24.6 && a.lat < 25.5 && a.lng > 54.8 && a.lng < 55.8);
+    if (!pts.length) return { s: 24.78, n: 25.36, w: 54.98, e: 55.62 };
+    let s0 = Math.min(...pts.map(a => a.lat)), n0 = Math.max(...pts.map(a => a.lat)), w0 = Math.min(...pts.map(a => a.lng)), e0 = Math.max(...pts.map(a => a.lng));
+    const k = Math.cos((s0 + n0) / 2 * Math.PI / 180), padY = (n0 - s0) * 0.06 + 0.005, padX = (e0 - w0) * 0.06 + 0.005;
+    s0 -= padY; n0 += padY; w0 -= padX; e0 += padX;
+    const wantRatio = 170 / 130, ratio = (e0 - w0) * k / (n0 - s0); // width over height, in metres
+    if (ratio < wantRatio) { const add = ((n0 - s0) * wantRatio / k - (e0 - w0)) / 2; w0 -= add; e0 += add; }
+    else { const add = ((e0 - w0) * k / wantRatio - (n0 - s0)) / 2; s0 -= add; n0 += add; }
+    return { s: s0, n: n0, w: w0, e: e0 };
+  }
+  const mx = lng => (lng - MB.w) / (MB.e - MB.w) * 170, my = lat => (MB.n - lat) / (MB.n - MB.s) * 130;
+  function miniMap() {
+    const svg = box && box.querySelector('.stMini'); if (!svg) return;
+    MB = fitBox();
+    const inBox = a => a.lat != null && a.lat > MB.s && a.lat < MB.n && a.lng > MB.w && a.lng < MB.e;
+    svg.innerHTML = '<rect width="170" height="130" rx="8" class="mmBg"/>' + AREAS.filter(inBox).map(a => {
+      const x = mx(a.lng).toFixed(1), y = my(a.lat).toFixed(1), c = colourOf(a) || '#8A7F72';
+      return '<g class="mmA" data-go="' + safe(a.label) + '"><title>' + safe(T.place(a.label)) + '</title><circle cx="' + x + '" cy="' + y + '" r="6" class="mmHit"/>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="' + safe(c) + '" class="mmDot"/></g>'; }).join('') +
+      '<g class="mmMe"><circle r="4.5"/><path d="M0,-10 L4,-3 L-4,-3 Z"/></g>';
+    svg.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; const a = AREAS.find(x => x.label === g.dataset.go); if (a) { countUse('street-minimap'); goTo(a); } });
+  }
+  function miniMe() {
+    const me = box && box.querySelector('.mmMe'); if (!me || !mS || !MB) return;
+    const p = gOn && gPano ? gPos() : (c => ({ lat: c.lat, lng: c.lng, b: mS.getBearing() }))(mS.getCenter());
+    me.setAttribute('transform', 'translate(' + Math.max(0, Math.min(170, mx(p.lng))).toFixed(1) + ',' + Math.max(0, Math.min(130, my(p.lat))).toFixed(1) + ') rotate(' + Math.round(p.b || 0) + ')');
   }
 
   // A home type tapped in the panel: the Home picker follows (one control per job), the signs highlight it, and a list
@@ -230,6 +263,7 @@
     box = document.createElement('div'); box.className = 'map3d street';
     box.innerHTML = '<div class="m3" id="mS"></div><button type="button" class="btn primary m3x">' + T('Back to the map') + '</button>' +
       '<section class="stHere" aria-live="polite"></section>' +
+      '<svg class="stMini" viewBox="0 0 170 130" role="img" aria-label="' + T('Mini-map: where you are; tap an area to go there') + '"></svg>' +
       (svKey() ? '<details class="stPhoto"' + (matchMedia('(max-width:600px)').matches ? '' : ' open') + '><summary>' + T('The real street (Google Street View)') + '</summary><div class="stPhotoBox"></div></details>' : '') +
       '<div class="stPad" role="group" aria-label="' + T('Move') + '">' +
         '<button type="button" data-k="f" aria-label="' + T('Go forward') + '">▲</button>' +
@@ -257,7 +291,7 @@
       b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') stop(k); });
       b.addEventListener('click', e => { if (e.detail !== 0) return; if (b._kbd) { b._kbd = false; return; } go(k); setTimeout(() => stop(k), 350); }); // a screen reader's "click"
     });
-    lookDrag(mS.getCanvasContainer());
+    lookDrag(mS.getCanvasContainer()); miniMap();
     const ph = box.querySelector('.stPhoto'); if (ph) ph.addEventListener('toggle', () => { shot = null; photo(); if (ph.open) countUse('street-photo'); });
     const pw = parseFloat(getComputedStyle(document.querySelector('.mapWrap')).getPropertyValue('--paneW')) || 0;
     if (pw && matchMedia('(min-width:1100px)').matches) mS.setPadding(document.documentElement.dir === 'rtl' ? { right: pw } : { left: pw });
@@ -307,7 +341,7 @@
     }
     dropNow = dropIn;
     let q = false;
-    mS.on('move', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; placeSigns(); }); } });
+    mS.on('move', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; placeSigns(); miniMe(); }); } });
     mS.on('moveend', updateHere);
     // Click the street ahead to go there (up to 500 m), like stepping along in a street photo.
     mS.on('click', e => { const c = mS.getCenter(), d = metres({ lat: c.lat, lng: c.lng }, e.lngLat); if (d > 500 || d < 3) return;
@@ -403,7 +437,7 @@
   // Each sign at its area's direction: Google's view is a rectilinear camera, about 180/2^zoom degrees wide; the board
   // sits a little above the horizon, higher the nearer it is.
   function gDraw() {
-    if (!gOn || !gSignBox) return; const p = gPos(), W = gSignBox.clientWidth, H = gSignBox.clientHeight; if (!W || !H) return;
+    if (!gOn || !gSignBox) return; miniMe(); const p = gPos(), W = gSignBox.clientWidth, H = gSignBox.clientHeight; if (!W || !H) return;
     const rad = Math.PI / 180, hf = Math.max(10, Math.min(150, 180 / Math.pow(2, p.zoom))) * rad, th = Math.tan(hf / 2), tv = th * H / W, kept = [];
     gSigns.map(x => ({ x, d: Math.max(30, metres(p, x.a)) })).sort((u, v) => u.d - v.d).forEach(({ x, d }) => {
       const rel = (((bearingTo(p, x.a) - p.b) + 540) % 360 - 180) * rad;

@@ -262,7 +262,7 @@ try {
         `${name}: the breakdown leads with the picked home's figure, highlights its row, then all homes`);
       await page.waitForSelector('.leaflet-popup-content .pics .strip img', { timeout: 5000 }).catch(() => {});
       const see = await page.evaluate(() => ({
-        links: [...document.querySelectorAll('.leaflet-popup-content .see a:not([data-walk])')].map(a => a.href),
+        links: [...document.querySelectorAll('.leaflet-popup-content .see a:not([data-walk]):not([data-peaks-at])')].map(a => a.href),
         walk: !!document.querySelector('.leaflet-popup-content .see a[data-walk]') || !window.maplibregl,
         photos: [...document.querySelectorAll('.leaflet-popup-content .pics .strip a')].map(a => a.textContent + ' ' + a.title) }));
       check(see.links.length === 3 && see.links.every(u => /^https:\/\/www\.google\.com\//.test(u)) && see.links.some(u => /map_action=pano/.test(u)) && see.walk,
@@ -938,6 +938,64 @@ try {
         `a hotel card's "Live prices for your dates" opens Booking.com and Expedia with the dates picked (1 night, then 3), and the next card keeps them`);
     } else check(true, 'your dates: no hotels loaded here');
     check(!errors.length, `your dates: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
+    await ctx.close();
+  }
+  // Over time, linked views, Price towers (1 Dec).
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1350, height: 900 } });
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(BASE);
+    await page.waitForFunction(() => window.atlasState === 'ready', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    // Sale price per sq ft: two years of Dubai Data's monthly figures, on one colour scale.
+    const t1 = await page.evaluate(async () => {
+      const s = $('metric'); s.value = 'sale_psf'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 400));
+      const b = document.querySelector('.legend .timeBtn'); if (!b) return { btn: false };
+      b.click(); await new Promise(r => setTimeout(r, 500));
+      const p = document.querySelector('.timeBar .tmPlay'); if (p && p.textContent !== '▶') p.click();
+      const first = timeState(), key0 = document.querySelector('.legend .ticks').textContent, lab0 = document.querySelector('.rl b') && document.querySelector('.rl b').textContent;
+      const i = document.querySelector('.timeBar input'); i.value = i.max; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
+      const last = timeState(), key1 = document.querySelector('.legend .ticks').textContent;
+      document.querySelector('.timeBar .tmNow').click(); await new Promise(r => setTimeout(r, 300));
+      return { btn: true, first, last, sameKey: key0 === key1, lab0, closed: !window.TIMEV && document.querySelector('.timeBar').hidden };
+    });
+    check(t1.btn && t1.first && t1.first.n >= 12 && t1.first.idx === 0 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '') && t1.closed,
+      `Over time: sale price per sq ft from ${t1.first && t1.first.name} to ${t1.last && t1.last.name} (${t1.first && t1.first.n} months), one colour key throughout, "Now" returns`);
+    // Rent: our own snapshots (data/rent_history.json, written at deploy) for the home picked.
+    if (existsSync(join(ROOT, 'data/rent_history.json'))) {
+      const t2 = await page.evaluate(async () => {
+        const s = $('metric'); s.value = 'median'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 400));
+        const b = document.querySelector('.legend .timeBtn'); if (!b) return null; b.click(); await new Promise(r => setTimeout(r, 900));
+        const st = timeState(); const n = document.querySelectorAll('.rl').length; closeTime(); return { st, n };
+      });
+      check(!!t2 && t2.st && t2.st.metric === 'median' && t2.st.n >= 2 && t2.n > 0, `Over time: rents from our snapshots (${t2 && t2.st && t2.st.n} so far), labels drawn`);
+    } else check(true, 'Over time: no rent history file here');
+    if (await page.evaluate(() => !!window.maplibregl && !document.querySelector('.stBtn').hidden)) {
+      // An area's card offers "See as mountains", which opens Peaks there; a named peak opens Street there.
+      const a = await page.evaluate(async () => { const a = AREAS.filter(x => x.lat != null && !x.staff).sort((p, q) => q.n - p.n)[0]; focusArea(a); await new Promise(r => setTimeout(r, 800));
+        const l = document.querySelector(`[data-peaks-at="${CSS.escape(a.label)}"]`); if (l) l.click(); return { label: a.label, link: !!l }; });
+      await page.waitForTimeout(5000);
+      const pk = await page.evaluate(async () => { const open = !!document.querySelector('.map3d.peaks canvas'), c = peaksMap() && peaksMap().getCenter();
+        const card = document.querySelector('.pk:not(.pkOff)'); const name = card && card.querySelector('small').textContent; if (card) card.click();
+        await new Promise(r => setTimeout(r, 2500)); return { open, c, name, street: !!document.querySelector('.map3d.street'), here: (streetHere() || {}).label, peaksGone: !document.querySelector('.map3d.peaks') }; });
+      check(a.link && pk.open && pk.street && pk.peaksGone, `linked views: "See as mountains" on ${a.label}'s card opens Peaks there, and tapping the ${pk.name} peak opens Street there (${pk.here || 'drawn street'})`);
+      const mm = await page.evaluate(async () => { const g = [...document.querySelectorAll('.stMini .mmA')]; const me = document.querySelector('.stMini .mmMe');
+        const t = me && me.getAttribute('transform'); const far = g.find(x => x.dataset.go !== (streetHere() || {}).label);
+        if (far) far.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise(r => setTimeout(r, 6000)); // the drawn street glides there (up to 4 s)
+        return { dots: g.length, me: !!t, target: far && far.dataset.go, here: (streetHere() || {}).label }; });
+      check(mm.dots > 50 && mm.me && mm.here === mm.target, `Street's mini-map: ${mm.dots} areas, you marked; tapping ${mm.target} goes there (${mm.here})`);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      // Price towers in 3D.
+      const tw = await page.evaluate(async () => { open3d(); await new Promise(r => setTimeout(r, 5000)); const b = document.querySelector('.map3d .m3t'); if (!b || b.disabled) return { ready: false };
+        b.click(); await new Promise(r => setTimeout(r, 600)); const m = map3dMap(), ti = window.towersInfo || { n: 0, hs: [] };
+        return { ready: true, on: b.getAttribute('aria-pressed') === 'true', vis: m.getLayoutProperty('towers', 'visibility'), n: ti.n, hs: ti.hs,
+          note: !document.querySelector('.map3d .m3k').hidden, bld: m.getLayer('bld3d') ? m.getLayoutProperty('bld3d', 'visibility') : 'none' }; });
+      check(tw.ready && tw.on && tw.vis === 'visible' && tw.n > 50 && Math.max(...tw.hs) > Math.min(...tw.hs) + 500 && tw.note && tw.bld === 'none',
+        `Price towers: ${tw.n} areas raised (${Math.round(Math.min(...(tw.hs || [0])))}–${Math.round(Math.max(...(tw.hs || [0])))} m) on the map's colour key, buildings hidden, a note says what height means`);
+      await page.evaluate(() => close3d());
+    } else check(true, 'linked views and towers: no WebGL here');
+    check(!errors.length, `over time, linked views, towers: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
     await ctx.close();
   }
   // Peaks (24 Nov): rent as a mountain range, a sixth button in the view bar.

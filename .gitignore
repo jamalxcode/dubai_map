@@ -23,6 +23,7 @@ __pycache__/
 /data/stay_history.json
 /data/serp_stays.json
 /data/stays.json
+/data/rent_history.json
 /data/fx.json
 /data/lifestyle.json
 /data/changes.json

@@ -35,4 +35,5 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.14.1
           npx playwright install --with-deps chromium
           python3 scripts/stays_page.py data   # the map's stays file, as the deploy writes it
+          python3 scripts/rent_history.py data # the time slider's rent history, as the deploy writes it
           node tests/ui-check.mjs

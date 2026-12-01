@@ -53,6 +53,8 @@ jobs:
           for f in status.json state.json runs.jsonl; do cp "data/$f" _site/data/ 2>/dev/null || true; done
           # The map's one small file for places-to-stay prices (the full files stay for the status page).
           python3 scripts/stays_page.py _site/data
+          # The time slider's rent history: every kept snapshot (data/history/) in one small file.
+          mkdir -p _site/data && python3 scripts/rent_history.py data && cp data/rent_history.json _site/data/ 2>/dev/null || true
           mkdir -p _site/status && sed "s/__BUILD__/${GITHUB_SHA::7}/g" status/index.html > _site/status/index.html
           cp -r assets/fonts assets/app assets/vendor _site/assets/
           # Google Maps Embed key (restricted by Google to this site): Street View photos in cards and in Street. No secret: they stay off.

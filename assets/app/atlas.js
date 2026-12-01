@@ -66,9 +66,9 @@ const INK=['#2B2118','#2B2118','#2B2118','#2B2118','#FFFCF5','#FFFCF5'];
 // 95th the highest (and a full dial). `vals` must be sorted ascending.
 const TRIM=.05;
 const THIN=10; // fewer contracts than this: shown, but marked as a thin figure
-function scaleFor(vals){
+function scaleFor(vals,fix){ // fix: {lo,hi} kept across the time slider's frames, so colours show the change
   const at=q=>vals.length?vals[Math.round(q*(vals.length-1))]:0;
-  const lo=at(TRIM),hi=Math.max(at(1-TRIM),lo+1);
+  const lo=fix?fix.lo:at(TRIM),hi=fix?Math.max(fix.hi,fix.lo+1):Math.max(at(1-TRIM),lo+1);
   const band=v=>v<=lo?0:v>=hi?5:Math.min(5,Math.floor((v-lo)/(hi-lo)*6));
   return {lo,hi,band,colorOf:v=>BANDS[band(v)],inkOf:v=>INK[band(v)]};
 }
@@ -252,6 +252,7 @@ function drawOutlines(){
       :{pane:'outlines',interactive:false,color:col,weight:1,opacity:.7,fillColor:col,fillOpacity:hc?.2:.32}).addTo(outlineLayer)}
 }
 // What changed since the previous publication (history.py), for the rent check's "since your last visit". Optional.
+document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('[data-peaks-at]');if(!l||!window.openPeaksAt)return;e.preventDefault();const a=byLabel(l.dataset.peaksAt);if(a){map.closePopup();if(typeof closeSheet==='function')closeSheet();openPeaksAt(a)}});
 window.CHANGES=null;getJSON('data/changes.json').then(d=>{window.CHANGES=d;dispatchEvent(new Event('atlas:changes'))}).catch(()=>{});
 function loadOutlines(){getJSON('data/outlines.json').then(d=>{OUTLINES=d.areas||[];NEAR=null;HOTEL_BY=null;HOME_BY=null;if(STAY($('metric').value))draw();drawOutlines();drawFocus();if(CMP)drawCompare();if(WALK)draw()}).catch(()=>{});loadTransit()}
 // Focus on one area: tapping its label zooms to its official outline, darkens and dims everything else,
@@ -970,6 +971,8 @@ function fillUnits(){
 }
 
 function areaValue(a,metric,unit){
+  // The time slider (time.js): while it is on a past date or month, the view's figures are that date's.
+  if(window.TIMEV&&TIMEV.metric===metric)return TIMEV.get(a,unit);
   if(metric==='hotels'){const g=hotelsBy(),x=g&&g.get(a.label);return !x?null:hotelPriced()?x.typical:x.n} // places, not prices: any home size
   if(metric==='homes'){const g=homesBy(),x=g&&g.get(a.label);return x?x.typical:null}
   const u=unit?(a.by_unit.find(x=>x.u===unit)||{}):null;
@@ -1076,7 +1079,8 @@ function popup(a){
       ['https://www.google.com/search?tbm=isch&q='+encodeURIComponent(a.label+' Dubai'),T('Photos on Google')]]
       .map(([u,t])=>'<a href="'+safe(u)+'" target="_blank" rel="noopener">'+t+'</a>').join('<span class="sep" aria-hidden="true">·</span>')+
       // Walk its streets at eye level with the prices on signs (street.js), where the browser can draw it.
-      (a.lat!=null&&window.openStreet&&window.maplibregl?'<span class="sep" aria-hidden="true">·</span><a href="#" data-walk="'+safe(a.label)+'">'+T('Walk the streets here')+'</a>':'')+'</p>'+
+      (a.lat!=null&&window.openStreet&&window.maplibregl?'<span class="sep" aria-hidden="true">·</span><a href="#" data-walk="'+safe(a.label)+'">'+T('Walk the streets here')+'</a>':'')+
+      (a.lat!=null&&window.openPeaksAt&&window.maplibregl?'<span class="sep" aria-hidden="true">·</span><a href="#" data-peaks-at="'+safe(a.label)+'">'+T('See as mountains')+'</a>':'')+'</p>'+
     // Google's Street View photo of the area's point, inside the card (needs the Maps Embed key; loads when opened).
     (a.lat!=null&&svKey()?'<details class="svBox" data-lat="'+a.lat+'" data-lng="'+a.lng+'"><summary>'+T('Street View photo')+'</summary></details>':'')+
     shareLine('a',a.label)+
@@ -1466,7 +1470,7 @@ function draw(){
   const vals=POINTS.map(p=>p.v).sort((a,b)=>a-b);
   const hotelsView=metric==='hotels',stayView=STAY(metric);
   // Hotels are counted places, not prices: their labels are plain paper cards (the blue scale is for prices only).
-  const sc=hotelsView&&!hotelPriced()?{colorOf:()=>'var(--oxblood)',inkOf:()=>'#F6F1E7',lo:0,hi:1}:scaleFor(vals),colorOf=sc.colorOf;
+  const sc=hotelsView&&!hotelPriced()?{colorOf:()=>'var(--oxblood)',inkOf:()=>'#F6F1E7',lo:0,hi:1}:scaleFor(vals,window.TIMEV&&TIMEV.metric===metric?TIMEV.scale:null),colorOf=sc.colorOf;
   // Budget mode: with a yearly rent range set, only the areas whose rent for the chosen home falls inside it keep
   // their labels (and the averages); the others turn grey. Colours stay those of the whole map, so they still match
   // the key. The range is on rent whatever the view shows (sale price, yield): it is a rent budget.

@@ -338,7 +338,9 @@
     if (window.closeStreet) closeStreet();
     if (typeof closePeaks === 'function' && mP) closePeaks();
     box3 = document.createElement('div'); box3.className = 'map3d';
-    box3.innerHTML = '<div class="m3" id="m3"></div><button type="button" class="btn primary m3x">' + T('Back to 2D') + '</button><p class="m3n">' + T('Drag with two fingers or right-click to turn and tilt.') + '</p>';
+    box3.innerHTML = '<div class="m3" id="m3"></div><button type="button" class="btn primary m3x">' + T('Back to 2D') + '</button>' +
+      '<button type="button" class="btn m3t" aria-pressed="false" disabled>' + T('Price towers') + '</button><p class="m3k" hidden></p>' +
+      '<p class="m3n">' + T('Drag with two fingers or right-click to turn and tilt.') + '</p>';
     document.querySelector('.mapWrap').append(box3);
     const c = map.getCenter();
     m3 = new maplibregl.Map({ container: 'm3', style: styleFor(), center: [c.lng, c.lat], zoom: Math.max(11, map.getZoom() - 0.5), pitch: 58, bearing: -18, attributionControl: { compact: true } });
@@ -377,8 +379,34 @@
           el.classList.toggle('rl3off', hit); if (!hit) kept.push(r); }); };
       const soon = () => { if (!queued) { queued = true; requestAnimationFrame(declutter); } };
       m3.on('move', soon); soon();
+      // Price towers (1 Dec): each area raised as a tower, its height and colour from the view's figure (the same key
+      // as the map), its outline as the footprint (a small hexagon where no outline exists). MapLibre's own 3D shapes.
+      const tb = box3.querySelector('.m3t'), tk = box3.querySelector('.m3k');
+      tb.disabled = false;
+      tb.addEventListener('click', () => { const on = tb.getAttribute('aria-pressed') !== 'true'; towers(on); tb.setAttribute('aria-pressed', String(on)); if (on) countUse('towers'); });
+      function towers(on) {
+        if (!m3) return;
+        if (!m3.getSource('towers')) {
+          const lo = LABEL.lo || 0, hi = LABEL.top || 1, rings = new Map(((typeof OUTLINES !== 'undefined' && OUTLINES) || []).map(o => [o.label, o.rings]));
+          const hex = (a, r) => [Array.from({ length: 7 }, (_, i) => { const t = i / 6 * 2 * Math.PI; return [a.lng + r * Math.cos(t) / Math.cos(a.lat * Math.PI / 180), a.lat + r * Math.sin(t)]; })];
+          const feats = POINTS.filter(p => p.v > 0).map(p => { const f = Math.min(1, Math.max(0, (p.v - lo) / (hi - lo || 1)));
+            return { type: 'Feature', properties: { h: 60 + Math.pow(f, 1.1) * 1400, c: cssVar(LABEL.colorOf(p.v)) }, geometry: { type: 'Polygon', coordinates: rings.get(p.a.label) || hex(p.a, 0.0032) } }; });
+          m3.addSource('towers', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
+          window.towersInfo = { n: feats.length, hs: feats.map(f => f.properties.h) };
+          m3.addLayer({ id: 'towers', type: 'fill-extrusion', source: 'towers', layout: { visibility: 'none' },
+            paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.88 } });
+        }
+        m3.setLayoutProperty('towers', 'visibility', on ? 'visible' : 'none');
+        ['bld3d', 'areas-fill'].forEach(id => { if (m3.getLayer(id)) m3.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible'); });
+        tk.hidden = !on;
+        tk.textContent = T('Tower height: each area\'s {what}, on the same colour key as the map. One figure per area, not buildings.', { what: towerWhat(LABEL.metric) });
+        if (on && m3.getZoom() > 12.5) m3.easeTo({ zoom: 11.6, pitch: 60, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 900 });
+      }
+      window.towers3d = on => { towers(on); tb.setAttribute('aria-pressed', String(on)); };
     });
   }
+  const towerWhat = m => ({ median: T('median yearly rent'), sale: T('median sale price'), sale_psf: T('median sale price per sq ft'), yield: T('gross yield'),
+    n: T('number of contracts'), hotels: T('typical hotel price a night'), homes: T('typical holiday home price a night') })[m] || T('figure');
   function close3d() {
     if (!m3) return; const c = m3.getCenter(), z = m3.getZoom();
     try { m3.remove(); } catch (_) { /* already gone */ }
@@ -386,7 +414,7 @@
     map.setView([c.lat, c.lng], Math.round(z + 0.5), { animate: false });
   }
   addEventListener('keydown', e => { if (e.key === 'Escape' && m3) close3d(); });
-  window.open3d = open3d; window.close3d = close3d;
+  window.open3d = open3d; window.close3d = close3d; window.map3dMap = () => m3;
 
   // ---- Peaks: yearly rent as a mountain range (the owner's request, 24 Nov) ------------------------------------------
   // Each area's median rent for the home picked becomes height: the dearest areas rise as peaks, the cheapest sit at sea
@@ -467,6 +495,7 @@
       '<span class="pkBar" aria-hidden="true"></span><span class="pkEnds"><span>' + safe(fig(SURF.lo)) + '</span><span>' + safe(fig(SURF.hi)) + '+</span></span>' +
       '<small class="pkHow">' + (yld ? T('Peaks are the highest yields; sea level is the lowest.') : T('Peaks are the dearest areas; sea level is the cheapest.')) + '</small>' +
       (yld ? '' : '<small><i class="pkRing" aria-hidden="true"></i>' + T('Good value: among the cheapest busy areas') + '</small>') +
+      '<small class="pkTap">' + T('Tap a named peak to walk its streets.') + '</small>' +
       '<small class="muted">' + (stay ? T('Heights come from each area\'s typical price a night, smoothed between areas: a picture of the market, not one place\'s price.')
         : yld ? T('Heights come from each area\'s gross yield, smoothed between areas: a picture of the market, not one home\'s return.')
         : /^sale/.test(pm) ? T('Heights come from each area\'s median sale price, smoothed between areas: a picture of the market, not one home\'s price.')
@@ -504,8 +533,9 @@
       for (const [list, cls] of [[tops, 'pk top'], [lows, 'pk low']]) for (const p of list) {
         const el = document.createElement('button'); el.type = 'button'; el.className = cls;
         el.innerHTML = '<span class="pkCard"><b>' + safe(fig(p.v)) + '</b><small>' + safe(T.place(p.a.label)) + '</small></span>';
-        el.setAttribute('aria-label', T.place(p.a.label) + ': ' + fig(p.v));
-        el.addEventListener('click', () => { const a = p.a; closePeaks(); focusArea(a); });
+        // A peak takes you into its streets (Street, street.js), where "Open its card" leaves for the map.
+        el.setAttribute('aria-label', T('{area}: {fig}; walk its streets', { area: T.place(p.a.label), fig: fig(p.v) }));
+        el.addEventListener('click', () => { const a = p.a; countUse('peaks-to-street'); if (window.openStreet) openStreet(a); else { closePeaks(); focusArea(a); } });
         new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.a.lng, p.a.lat]).addTo(mP); pkEls.push(el); }
       // Peaks first, dearest first: a card that would cover one already shown waits until the view gives it room.
       let queued = false;
@@ -531,6 +561,8 @@
     closePeaks(); map.setView([c.lat, c.lng], Math.round(z), { animate: false }); openPeaks(); if (mP) mP.jumpTo({ center: c, zoom: z, bearing: b, pitch: pt }); };
   $('metric').addEventListener('change', () => setTimeout(redrawPeaks, 0));
   $('home').addEventListener('change', () => setTimeout(redrawPeaks, 0));
+  // "See as mountains" in an area's card: Peaks, looking at that area.
+  window.openPeaksAt = a => { if (!a || a.lat == null) return; openPeaks(); if (mP) mP.jumpTo({ center: [a.lng, a.lat], zoom: 12.3, pitch: 62, bearing: -30 }); countUse('card-to-peaks'); };
   window.openPeaks = openPeaks; window.closePeaks = closePeaks; window.peaksHeight = heightAt; window.peaksMap = () => mP;
 
   // ---- Start: the strip once the rent data is in, again when hotels, holiday homes or Metro arrive ----------

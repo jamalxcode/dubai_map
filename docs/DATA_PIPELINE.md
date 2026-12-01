@@ -76,6 +76,7 @@ Generated files (the `GENERATED` list in `scripts/data-branch.sh`):
 7. **Deploy, only if a file the page loads changed** (`areas*.json`, `latest.json`, `meta.json`, `outlines.json`: the `PAGE_FILES` list).
    - `.github/workflows/pages.yml` builds the site from `main`'s code plus the `data` branch's JSON (not the raw archive).
    - It also writes an area page for every area (`a/<area>/`, `scripts/share_pages.py`) and `sitemap.xml`, then publishes to GitHub Pages.
+   - It writes `data/rent_history.json` for the time slider (`scripts/rent_history.py`): every snapshot in `data/history/` in one small file, each area's all-homes and per-home-type medians by date.
    - It writes `data/stays.json` for the map (`scripts/stays_page.py`): the places-to-stay prices from the three stays files in one small file, without the collectors' notes (Xotelo's keys and retry lists, SerpApi's seen list), which stay in the full files for the status page.
    - If only internal state changed, such as "last checked" times, there's no deploy.
 

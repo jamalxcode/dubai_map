@@ -575,6 +575,10 @@ Done: the alternatives round is in decisions (ninety-seventh pass), this log and
 
 Done (decisions, ninety-eighth pass): live system healthy. Fixed: a rare case where two jobs saving at once could drop one job's data while saying "saved" (now it stops with an error; the weekly job also waits for a running pull), the branch clean-up job showing red after deleting the branches correctly, reminders set on the 30th or 31st drifting to the 28th, and a check on the remembered booking dates. The owner's clean-up run removed all merged branches.
 
+### 1 Dec · "can we use three.js…?" → "whats your recommendation and steps?" → "do all three, merge on main"
+
+Answered: three.js as the engine is a poor fit (MapLibre already does WebGL; Street View can't go into a custom scene; weight and testing cost). Done (decisions, ninety-ninth pass): Over time (a clock in the key: a slider through two years of sale prices per sq ft, and rents since 16 Nov, growing daily), linked views (a Peaks summit opens Street there, "See as mountains" in cards, a mini-map in Street) and Price towers in the 3D view.
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.

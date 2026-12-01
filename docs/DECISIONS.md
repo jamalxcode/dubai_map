@@ -978,6 +978,15 @@ Asked: "check for any bugs and issues". The live runs (all green except the owne
 - **Your dates:** dates read back from the visit's storage are checked (a date and a listed number of nights) before use.
 - **Checked:** every suite, the save race both ways.
 
+## Decision on 2026-12-01 (ninety-ninth pass): Over time, linked views and Price towers
+
+Asked: "can we use three.js to make interaction with dubai maps more interesting…?" (answered: not as the engine: the map already runs on WebGL through MapLibre, Google's terms keep Street View in Google's viewer, and three.js adds weight and testing cost; a small optional 3D view and more motion and linking on the current stack give more for less), then "whats your recommendation and steps?" and "do all three, merge on main".
+- **Step 1, Over time** (time.js, no new library): a clock in the key opens a slider. Rents come from our own snapshots (one per publication since 16 Nov, written at deploy into `data/rent_history.json`); they barely move yet and the bar says the history grows. Sale price per sq ft has two years of Dubai Data's months (Nov 2024 to Oct 2026; earlier months have only a handful of areas, so the timeline starts where at least half the best month's areas have figures). The map keeps one colour key across the whole timeline so colours move with prices; `areaValue` reads `window.TIMEV` while a past time is on.
+- **Step 2, linked views:** a Peaks summit opens Street there; an area's card offers "See as mountains"; Street has a mini-map (price-coloured dots fitted to Dubai, you as an arrow) whose dots take you there.
+- **Step 3, Price towers:** a switch in the 3D view raises each area as a tower over its outline, height and colour from the view's figure, with MapLibre's own 3D shapes (no deck.gl or three.js needed); a note says it is one figure per area, not buildings. Its use is counted (feature counts only) to judge whether it stays.
+- **Found while testing:** the first "Over time" button made the key taller, and at 960×620 an open card then met the key; the button became a clock in the key's title row.
+- **Checked:** a browser check for each (24 months with one key and "Now" closing; rent snapshots drawn; card to Peaks to Street; the mini-map jump; 128 towers 60–1,460 m with buildings hidden), a GPU-emulated look at the towers and the mini-map, phones; every suite passes.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

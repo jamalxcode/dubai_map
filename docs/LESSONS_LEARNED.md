@@ -375,3 +375,13 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** the save's retry put this job's commit on top of another's with `fetch && reset && cherry-pick` in one `&&` list; a clashing cherry-pick didn't stop the script under `set -e`, the next push succeeded with the other job's tip, and the log said "saved".
 - **Rule:** in shell, test each step of a recovery explicitly (`if ! step; then …; exit 1; fi`); never end a block with `[ test ] && cmd` (its false result becomes the exit code); when two jobs can write the same files, make them wait for each other and make a clash fail loudly. Replay the race in a test with throwaway repositories.
+
+## A new control can crowd an old one (1 Dec 2026)
+
+- **Problem:** a button added to the map's key made it about 23 px taller; at 960×620 an open area card (which keeps clear of the key only up to a third of the map's height) then overlapped it.
+- **Rule:** add controls inside existing rows (an icon in the title row) rather than as new rows on the map; the layout checks at 960×620 and phone sizes catch it, so run them before merging.
+
+## A timeline starts where the data is real (1 Dec 2026)
+
+- **Problem:** the sale price history went back to Nov 2021, but before Nov 2024 only one to nineteen areas had figures: the slider opened on a near-empty map.
+- **Rule:** count what each frame covers and start where coverage is solid (here: at least half the best month's areas); say where the figures come from and how far back they reach.
