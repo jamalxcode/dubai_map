@@ -615,6 +615,10 @@ Done (decisions, pass 106): every daily pull redeployed the page without the Goo
 
 Done (decisions, pass 107): six fixes around Over time: the rent check's colours, a card's headline fact, shares and Save as image, and a legend note now use today's figures while the slider shows the past; label charts cover a real year; Escape closes a card before the slider; the slider's first play can't fire after a close. Branch to delete: `review-time-live` (merged).
 
+### 1 Dec · "save to repo convo, decisions and lessons learned"
+
+Done: saved with the review: decisions pass 107, this log, and lessons learned ("A global switch reaches every reader", "A delayed action must be cancellable"). Merged branches to delete: `hotel-history-probe`, `street-key-fix`, `review-time-live` (the "Delete merged branches" job removes them).
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.
