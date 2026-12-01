@@ -97,3 +97,4 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    secrets: inherit  # the Google key is written into keys.js at deploy; without it this deploy turned Street View off

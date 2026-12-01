@@ -410,3 +410,9 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** DET's site answered 403 to GitHub's runners for every monthly tourism report, and Dubai Pulse timed out. Copies in a web archive or a browser-like identity could have got past it.
 - **Rule:** a site that refuses us is a closed source. Record it, don't go round it, and wait for the proper access (here the Dubai Pulse key). Probe from GitHub's runners with a read-only manual job that saves nothing, so the answer is in a log a person can re-run.
+
+
+## A called workflow gets no secrets (1 Dec 2026)
+
+- **Problem:** Street View worked after each push and disappeared after the next daily pull. The pull deploys through `pages.yml` with `uses:`, and a called workflow receives no secrets unless the caller writes `secrets: inherit`, so the Google key was blank in those deploys. The deploy log said "Street View photos off" each time, but only the push deploys were looked at.
+- **Rule:** every `uses: ./.github/workflows/...` that needs a secret gets `secrets: inherit` (a test checks pages.yml callers). When a feature "worked before", compare the live file with what the last deploy of each kind wrote, not just the last push.

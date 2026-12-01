@@ -147,6 +147,7 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    secrets: inherit  # the Google key (GOOGLE_MAPS_EMBED_KEY) is written into keys.js at deploy; without it every pull published the page with Street View off
 
   # Places-to-stay prices after the rents are saved and live: Xotelo answers slowly (about 4.5 s a request), so pricing
   # hotels and holiday homes takes about 10 minutes; the rents no longer wait for it (29 Nov). Its own save and deploy.
@@ -195,5 +196,6 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    secrets: inherit  # the Google key (GOOGLE_MAPS_EMBED_KEY) is written into keys.js at deploy; without it every pull published the page with Street View off
     with:
       artifact: github-pages-stays

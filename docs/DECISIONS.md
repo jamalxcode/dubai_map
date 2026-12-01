@@ -1031,6 +1031,12 @@ Asked: "yes do 2" (look for a public source of Dubai's official monthly average 
 - **Not done:** reading copies of DET's pages from the Internet Archive or sending a browser-like identity to get past the refusal. DET refuses outside requests, and going round a refusal is a workaround, like a VPN or CAPTCHA (the site's rules). Typing yearly figures from news items by hand was also rejected: a year-long line needs monthly figures, and two yearly averages would look like a trend that isn't measured.
 - **So:** the per-area histories keep building daily, and the slider keeps saying when each reaches a year. DET's monthly rate still arrives by itself with the Dubai Pulse key (`hotel_stats.py`). The check stays as a manual job to re-run if either site opens up.
 
+## Decision on 2026-12-01 (pass 106): Street View lost its key after every pull
+
+Asked (with a screenshot of the drawn street): "street view is not showing, fix it".
+- **Cause:** the daily pull (both its deploys) and the weekly places job deploy through `pages.yml` as a reusable workflow, and a reusable workflow gets no secrets unless the caller passes them. So `GOOGLE_MAPS_EMBED_KEY` was empty there, `keys.js` went out with its placeholder, and Street (and the card photos) quietly fell back to the drawn street. A push to `main` deploys with the secret, so Street View worked for a few hours after each change and then vanished at the next pull: the live `keys.js` still had the placeholder on 1 Dec.
+- **Fix:** `secrets: inherit` on the three calls (`daily-ejari.yml` twice, `geocode.yml`), and a test (`test_every_deploy_gets_the_secrets`) that fails if any workflow deploys through `pages.yml` without it.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

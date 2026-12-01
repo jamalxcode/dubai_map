@@ -66,6 +66,7 @@ Not used, by the owner's choice: LiteAPI (its live key needs a payment card). DL
 | ... `OverQuotaMapError` | the daily cap (Quotas) or the month's allowance is used up | wait for the next day, or raise the cap a little |
 | ... `BillingNotEnabledMapError` | the project's billing account is off | relink billing under Billing |
 | ... `InvalidKeyMapError` or `ExpiredKeyMapError` | the secret holds a wrong or deleted key | create a key, update the secret `GOOGLE_MAPS_EMBED_KEY`, push any change to redeploy |
+| Street shows the drawn street with no Google note and no **Google Street View** button, and cards have no photo | the live `keys.js` has no key: the last deploy ran without the secret (a workflow calling `pages.yml` without `secrets: inherit`, fixed 1 Dec) | check the latest deploy's "Assemble site" step says "Street View photos on"; push any change to redeploy |
 | "Google Street View didn't load" | the script didn't arrive (network, blocker) | reload; the drawn street works meanwhile |
 | "Google has no Street View near here" | no photo within 600 m | press **Google Street View** after walking to a street, or pick another area |
 | A card's photo box shows "referer not allowed" | the website list doesn't cover the page | check both website lines above |

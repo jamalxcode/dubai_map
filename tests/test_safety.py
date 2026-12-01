@@ -15,6 +15,21 @@ import stay_history  # noqa: E402
 
 
 class SafetyTests(unittest.TestCase):
+    def test_every_deploy_gets_the_secrets(self):
+        """A workflow that deploys through pages.yml must pass the secrets on, or the page goes out without the Google key."""
+        wf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows")
+        for name in os.listdir(wf):
+            with open(os.path.join(wf, name), encoding="utf-8") as f:
+                lines = f.read().splitlines()
+            for i, ln in enumerate(lines):
+                if ln.strip() == "uses: ./.github/workflows/pages.yml":
+                    job = []
+                    for nxt in lines[i + 1:]:
+                        if nxt.strip() and len(nxt) - len(nxt.lstrip()) < len(ln) - len(ln.lstrip()):
+                            break
+                        job.append(nxt.strip())
+                    self.assertTrue(any(j.startswith("secrets: inherit") for j in job), f"{name} line {i + 1}: add 'secrets: inherit'")
+
     def test_write_text_is_whole_or_nothing(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "x.json")
