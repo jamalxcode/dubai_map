@@ -770,3 +770,10 @@ details.f-range[open]>summary{margin-bottom:5px}
 .myDates label{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
 .myDates input,.myDates select{font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
 .myDates .mdLinks{flex-basis:100%}
+/* Over time (time.js): a one-year chart beside the figure and name; measured with the label (labelBox), so placement
+   still keeps labels apart. The line in espresso, the dot in the label's price colour. */
+.rl.spk{display:grid;grid-template-columns:auto auto;column-gap:7px;align-items:center}
+.rl.spk>b,.rl.spk>small{grid-column:1}
+.rl.spk>.spark{grid-column:2;grid-row:1/span 2;width:54px;height:18px;overflow:visible}
+.rl .spark path{fill:none;stroke:#2B2118;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
+.rl .spark circle{fill:var(--cd,var(--c,var(--b4)));stroke:#FFFCF5;stroke-width:1}

@@ -587,6 +587,10 @@ Done (decisions, one-hundredth pass): "Over time" is now one button in the view 
 
 Done (decisions, pass 101): the Over time bar now sits under the view bar and labels keep clear of it; the view bar is only as wide as its buttons; Arabic centres the bar beside the panel.
 
+### 1 Dec · "add a mini 1 year chart near each price callout when over time is run"
+
+Done (decisions, pass 102): while Over time runs, each price label shows a tiny line of its area's year up to the month shown, with a dot at that month; labels still never overlap.
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.

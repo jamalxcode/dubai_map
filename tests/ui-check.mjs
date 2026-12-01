@@ -960,8 +960,11 @@ try {
       const key0 = document.querySelector('.legend .ticks').textContent, lab0 = document.querySelector('.rl b') && document.querySelector('.rl b').textContent;
       i.value = i.max; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
       const last = timeState(), key1 = document.querySelector('.legend .ticks').textContent;
+      const L = [...document.querySelectorAll('.rl')].map(e => e.getBoundingClientRect()); let ov = 0;
+      for (let x = 0; x < L.length; x++) for (let y = x + 1; y < L.length; y++) { const a = L[x], c = L[y]; if (a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom) ov++; }
+      const sparks = { labels: L.length, lines: document.querySelectorAll('.rl.spk .spark path').length, overlaps: ov };
       b.click(); await new Promise(r => setTimeout(r, 500));
-      return { btn: true, from, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, closed: !window.TIMEV && document.querySelector('.timeBar').hidden, backTo: $('metric').value, unpressed: b.getAttribute('aria-pressed') };
+      return { btn: true, from, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, closed: !window.TIMEV && document.querySelector('.timeBar').hidden, backTo: $('metric').value, unpressed: b.getAttribute('aria-pressed'), sparks, sparksAfter: document.querySelectorAll('.rl .spark').length };
     });
     const lay = await page.evaluate(async () => { const b = document.querySelector('.views .timeVBtn'); b.click(); await new Promise(r => setTimeout(r, 900));
       const p = document.querySelector('.timeBar .tmPlay'); if (p && p.textContent !== '▶') p.click(); await new Promise(r => setTimeout(r, 300));
@@ -970,6 +973,8 @@ try {
       const out = { under: ov(vs, tb), labels: [...document.querySelectorAll('.rl')].filter(l => ov(R(l), tb)).length, gap: Math.round(vs.right - R(last).right), lines: Math.round(vs.height / 34) };
       b.click(); await new Promise(r => setTimeout(r, 400)); return out; });
     check(!lay.under && lay.labels === 0 && lay.gap < 20, `Over time bar: below the view bar, no label under it, the view bar as wide as its views (${lay.gap} px spare)`);
+    check(t1.btn && t1.sparks.labels > 3 && t1.sparks.lines >= t1.sparks.labels - 1 && t1.sparks.overlaps === 0 && t1.sparksAfter === 0,
+      `Over time: each label carries a one-year chart (${t1.sparks && t1.sparks.lines} of ${t1.sparks && t1.sparks.labels}), labels still apart, gone after closing`);
     check(t1.btn && t1.from === 'median' && t1.metric === 'sale_psf' && t1.pressed === 'true' && t1.first && t1.first.n >= 12 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '')
       && t1.closed && t1.backTo === 'median' && t1.unpressed === 'false',
       `Over time, one press: from Rent to sale price per sq ft (${t1.first && t1.first.n} months, ${t1.playing ? 'playing' : 'not playing'}), one colour key throughout; pressed again, back to Rent`);

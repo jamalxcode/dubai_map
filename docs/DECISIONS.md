@@ -1001,6 +1001,13 @@ Asked (with a screenshot): "better but there's some overlaps and there's a long 
 - **Blank space:** the two-line bar stretched to the full width it was allowed; it is now as wide as its longer line, measured from its buttons (with the bar's border), and measured again when a button joins later.
 - **Checked:** a new browser check (the bar below the view bar, no label under it, under 20 px spare at the bar's end), screenshots at 1,800 (panel hidden), 1,300 in English and Arabic, and a phone; every suite.
 
+## Decision on 2026-12-01 (pass 102): a one-year chart on each label during Over time
+
+Asked: "add a mini 1 year chart near each price callout when over time is run".
+- **What:** while Over time runs, every price label shows a small line of its area's last 12 months (or snapshots) up to the frame shown, with a dot at that frame in the label's price colour; a group's label uses its lead area. The line is on each area's own range, so it shows the shape of the year, not a comparison between areas (the colours and figures do that).
+- **Kept apart:** the chart is part of the label when it is measured (`labelBox`), so placement keeps labels clear of each other and of the controls exactly as before; adding it after placement would have made them overlap.
+- **Checked:** the Over time check now counts the charts (9 of 9 labels), finds no overlapping labels, and none after closing; a computer and a phone looked at.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

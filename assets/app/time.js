@@ -55,7 +55,9 @@
   function setFrame(i) {
     idx = Math.max(0, Math.min(frames.keys.length - 1, i));
     const F = frames, k = idx;
-    window.TIMEV = { metric: F.metric, scale: F.scale, get: (a) => { const v = F.get(a, k); return v > 0 ? v : null; } };
+    window.TIMEV = { metric: F.metric, scale: F.scale, get: (a) => { const v = F.get(a, k); return v > 0 ? v : null; },
+      // The year up to the frame shown (12 frames), for the labels' charts.
+      series: (a) => { const from = Math.max(0, k - 11), out = []; for (let i = from; i <= k; i++) out.push(F.get(a, i)); return out; } };
     bar.querySelector('input').value = String(idx);
     bar.querySelector('.tmWhen').textContent = F.names[idx];
     bar.querySelector('input').setAttribute('aria-valuetext', F.names[idx]);

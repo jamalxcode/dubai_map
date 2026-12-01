@@ -763,11 +763,20 @@ let POINTS=[],LABEL={},animateLabels=true;
 const pct=v=>Number(v).toFixed(1)+'%'; // yields: always one decimal
 const compact=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:2).replace(/\.?0+$/,'')+'M':v>=1e4?Math.round(v/1e3)+'k':v>=1e3?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(v));
 let probe=null;const BOXES=new Map();
-function labelBox(top,sub){
-  const k=document.documentElement.dataset.theme+'|'+top+'|'+sub;if(BOXES.has(k))return BOXES.get(k);
+// A one-year chart for a label (Over time): the area's figures for the 12 frames up to the one shown, a line on its
+// own range, gaps where it had none, a dot in the label's price colour at the frame shown.
+function sparkSvg(vals){const W=54,H=18,ok=vals.map((v,i)=>v>0?[i,v]:null).filter(Boolean);
+  if(ok.length<2)return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"></svg>';
+  const lo=Math.min(...ok.map(p=>p[1])),hi=Math.max(...ok.map(p=>p[1])),n=Math.max(1,vals.length-1);
+  const x=i=>(1.5+i/n*(W-5)).toFixed(1),y=v=>(H-2-(hi===lo?.5:(v-lo)/(hi-lo))*(H-4)).toFixed(1);
+  let d='',pen=false;vals.forEach((v,i)=>{if(v>0){d+=(pen?'L':'M')+x(i)+','+y(v);pen=true}else pen=false});
+  const last=vals[vals.length-1];
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+d+'"/>'+(last>0?'<circle cx="'+x(vals.length-1)+'" cy="'+y(last)+'" r="2.4"/>':'')+'</svg>'}
+function labelBox(top,sub,spk){
+  const k=document.documentElement.dataset.theme+'|'+top+'|'+sub+(spk?'|spk':'');if(BOXES.has(k))return BOXES.get(k);
   if(!probe){probe=document.createElement('div');probe.className='rl';probe.setAttribute('aria-hidden','true');
     probe.style.cssText='visibility:hidden;left:-9999px;top:0;transform:none'}
-  probe.innerHTML='<b></b><small></small>';probe.firstChild.textContent=top;probe.lastChild.textContent=sub;
+  probe.innerHTML='<b></b><small></small>'+(spk?'<svg class="spark"></svg>':'');probe.firstChild.textContent=top;probe.children[1].textContent=sub;probe.classList.toggle('spk',!!spk);
   map.getContainer().append(probe); // only while measuring, so it is never taken for a real label
   const r={w:Math.ceil(probe.offsetWidth)+2,h:Math.ceil(probe.offsetHeight)+2};probe.remove();BOXES.set(k,r);return r;
 }
@@ -795,7 +804,10 @@ function renderLabels(){
   // Where labels go (merging, splitting, avoiding the controls) is decided in labels.js, in pixels.
   // Label boxes are measured as drawn (a hidden label with the same styles), so labels keep clear of each other
   // and of the map's buttons in either theme and language.
-  const size=(members,val)=>labelBox(labelText(val,metric),labelName(members));
+  // While Over time runs (time.js), each label carries a one-year chart of its area: measured with it, so labels still
+  // keep clear of each other.
+  const spk=!!(window.TIMEV&&TIMEV.metric===metric&&TIMEV.series);
+  const size=(members,val)=>labelBox(labelText(val,metric),labelName(members),spk);
   const items=POINTS.map(p=>{const pt=map.latLngToLayerPoint([p.a.lat,p.a.lng]);return Object.assign({x:pt.x,y:pt.y,lat:p.a.lat,lng:p.a.lng},p)});
   const box=map.getContainer().getBoundingClientRect();
   const cov=coverX(),mr=map.getContainer().getBoundingClientRect();
@@ -810,7 +822,7 @@ function renderLabels(){
     if(moved){L.polyline([[c.lat,c.lng],pos],{className:'leader',weight:1.5,interactive:false}).addTo(layer);
       L.circleMarker([c.lat,c.lng],{className:'leader dot',radius:3,weight:1.5,interactive:false}).addTo(layer)}
     // The figure sits on a badge in its price-key colour, so the price reads at a glance; the area name underneath.
-    const html='<div class="rl'+(c.single?'':' grp')+(g.every(o=>o.thin)?' thin':'')+(c.single&&FOCUS&&g[0].a.label===FOCUS.label?' focus':'')+'"'+(c.single?' data-area="'+safe(g[0].a.label)+'"':'')+' style="--c:'+colorOf(c.val)+';--on:'+LABEL.inkOf(c.val)+'" tabindex="0"><b>'+safe(labelText(c.val,metric))+'</b><small>'+safe(labelName(g))+'</small></div>';
+    const html='<div class="rl'+(spk?' spk':'')+(c.single?'':' grp')+(g.every(o=>o.thin)?' thin':'')+(c.single&&FOCUS&&g[0].a.label===FOCUS.label?' focus':'')+'"'+(c.single?' data-area="'+safe(g[0].a.label)+'"':'')+' style="--c:'+colorOf(c.val)+';--on:'+LABEL.inkOf(c.val)+'" tabindex="0"><b>'+safe(labelText(c.val,metric))+'</b><small>'+safe(labelName(g))+'</small>'+(spk?sparkSvg(TIMEV.series((c.lead&&c.lead.a)||g[0].a)):'')+'</div>';
     const m=L.marker(pos,{icon:L.divIcon({className:'rl-wrap',html,iconSize:[0,0]}),riseOnHover:true,keyboard:false,title:c.single?g[0].a.label:g.map(o=>o.a.label).join(', ')}).addTo(layer);
     added.push(m);
     // Keyboard: the label is a button. Enter or Space opens its breakdown, or zooms into a group.
