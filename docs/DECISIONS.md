@@ -1008,6 +1008,14 @@ Asked: "add a mini 1 year chart near each price callout when over time is run".
 - **Kept apart:** the chart is part of the label when it is measured (`labelBox`), so placement keeps labels clear of each other and of the controls exactly as before; adding it after placement would have made them overlap.
 - **Checked:** the Over time check now counts the charts (9 of 9 labels), finds no overlapping labels, and none after closing; a computer and a phone looked at.
 
+## Decision on 2026-12-01 (pass 103): Over time named for, and following, the view
+
+Asked: "change the name over time to price over time, yield over time, hotel price over time, etc. depending on selection, charts and everything else get updated accordingly".
+- **What:** the button reads "Rent over time", "Sale price over time", "Yield over time", "Hotel price over time" or "Holiday home price over time" for the view on, and plays that view's own history; it no longer switches to another view. The key, labels, outlines and each label's one-year chart follow, and switching the view while it plays moves to the new view's history.
+- **Histories:** rents (our snapshots since 16 Nov); sale price per sq ft and, newly, total sale price (the build now keeps Dubai Data's monthly median price, `p`, beside the price per sq ft); hotel and holiday home nights (our daily record since 19 Nov); yields: the snapshots now keep each area's gross yield from 1 Dec, so "Yield over time" is greyed out, and says why, until the second publication after that.
+- **Data:** a field added to `areas.json` (`sale_trend[].p`) and to the snapshots (`y`, `uy`); a pull was run after merging so the live data has them.
+- **Checked:** every view's button name and history in a browser; the Over time checks (Sale price over time on one key with charts; switching to Holiday homes mid-play; names for Rent, Sale price, Yield, with Yield greyed out); a test for yields in the rent history file; every suite.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

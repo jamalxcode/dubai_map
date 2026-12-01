@@ -41,3 +41,23 @@ class StaysPageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RentHistoryTests(unittest.TestCase):
+    """scripts/rent_history.py: snapshots into one file for the time slider, yields included where kept (from 1 Dec)."""
+
+    def test_rents_and_yields_by_date(self):
+        import rent_history
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "history"))
+            for day, snap in (("2026-11-30", {"A": {"m": 60000, "n": 9, "u": {"Studios": [40000, 5]}}}),
+                              ("2026-12-01", {"A": {"m": 62000, "n": 9, "u": {"Studios": [41000, 5]}, "y": 6.1, "uy": {"Studios": 6.8}}})):
+                with open(os.path.join(d, "history", day + ".json"), "w", encoding="utf-8") as f:
+                    json.dump({"areas": snap, "through": day}, f)
+            out = rent_history.main(d)
+            a = out["areas"]["A"]
+            self.assertEqual(out["dates"], ["2026-11-30", "2026-12-01"])
+            self.assertEqual(a["m"], [60000, 62000])
+            self.assertEqual(a["u"]["Studios"], [40000, 41000])
+            self.assertEqual(a["y"], [None, 6.1], "yields from the day they were kept")
+            self.assertEqual(a["uy"]["Studios"], [None, 6.8])

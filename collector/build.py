@@ -400,7 +400,7 @@ def agg_kind(label):
 
 
 def sale_trends(rows, months=24, min_sales=5):
-    """Per community: monthly sale price per sq ft for the last `months` months with at least `min_sales`
+    """Per community: monthly sale price per sq ft (and the median sale price, `p`, where given) for the last `months` months with at least `min_sales`
     sales, and the year-on-year change (mean of the last 3 such months against the same 3 calendar months
     a year earlier). From Dubai Data's community_monthly.csv (built homes, outliers trimmed)."""
     by = defaultdict(dict)
@@ -409,12 +409,17 @@ def sale_trends(rows, months=24, min_sales=5):
             psf, n = float(r["median"]), int(float(r.get("n_sales") or r.get("n") or 0))
         except (TypeError, ValueError):
             continue
+        try:
+            price = float(r.get("price") or 0)
+        except (TypeError, ValueError):
+            price = 0
         if n >= min_sales and psf > 0:
-            by[r["community"]][r["month"]] = (round(psf), n)
+            by[r["community"]][r["month"]] = (round(psf), n, round(price) if price > 0 else None)
     out = {}
     for name, ms in by.items():
         keys = sorted(ms)[-months:]
-        trend = [{"m": k, "psf": ms[k][0]} for k in keys]  # months with too few sales are already left out
+        # months with too few sales are already left out; p: that month's median sale price (the time slider's total price)
+        trend = [{"m": k, "psf": ms[k][0], **({"p": ms[k][2]} if ms[k][2] else {})} for k in keys]
         last = keys[-3:]
         prev = [f"{int(k[:4]) - 1}{k[4:]}" for k in last]
         yoy = None

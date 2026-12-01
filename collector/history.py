@@ -45,6 +45,12 @@ def snapshot(areas, through, series="main"):
             continue
         out[a["label"]] = {"m": a["median"], "n": a.get("n") or 0,
                            "u": {u["u"]: [u["median"], u.get("n")] for u in a.get("by_unit") or [] if u.get("median")}}
+        # Gross yields too (from 1 Dec), so the time slider can show yield over time as the snapshots build up.
+        if a.get("yield_pct") is not None:
+            out[a["label"]]["y"] = a["yield_pct"]
+        uy = {u["u"]: u["yield"] for u in a.get("by_unit") or [] if u.get("yield") is not None}
+        if uy:
+            out[a["label"]]["uy"] = uy
     return {"through": through, "areas": out}
 
 

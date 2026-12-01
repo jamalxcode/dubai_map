@@ -948,11 +948,12 @@ try {
     await page.goto(BASE);
     await page.waitForFunction(() => window.atlasState === 'ready', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1500);
-    // One press: "Over time" in the view bar, from the Rent view (whose history is still short), switches to sale price
-    // per sq ft (two years of Dubai Data's months), plays, keeps one colour key; pressed again, back to Rent.
+    // One press, named for the view: in Sale price per sq ft, "Sale price over time" plays two years of Dubai Data's
+    // months on one colour key, each label with its one-year chart; pressed again, it closes and the view stays.
     const t1 = await page.evaluate(async () => {
+      const s = $('metric'); s.value = 'sale_psf'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 800));
       const b = document.querySelector('.views .timeVBtn'); if (!b) return { btn: false };
-      const from = $('metric').value; b.click(); await new Promise(r => setTimeout(r, 900));
+      const name = b.textContent; b.click(); await new Promise(r => setTimeout(r, 1200));
       const playing = (document.querySelector('.timeBar .tmPlay') || {}).textContent !== '▶';
       const p = document.querySelector('.timeBar .tmPlay'); if (p && p.textContent !== '▶') p.click();
       const first = timeState(), metric = $('metric').value, pressed = b.getAttribute('aria-pressed');
@@ -963,9 +964,21 @@ try {
       const L = [...document.querySelectorAll('.rl')].map(e => e.getBoundingClientRect()); let ov = 0;
       for (let x = 0; x < L.length; x++) for (let y = x + 1; y < L.length; y++) { const a = L[x], c = L[y]; if (a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom) ov++; }
       const sparks = { labels: L.length, lines: document.querySelectorAll('.rl.spk .spark path').length, overlaps: ov };
+      // Switching the view while it runs moves to that view's history (Holiday homes: our daily record).
+      s.value = 'homes'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 1500));
+      const moved = timeState(), movedName = b.textContent;
       b.click(); await new Promise(r => setTimeout(r, 500));
-      return { btn: true, from, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, closed: !window.TIMEV && document.querySelector('.timeBar').hidden, backTo: $('metric').value, unpressed: b.getAttribute('aria-pressed'), sparks, sparksAfter: document.querySelectorAll('.rl .spark').length };
+      const names = {}; for (const m of ['median', 'sale', 'yield']) { s.value = m; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 700)); names[m] = [b.textContent, b.getAttribute('aria-disabled')]; }
+      return { btn: true, name, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, sparks, moved, movedName, names,
+        closed: !window.TIMEV && document.querySelector('.timeBar').hidden, sparksAfter: document.querySelectorAll('.rl .spark').length };
     });
+    check(t1.btn && t1.sparks.labels > 3 && t1.sparks.lines >= t1.sparks.labels - 1 && t1.sparks.overlaps === 0 && t1.sparksAfter === 0,
+      `Over time: each label carries a one-year chart (${t1.sparks && t1.sparks.lines} of ${t1.sparks && t1.sparks.labels}), labels still apart, gone after closing`);
+    check(t1.btn && t1.name === 'Sale price over time' && t1.metric === 'sale_psf' && t1.pressed === 'true' && t1.first && t1.first.n >= 12 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '') && t1.closed,
+      `"${t1.name}": one press plays ${t1.first && t1.first.n} months (${t1.playing ? 'playing' : 'not playing'}) on one colour key; pressed again, it closes`);
+    check(t1.moved && t1.moved.metric === 'homes' && t1.movedName === 'Holiday home price over time' && t1.names.median[0] === 'Rent over time' && t1.names.sale[0] === 'Sale price over time' && t1.names.yield[0] === 'Yield over time',
+      `Over time follows the view: switching to Holiday homes while it runs plays their nights (${t1.moved && t1.moved.n} days); the button reads "${t1.names.median && t1.names.median[0]}", "${t1.names.sale && t1.names.sale[0]}", "${t1.names.yield && t1.names.yield[0]}" (yield ${t1.names.yield && t1.names.yield[1] === 'true' ? 'greyed out until two snapshots' : 'on'})`);
+    await page.evaluate(async () => { const s = $('metric'); s.value = 'median'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 500)); });
     const lay = await page.evaluate(async () => { const b = document.querySelector('.views .timeVBtn'); b.click(); await new Promise(r => setTimeout(r, 900));
       const p = document.querySelector('.timeBar .tmPlay'); if (p && p.textContent !== '▶') p.click(); await new Promise(r => setTimeout(r, 300));
       const R = e => e.getBoundingClientRect(), ov = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
@@ -973,11 +986,6 @@ try {
       const out = { under: ov(vs, tb), labels: [...document.querySelectorAll('.rl')].filter(l => ov(R(l), tb)).length, gap: Math.round(vs.right - R(last).right), lines: Math.round(vs.height / 34) };
       b.click(); await new Promise(r => setTimeout(r, 400)); return out; });
     check(!lay.under && lay.labels === 0 && lay.gap < 20, `Over time bar: below the view bar, no label under it, the view bar as wide as its views (${lay.gap} px spare)`);
-    check(t1.btn && t1.sparks.labels > 3 && t1.sparks.lines >= t1.sparks.labels - 1 && t1.sparks.overlaps === 0 && t1.sparksAfter === 0,
-      `Over time: each label carries a one-year chart (${t1.sparks && t1.sparks.lines} of ${t1.sparks && t1.sparks.labels}), labels still apart, gone after closing`);
-    check(t1.btn && t1.from === 'median' && t1.metric === 'sale_psf' && t1.pressed === 'true' && t1.first && t1.first.n >= 12 && t1.last.idx === t1.last.n - 1 && t1.sameKey && /sq ft/.test(t1.lab0 || '')
-      && t1.closed && t1.backTo === 'median' && t1.unpressed === 'false',
-      `Over time, one press: from Rent to sale price per sq ft (${t1.first && t1.first.n} months, ${t1.playing ? 'playing' : 'not playing'}), one colour key throughout; pressed again, back to Rent`);
     // Rent: our own snapshots (data/rent_history.json, written at deploy) for the home picked.
     if (existsSync(join(ROOT, 'data/rent_history.json'))) {
       const t2 = await page.evaluate(async () => {

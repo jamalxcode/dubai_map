@@ -1,46 +1,66 @@
-/* Over time: one press on "Over time" in the view bar takes the map back through time (the owner's request, 1 Dec). Two
- * honest timelines:
- *  - Rent: our own snapshots, one per publication since 16 Nov 2026 (data/rent_history.json, written at deploy from
- *    data/history/ by scripts/rent_history.py); the home picked, or all homes. Short at first, longer every day.
- *  - Sale price per sq ft: Dubai Data's monthly figures, about two years, already in each area (sale_trend).
- * While a past date or month is on, the map's labels, outlines and key show that time's figures (areaValue in atlas.js
- * reads window.TIMEV) on one colour scale for the whole timeline, so colours change with the prices. Areas with no
- * figure then are left off. Play steps through; "Now" closes it. Other views have no history and don't offer it.
- * Reads atlas.js's globals (AREAS, T, safe, money, labelText, $, draw, countUse, FX) and is wrapped in its own function.
+/* Over time: one press takes the map back through time in the view that is on (the owner's requests, 1 Dec). The
+ * button is named for the view ("Rent over time", "Sale price over time", "Yield over time", "Hotel price over time",
+ * "Holiday home price over time") and plays that view's own history:
+ *  - Rent and Yield: our own snapshots, one per publication (data/rent_history.json, written at deploy from
+ *    data/history/ by scripts/rent_history.py); rents since 16 Nov 2026, yields kept from 1 Dec. The home picked, or all.
+ *  - Sale price (total or per sq ft, as the view's switch): Dubai Data's monthly figures, about two years (sale_trend).
+ *  - Hotel and holiday home nights: our own daily price history (data/stay_history.json).
+ * A view with fewer than two dates of history greys the button out and says why. While a past date is on, the labels,
+ * outlines, key and each label's one-year chart show that time (areaValue in atlas.js reads window.TIMEV) on one colour
+ * scale for the whole timeline; switching the view while it runs moves to that view's history. "Now" or a second press
+ * closes it. Reads atlas.js's globals (AREAS, T, $, draw, getJSON, countUse, FX, hotelPriced) in its own function.
  */
 (function () {
   'use strict';
   if (typeof map === 'undefined' || typeof draw !== 'function') return;
-  let RH = null, asked = false, bar = null, frames = null, idx = 0, playT = 0;
-  const HAS = m => m === 'median' || m === 'sale_psf';
-
-  function loadRent() {
-    if (RH || asked) return Promise.resolve(RH); asked = true;
-    return getJSON('data/rent_history.json').then(d => { RH = d && (d.dates || []).length >= 2 ? d : null; return RH; }).catch(() => null);
-  }
+  let RH = null, SH = null, bar = null, frames = null, idx = 0, playT = 0;
+  const once = {};
+  const fetchOnce = (k, url, ok) => once[k] || (once[k] = getJSON(url).then(d => ok(d) ? d : null).catch(() => null));
+  const loadRent = () => fetchOnce('rent', 'data/rent_history.json', d => d && (d.dates || []).length).then(d => (RH = d));
+  const loadStay = () => fetchOnce('stay', 'data/stay_history.json', d => d && (d.days || []).length).then(d => (SH = d));
   const monthName = m => new Date(m + '-01T00:00:00Z').toLocaleDateString(T.lang === 'ar' ? 'ar-AE' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
   const dayName = d => new Date(d + 'T00:00:00Z').toLocaleDateString(T.lang === 'ar' ? 'ar-AE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const NAME = { median: 'Rent over time', sale: 'Sale price over time', sale_psf: 'Sale price over time', yield: 'Yield over time', hotels: 'Hotel price over time', homes: 'Holiday home price over time' };
+  const label = m => T(NAME[m] || 'Over time');
+  // Only dates where some area has a figure (yields start later than rents), and at least two of them.
+  function keep(keys, get) {
+    const idxs = keys.map((_, i) => i).filter(i => AREAS.some(a => get(a, i) > 0));
+    return idxs.length >= 2 ? idxs : null;
+  }
 
   // The frames for a view: their names, and each area's value at each frame (null where it had none).
   function build(metric, unit) {
-    if (metric === 'median') {
+    if (metric === 'median' || metric === 'yield') {
       if (!RH) return null;
-      const by = new Map(Object.entries(RH.areas || {}));
-      return { metric, names: RH.dates.map(dayName), keys: RH.dates, what: unit ? T.unit(unit) : T('all homes'),
-        src: T('Our own snapshots of the published medians, one per publication since {d}.', { d: dayName(RH.dates[0]) }),
-        get: (a, i) => { const x = by.get(a.label); if (!x) return null; const s = unit ? (x.u || {})[unit] : x.m; return s ? s[i] : null; } };
+      const by = new Map(Object.entries(RH.areas || {})), y = metric === 'yield';
+      const raw = (a, i) => { const x = by.get(a.label); if (!x) return null; const s = y ? (unit ? (x.uy || {})[unit] : x.y) : (unit ? (x.u || {})[unit] : x.m); return s ? s[i] : null; };
+      const ks = keep(RH.dates, raw); if (!ks) return null;
+      return { metric, names: ks.map(i => dayName(RH.dates[i])), keys: ks.map(i => RH.dates[i]), what: unit ? T.unit(unit) : T('all homes'),
+        src: (y ? T('Our own snapshots of the published gross yields, one per publication since {d}.', { d: dayName(RH.dates[ks[0]]) })
+          : T('Our own snapshots of the published medians, one per publication since {d}.', { d: dayName(RH.dates[ks[0]]) })) +
+          (ks.length < 30 ? ' ' + T('They change slowly: the history grows with every publication.') : ''),
+        get: (a, i) => raw(a, ks[i]) };
     }
-    if (metric === 'sale_psf') {
+    if (metric === 'sale_psf' || metric === 'sale') {
       // Months from the first one with figures for at least half as many areas as the best month (earlier months have a
       // handful of areas: a near-empty map, not a history).
-      const count = new Map(); for (const a of AREAS) for (const p of a.sale_trend || []) count.set(p.m, (count.get(p.m) || 0) + 1);
+      const f = metric === 'sale' ? 'p' : 'psf';
+      const count = new Map(); for (const a of AREAS) for (const p of a.sale_trend || []) if (p[f] > 0) count.set(p.m, (count.get(p.m) || 0) + 1);
       const best = Math.max(0, ...count.values()), all = [...count.keys()].sort(), from = all.findIndex(m => count.get(m) >= best / 2);
       const ms = from < 0 ? [] : all.slice(from);
       if (ms.length < 2) return null;
-      const at = new Map(AREAS.map(a => [a.label, new Map((a.sale_trend || []).map(p => [p.m, p.psf]))]));
-      return { metric, names: ms.map(monthName), keys: ms, what: T('per sq ft'),
+      const at = new Map(AREAS.map(a => [a.label, new Map((a.sale_trend || []).filter(p => p[f] > 0).map(p => [p.m, p[f]]))]));
+      return { metric, names: ms.map(monthName), keys: ms, what: f === 'p' ? T('all homes') : T('per sq ft'),
         src: T('Dubai Data\'s monthly medians of registered sales, {a} to {b}.', { a: monthName(ms[0]), b: monthName(ms[ms.length - 1]) }),
         get: (a, i) => { const m = at.get(a.label); return m ? (m.get(ms[i]) ?? null) : null; } };
+    }
+    if (metric === 'hotels' || metric === 'homes') {
+      if (!SH || (metric === 'hotels' && !(typeof hotelPriced === 'function' && hotelPriced()))) return null;
+      const days = SH.days, raw = (a, i) => { const x = ((days[i][metric] || {}).areas || {})[a.label]; return x ? x[0] : null; };
+      const ks = keep(days.map(d => d.d), raw); if (!ks) return null;
+      return { metric, names: ks.map(i => dayName(days[i].d)), keys: ks.map(i => days[i].d), what: metric === 'hotels' ? T('a hotel night') : T('a holiday home night'),
+        src: T('Our own daily record of the typical price a night in each area, since {d}.', { d: dayName(days[ks[0]].d) }),
+        get: (a, i) => raw(a, ks[i]) };
     }
     return null;
   }
@@ -72,12 +92,13 @@
     countUse('time-play');
   }
 
-  async function open() {
+  async function need(metric) { if (metric === 'median' || metric === 'yield') await loadRent(); if (metric === 'hotels' || metric === 'homes') await loadStay(); }
+  async function open(keepPlaying) {
     const metric = $('metric').value, unit = $('unit').value;
-    if (metric === 'median') await loadRent();
+    await need(metric);
     const F = build(metric, unit);
     if (!F) return;
-    F.scale = scaleOf(F); frames = F;
+    F.scale = scaleOf(F); frames = F; stopPlay();
     if (!bar) {
       bar = document.createElement('div'); bar.className = 'timeBar'; bar.setAttribute('role', 'group');
       bar.innerHTML = '<button type="button" class="tmPlay" aria-label="' + T('Play') + '">▶</button>' +
@@ -89,13 +110,14 @@
       bar.querySelector('.tmPlay').addEventListener('click', play);
       bar.querySelector('.tmNow').addEventListener('click', close);
     }
-    bar.setAttribute('aria-label', T('Over time: {what}', { what: F.what }));
+    bar.setAttribute('aria-label', label(F.metric) + ': ' + F.what);
     bar.querySelector('input').max = String(F.keys.length - 1);
-    bar.querySelector('.tmSrc').textContent = F.src + (F.metric === 'median' && F.keys.length < 30 ? ' ' + T('Rents change slowly: the history grows with every publication.') : '');
+    bar.querySelector('.tmSrc').textContent = F.src;
     bar.hidden = false; document.documentElement.classList.add('timeOn'); placeBar();
+    vbtn.setAttribute('aria-pressed', 'true'); vbtn.textContent = label(F.metric);
     countUse('time', F.metric);
     setFrame(0);
-    if (FX && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(play, 400); // a first play shows what it does
+    if (FX && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(play, keepPlaying ? 0 : 400); // a first play shows what it does
   }
   // On computers the bar sits just under the map's view bar (two lines from 1,100 px), never under it.
   function placeBar() {
@@ -109,35 +131,44 @@
     stopPlay(); window.TIMEV = null; frames = null;
     if (bar) bar.hidden = true; document.documentElement.classList.remove('timeOn');
     vbtn.setAttribute('aria-pressed', 'false');
-    // Back to the view the visitor was on, if "Over time" had switched it.
-    if (back && $('metric').value === 'sale_psf' && [...$('metric').options].some(o => o.value === back)) { const m = back; back = null; $('metric').value = m; $('metric').dispatchEvent(new Event('change')); }
-    else { back = null; draw(); }
+    draw();
   }
-  // One press (the owner, 1 Dec: the key's clock took four steps): "Over time" in the view bar, after Peaks and Street.
-  // It opens on the view's own history when that has a real one (sale price per sq ft; rents once 12 snapshots exist),
-  // otherwise it switches to sale price per sq ft (two years) and plays; pressed again, it closes and returns.
-  const RENT_MIN = 12;
-  let back = null;
+  // One button, named for the view that is on; greyed out (with why) where the view has no history yet.
+  let syncing = 0;
   const vbtn = document.createElement('button'); vbtn.type = 'button'; vbtn.className = 'peaksBtn timeVBtn'; vbtn.textContent = T('Over time');
-  vbtn.title = T('See how the figures changed'); vbtn.setAttribute('aria-pressed', 'false');
+  vbtn.setAttribute('aria-pressed', 'false');
   (function addBtn() { const v = document.querySelector('.views'), after = v && (v.querySelector('.stBtn') || v.querySelector('.peaksBtn'));
-    if (after) after.after(vbtn); else setTimeout(addBtn, 300); })();
+    if (after) { after.after(vbtn); syncBtn(); } else setTimeout(addBtn, 300); })();
+  async function syncBtn() {
+    const t = ++syncing, m = $('metric').value, unit = $('unit').value;
+    vbtn.textContent = label(m);
+    await need(m); if (t !== syncing) return;
+    const ok = !!build(m, unit);
+    vbtn.setAttribute('aria-disabled', String(!ok));
+    vbtn.title = ok ? T('See how the figures changed') : m === 'yield' ? T('Yields are kept from 1 Dec 2026: their history starts showing after the next publication.')
+      : m === 'hotels' ? T('Hotel prices appear over time once hotels have prices and a few days are kept.') : T('No history for this view yet.');
+  }
   vbtn.addEventListener('click', async e => { e.preventDefault(); e.stopPropagation();
     if (frames) return close();
-    const m = $('metric').value; await loadRent();
-    const rich = m === 'sale_psf' || (m === 'median' && RH && RH.dates.length >= RENT_MIN);
-    if (!rich) { if (![...$('metric').options].some(o => o.value === 'sale_psf')) return; back = m; $('metric').value = 'sale_psf'; $('metric').dispatchEvent(new Event('change')); }
-    await open(); if (frames) vbtn.setAttribute('aria-pressed', 'true'); else back = null; });
-  // Another view (or a home without history) ends it.
+    if (vbtn.getAttribute('aria-disabled') === 'true') { const n = document.querySelector('.timeNote') || document.createElement('div');
+      n.className = 'timeNote mapNote'; n.setAttribute('role', 'status'); n.textContent = vbtn.title; document.querySelector('.mapWrap').append(n); clearTimeout(n._t); n.hidden = false; n._t = setTimeout(() => { n.hidden = true; }, 4500); return; }
+    await open(); });
+  // Switching the view (or the home) while it runs moves to that view's history; one without history closes it.
   const orig = draw;
+  let moving = false;
   draw = function () {
     const r = orig.apply(this, arguments);
-    if (frames && frames.metric !== $('metric').value) { back = null; close(); }
+    if (frames && frames.metric !== $('metric').value && !moving) {
+      moving = true; const playing = !!playT; stopPlay(); window.TIMEV = null;
+      open(playing).then(() => { moving = false; if (!frames || frames.metric !== $('metric').value) close(); });
+    }
+    if (vbtn.isConnected && vbtn.textContent !== label($('metric').value) && !frames) syncBtn();
     return r;
   };
-  // A new home type rebuilds the rent timeline for it, from the same frame.
-  $('home').addEventListener('change', () => setTimeout(() => { if (!frames || frames.metric !== 'median') return;
-    const F = build('median', $('unit').value); if (!F) return close(); F.scale = scaleOf(F); frames = F; stopPlay(); setFrame(Math.min(idx, F.keys.length - 1)); }, 0));
+  $('metric').addEventListener('change', () => setTimeout(syncBtn, 0));
+  // A new home type rebuilds a rent or yield timeline for it, from the same frame.
+  $('home').addEventListener('change', () => setTimeout(() => { syncBtn(); if (!frames || !['median', 'yield'].includes(frames.metric)) return;
+    const F = build(frames.metric, $('unit').value); if (!F) return close(); F.scale = scaleOf(F); frames = F; stopPlay(); setFrame(Math.min(idx, F.keys.length - 1)); }, 0));
   addEventListener('keydown', e => { if (e.key === 'Escape' && frames && !document.querySelector('.map3d')) close(); });
   window.openTime = open; window.closeTime = close; window.timeState = () => frames ? { metric: frames.metric, idx, n: frames.keys.length, name: frames.names[idx] } : null;
 })();

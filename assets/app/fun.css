@@ -215,3 +215,7 @@
 @media (max-width:600px){.map3d .m3t{inset-inline-start:auto;inset-inline-end:12px}}
 .map3d.street.google .stMini{bottom:72px}
 @media (min-width:1100px){[dir=rtl] .mapWrap .timeBar{left:calc((100% - var(--paneW)) / 2)}}
+/* Over time, named for the view: greyed out (still focusable, it says why) where the view has no history yet. */
+.views .timeVBtn[aria-disabled="true"]{opacity:.55}
+.timeNote{position:absolute;z-index:640;left:50%;transform:translateX(-50%);top:100px;max-width:min(420px,calc(100% - 24px))}
+.timeNote[hidden]{display:none}
