@@ -1,0 +1,23 @@
+name: Check for Dubai-wide hotel rate history
+
+# Manual (or when the probe changes): asks Dubai Pulse and DET's monthly tourism reports, from GitHub's runners,
+# whether a public, Dubai-wide monthly average room rate is reachable. Saves nothing; the log says what came back.
+on:
+  push:
+    branches-ignore: [data]
+    paths: [scripts/probe_hotel_history.py, .github/workflows/hotel-history-check.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Probe (not saved)
+        run: python3 scripts/probe_hotel_history.py --months 14
