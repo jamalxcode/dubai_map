@@ -1,14 +1,14 @@
 name,slug,url,n,quality,price_median,psf_median,yield_pct,rent_median,n_rents,top_area,share_in_top_area
 Jumeirah Village Circle,jumeirah-village-circle,https://datadubai.ae/communities/jumeirah-village-circle/,11674,ok,1050000.0,1480.897744228157,6.26,66000.0,30111,Al Barsha South Fourth,1.0
-International City Phase 1,international-city-phase-1,https://datadubai.ae/communities/international-city-phase-1/,1828,ok,485000.0,685.6080812457684,8.19,36686.0,22852,Al Warsan First,1.0
+International City Phase 1,international-city-phase-1,https://datadubai.ae/communities/international-city-phase-1/,1828,ok,485000.0,685.9118588047024,8.19,36686.0,22852,Al Warsan First,1.0
 Silicon Oasis,silicon-oasis,https://datadubai.ae/communities/silicon-oasis/,2006,ok,995150.0,1199.998121868554,7.4,56000.0,16261,Nadd Hessa,0.971
-Business Bay,business-bay,https://datadubai.ae/communities/business-bay/,6506,ok,2019999.5,2340.185316699036,5.76,87000.0,15304,Business Bay,0.976
+Business Bay,business-bay,https://datadubai.ae/communities/business-bay/,6506,ok,2019999.0,2340.185316699036,5.76,87000.0,15304,Business Bay,0.976
 Discovery Gardens,discovery-gardens,https://datadubai.ae/communities/discovery-gardens/,1193,ok,760000.0,989.6721178578783,7.69,50715.0,14118,Jabal Ali First,0.903
 Dubai Marina,dubai-marina,https://datadubai.ae/communities/dubai-marina/,2305,ok,2025000.0,1961.3160412008351,5.71,110000.0,14108,Marsa Dubai,1.0
 Arjan,arjan,https://datadubai.ae/communities/arjan/,3857,ok,940000.0,1577.970955414013,6.97,62068.97,11853,Al Barshaa South Third,1.0
 International City Phase 3,international-city-phase-3,https://datadubai.ae/communities/international-city-phase-3/,1519,ok,830000.0,1158.496392226396,7.23,45840.0,9419,Warsan Fourth,1.0
 DownTown Dubai,downtown-dubai,https://datadubai.ae/communities/downtown-dubai/,2635,ok,2950000.0,2913.6637622341223,5.29,140000.0,9293,Burj Khalifa,0.995
-Dubai Sports City,dubai-sports-city,https://datadubai.ae/communities/dubai-sports-city/,3203,ok,958220.0,1312.827063365495,7.62,52000.0,8733,Al Hebiah Fourth,1.0
+Dubai Sports City,dubai-sports-city,https://datadubai.ae/communities/dubai-sports-city/,3203,ok,958220.0,1312.7139689353164,7.62,52000.0,8733,Al Hebiah Fourth,1.0
 Dubai Land Residence Complex,dubai-land-residence-complex,https://datadubai.ae/communities/dubai-land-residence-complex/,6606,ok,822256.0,1411.5515102574036,7.91,52000.0,7459,Wadi Al Safa 5,1.0
 International Media Production Zone,international-media-production-zone,https://datadubai.ae/communities/international-media-production-zone/,3069,ok,943323.0,1340.9458377464266,8.67,48000.0,6820,Me'Aisem First,1.0
 DMCC Master Community,dmcc-master-community,https://datadubai.ae/communities/dmcc-master-community/,1652,ok,1635370.0,1612.550054241701,6.71,84000.0,6802,Al Thanyah Fifth,0.997
@@ -40,7 +40,7 @@ Motor City,motor-city,https://datadubai.ae/communities/motor-city/,3707,ok,11443
 Meydan Racecourse Community,meydan-racecourse-community,https://datadubai.ae/communities/meydan-racecourse-community/,2128,ok,1411000.0,3515.4550772578896,5.68,95252.0,1820,Nad Al Shiba First,1.0
 Arabian Ranches 3,arabian-ranches-3,https://datadubai.ae/communities/arabian-ranches-3/,416,ok,3750000.0,1796.12544,5.1,170384.615,1754,Wadi Al Safa 5,1.0
 Jumeirah Lakes Towers,jumeirah-lakes-towers,https://datadubai.ae/communities/jumeirah-lakes-towers/,596,ok,1850000.0,1669.4167115902965,7.08,90000.0,1539,Al Thanyah Fifth,1.0
-Dubai Harbour,dubai-harbour,https://datadubai.ae/communities/dubai-harbour/,777,ok,4710104.0,3644.100909113319,5.0,170000.0,1498,Marsa Dubai,1.0
+Dubai Harbour,dubai-harbour,https://datadubai.ae/communities/dubai-harbour/,777,ok,4700000.0,3643.267836038719,5.0,170000.0,1498,Marsa Dubai,1.0
 Dubai Science Park,dubai-science-park,https://datadubai.ae/communities/dubai-science-park/,2119,ok,1067000.0,1750.3963438400344,6.77,70000.0,1459,Al Barshaa South Second,1.0
 Jaddaf Waterfront,jaddaf-waterfront,https://datadubai.ae/communities/jaddaf-waterfront/,628,ok,1699999.5,1885.730734575386,5.1,85000.0,1404,Al Jadaf,1.0
 Liwan2,liwan2,https://datadubai.ae/communities/liwan2/,24,ok,1305000.0,1094.3528675478824,,55000.0,1337,Wadi Al Safa 2,1.0
