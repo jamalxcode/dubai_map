@@ -22,6 +22,9 @@
   const dayName = d => new Date(d + 'T00:00:00Z').toLocaleDateString(T.lang === 'ar' ? 'ar-AE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const NAME = { median: 'Rent over time', sale: 'Sale price over time', sale_psf: 'Sale price over time', yield: 'Yield over time', hotels: 'Hotel price over time', homes: 'Holiday home price over time' };
   const label = m => T(NAME[m] || 'Over time');
+  // No source has older figures for rents, yields or nights per area: ours build up a day (or publication) at a time.
+  const yearBy = d => { const x = new Date(d + 'T00:00:00Z'); x.setUTCFullYear(x.getUTCFullYear() + 1);
+    return T('No earlier figures exist in the open data, so a full year builds up by {d}.', { d: x.toLocaleDateString(T.lang === 'ar' ? 'ar-AE' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) }); };
   // Only dates where some area has a figure (yields start later than rents), and at least two of them.
   function keep(keys, get) {
     const idxs = keys.map((_, i) => i).filter(i => AREAS.some(a => get(a, i) > 0));
@@ -38,7 +41,7 @@
       return { metric, names: ks.map(i => dayName(RH.dates[i])), keys: ks.map(i => RH.dates[i]), what: unit ? T.unit(unit) : T('all homes'),
         src: (y ? T('Our own snapshots of the published gross yields, one per publication since {d}.', { d: dayName(RH.dates[ks[0]]) })
           : T('Our own snapshots of the published medians, one per publication since {d}.', { d: dayName(RH.dates[ks[0]]) })) +
-          (ks.length < 30 ? ' ' + T('They change slowly: the history grows with every publication.') : ''),
+          (ks.length < 30 ? ' ' + T('They change slowly: the history grows with every publication.') : '') + ' ' + yearBy(RH.dates[ks[0]]),
         get: (a, i) => raw(a, ks[i]) };
     }
     if (metric === 'sale_psf' || metric === 'sale') {
@@ -59,7 +62,7 @@
       const days = SH.days, raw = (a, i) => { const x = ((days[i][metric] || {}).areas || {})[a.label]; return x ? x[0] : null; };
       const ks = keep(days.map(d => d.d), raw); if (!ks) return null;
       return { metric, names: ks.map(i => dayName(days[i].d)), keys: ks.map(i => days[i].d), what: metric === 'hotels' ? T('a hotel night') : T('a holiday home night'),
-        src: T('Our own daily record of the typical price a night in each area, since {d}.', { d: dayName(days[ks[0]].d) }),
+        src: T('Our own daily record of the typical price a night in each area, since {d}.', { d: dayName(days[ks[0]].d) }) + ' ' + yearBy(days[ks[0]].d),
         get: (a, i) => raw(a, ks[i]) };
     }
     return null;
@@ -145,13 +148,18 @@
     await need(m); if (t !== syncing) return;
     const ok = !!build(m, unit);
     vbtn.setAttribute('aria-disabled', String(!ok));
-    vbtn.title = ok ? T('See how the figures changed') : m === 'yield' ? T('Yields are kept from 1 Dec 2026: their history starts showing after the next publication.')
+    vbtn.title = ok ? T('See how the figures changed') : m === 'yield' ? T('Yields are kept from 1 Dec 2026 (no earlier yields exist in the open data): their history starts showing after the next publication.')
       : m === 'hotels' ? T('Hotel prices appear over time once hotels have prices and a few days are kept.') : T('No history for this view yet.');
   }
   vbtn.addEventListener('click', async e => { e.preventDefault(); e.stopPropagation();
     if (frames) return close();
     if (vbtn.getAttribute('aria-disabled') === 'true') { const n = document.querySelector('.timeNote') || document.createElement('div');
-      n.className = 'timeNote mapNote'; n.setAttribute('role', 'status'); n.textContent = vbtn.title; document.querySelector('.mapWrap').append(n); clearTimeout(n._t); n.hidden = false; n._t = setTimeout(() => { n.hidden = true; }, 4500); return; }
+      n.className = 'timeNote mapNote'; n.setAttribute('role', 'status'); n.textContent = vbtn.title; const wrap = document.querySelector('.mapWrap'); wrap.append(n);
+      // Just under the button (computers) or at the map's top (phones, where the views are chips above the map).
+      const w = wrap.getBoundingClientRect(), r = vbtn.getBoundingClientRect(), inMap = r.bottom > w.top && r.top < w.bottom;
+      n.style.top = inMap ? Math.round(document.querySelector('.viewSw').getBoundingClientRect().bottom - w.top + 8) + 'px' : '8px';
+      n.style.right = inMap ? Math.max(12, Math.round(w.right - r.right)) + 'px' : '12px';
+      clearTimeout(n._t); n.hidden = false; n._t = setTimeout(() => { n.hidden = true; }, 5000); return; }
     await open(); });
   // Switching the view (or the home) while it runs moves to that view's history; one without history closes it.
   const orig = draw;

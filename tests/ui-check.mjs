@@ -969,7 +969,9 @@ try {
       const moved = timeState(), movedName = b.textContent;
       b.click(); await new Promise(r => setTimeout(r, 500));
       const names = {}; for (const m of ['median', 'sale', 'yield']) { s.value = m; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 700)); names[m] = [b.textContent, b.getAttribute('aria-disabled')]; }
-      return { btn: true, name, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, sparks, moved, movedName, names,
+      // A greyed-out view says why in a small note under the button (it once stretched down the whole map).
+      let note = null; if (names.yield[1] === 'true') { b.click(); await new Promise(r => setTimeout(r, 300)); const nb = document.querySelector('.timeNote'); const r = nb && nb.getBoundingClientRect(); note = r ? { h: Math.round(r.height), w: Math.round(r.width), text: nb.textContent } : null; }
+      return { btn: true, name, metric, pressed, playing, first, last, sameKey: key0 === key1, lab0, sparks, moved, movedName, names, note,
         closed: !window.TIMEV && document.querySelector('.timeBar').hidden, sparksAfter: document.querySelectorAll('.rl .spark').length };
     });
     check(t1.btn && t1.sparks.labels > 3 && t1.sparks.lines >= t1.sparks.labels - 1 && t1.sparks.overlaps === 0 && t1.sparksAfter === 0,
@@ -978,6 +980,7 @@ try {
       `"${t1.name}": one press plays ${t1.first && t1.first.n} months (${t1.playing ? 'playing' : 'not playing'}) on one colour key; pressed again, it closes`);
     check(t1.moved && t1.moved.metric === 'homes' && t1.movedName === 'Holiday home price over time' && t1.names.median[0] === 'Rent over time' && t1.names.sale[0] === 'Sale price over time' && t1.names.yield[0] === 'Yield over time',
       `Over time follows the view: switching to Holiday homes while it runs plays their nights (${t1.moved && t1.moved.n} days); the button reads "${t1.names.median && t1.names.median[0]}", "${t1.names.sale && t1.names.sale[0]}", "${t1.names.yield && t1.names.yield[0]}" (yield ${t1.names.yield && t1.names.yield[1] === 'true' ? 'greyed out until two snapshots' : 'on'})`);
+    if (t1.note) check(t1.note.h < 120 && t1.note.w <= 360 && /Yields are kept/.test(t1.note.text), `a greyed-out "Yield over time" explains itself in a small note (${t1.note.w}×${t1.note.h} px)`);
     await page.evaluate(async () => { const s = $('metric'); s.value = 'median'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 500)); });
     const lay = await page.evaluate(async () => { const b = document.querySelector('.views .timeVBtn'); b.click(); await new Promise(r => setTimeout(r, 900));
       const p = document.querySelector('.timeBar .tmPlay'); if (p && p.textContent !== '▶') p.click(); await new Promise(r => setTimeout(r, 300));

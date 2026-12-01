@@ -337,6 +337,8 @@
     'Peaks': 'القمم',
     'See rents as a mountain range': 'شاهد الإيجارات كسلسلة جبال',
     'Back to the map': 'العودة إلى الخريطة',
+    'No earlier figures exist in the open data, so a full year builds up by {d}.': 'لا توجد أرقام أقدم في البيانات المفتوحة، لذا يكتمل سجل عام كامل بحلول {d}.',
+    'Yields are kept from 1 Dec 2026 (no earlier yields exist in the open data): their history starts showing after the next publication.': 'نحتفظ بالعوائد منذ 1 ديسمبر 2026 (لا توجد عوائد أقدم في البيانات المفتوحة): يبدأ سجلها بالظهور بعد النشر التالي.',
     'Rent over time': 'الإيجار عبر الزمن',
     'Sale price over time': 'سعر البيع عبر الزمن',
     'Yield over time': 'العائد عبر الزمن',

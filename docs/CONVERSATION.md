@@ -595,6 +595,10 @@ Done (decisions, pass 102): while Over time runs, each price label shows a tiny 
 
 Done (decisions, pass 103): the button is named for the view (Rent / Sale price / Yield / Hotel price / Holiday home price over time) and plays that view's own history, with the key, labels and charts following; switching views mid-play moves to the new view's history. Yield history starts being kept today, so its button is greyed out until the next publication.
 
+### 1 Dec · "fix this black box; also hotel prices over time are showing since 16 November, holiday homes since 22 November, fix it to make a year history"
+
+Done (decisions, pass 104): the note is a small box under the button. A year of per-area night prices, rents or yields can't be made: no open source has them (only sale prices have monthly history); ours build up daily, a full year by November 2027, and the slider says so. Offered: Dubai-wide official room rates (DET) if a public source can be found or the Dubai Pulse key arrives.
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.

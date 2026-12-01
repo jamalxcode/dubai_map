@@ -1016,6 +1016,13 @@ Asked: "change the name over time to price over time, yield over time, hotel pri
 - **Data:** a field added to `areas.json` (`sale_trend[].p`) and to the snapshots (`y`, `uy`); a pull was run after merging so the live data has them.
 - **Checked:** every view's button name and history in a browser; the Over time checks (Sale price over time on one key with charts; switching to Holiday homes mid-play; names for Rent, Sale price, Yield, with Yield greyed out); a test for yields in the rent history file; every suite.
 
+## Decision on 2026-12-01 (pass 104): the black note, and why there is no year of night prices yet
+
+Asked (with a screenshot of a large black box over the map): "fix this black box; also hotel prices over time are showing since 16 November, holiday homes are starting since 22 November, fix it to make a year history".
+- **The black box:** the greyed-out button's note took the map's `.mapNote` style, which pins it to the bottom, and was also pinned to the top, so it stretched down the map. It is now a small box (340 px wide) just under the button, gone after 5 seconds; a browser check keeps it small.
+- **A year of history:** no source we use has older per-area figures for rents, yields, or hotel and holiday home nights. Dubai Data publishes those as the latest 12 months only (its monthly history is for sales, which is why Sale price over time covers two years), and Xotelo and Google Hotels give today's prices only. Our own records began on 16 Nov (rents), 19 Nov (hotels; holiday homes have enough priced areas from about 22 Nov) and 1 Dec (yields). Making up earlier figures would break the site's first rule, so the slider now says so: "No earlier figures exist in the open data, so a full year builds up by November 2027."
+- **What could add a longer view:** Dubai's official monthly average room rate (DET, city-wide, years back) arrives with the Dubai Pulse key; a public source for it outside Dubai Pulse could be probed from GitHub's runners. Offered to the owner.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

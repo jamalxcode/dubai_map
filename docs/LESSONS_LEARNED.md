@@ -395,3 +395,13 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** the Over time bar was placed at a fixed height and wasn't in the list labels keep clear of; when the view bar grew to two lines, the bar slid under it and a label hid under the bar. The two-line bar also stretched to its maximum width.
 - **Rule:** place floating bars relative to what is above them (measured), add every floating box to the label blockers, size wrapping bars from their content, and check with the side panel both shown and hidden, in both languages.
+
+## A reused style brings its own position (1 Dec 2026)
+
+- **Problem:** the Over time note reused `.mapNote` (pinned to the bottom) and was also given a top, so it stretched into a large black box over the map.
+- **Rule:** when reusing a positioned style, reset every inset you don't want (`bottom:auto`, `transform:none`), give the box a width, and check its size in a browser test.
+
+## History can't be made up (1 Dec 2026)
+
+- **Problem:** the owner asked for a year of hotel, holiday home and yield history, but only our own records exist (from mid-November); the open sources give the latest figures only.
+- **Rule:** never backfill a timeline with estimates; say where each history starts and when it will reach a year, and look for a real source (official city-wide figures) instead.
