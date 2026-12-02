@@ -20,12 +20,11 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-02T02:19:49+00:00",
+    "last_ok_at": "2026-12-02T08:00:52+00:00",
     "last_pull": {
-      "at": "2026-12-02T02:17:19+00:00",
+      "at": "2026-12-02T08:00:52+00:00",
       "export_files_updated": 0,
-      "live": "updated",
-      "pages": 99,
+      "live": "current",
       "through": "2026-12-01"
     },
     "live_checked_at": "2026-12-02T02:19:49+00:00",
