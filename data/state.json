@@ -2,17 +2,17 @@
   "crosscheck": {
     "ccp": {
       "areas": 103,
-      "last_ok_at": "2026-12-02T18:17:32+00:00",
-      "last_try_at": "2026-12-02T18:17:32+00:00",
-      "rows": 354,
+      "last_ok_at": "2026-12-04T02:20:14+00:00",
+      "last_try_at": "2026-12-04T02:20:14+00:00",
+      "rows": 353,
       "state": "ok",
       "status": "ok",
-      "through": "2026-11-29"
+      "through": "2026-12-02"
     },
     "dred": {
       "areas": 30,
-      "last_ok_at": "2026-12-02T18:17:32+00:00",
-      "last_try_at": "2026-12-02T18:17:31+00:00",
+      "last_ok_at": "2026-12-04T02:20:14+00:00",
+      "last_try_at": "2026-12-04T02:20:14+00:00",
       "rows": 30,
       "state": "ok",
       "status": "ok",
@@ -20,14 +20,15 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-03T18:17:22+00:00",
+    "last_ok_at": "2026-12-04T02:19:51+00:00",
     "last_pull": {
-      "at": "2026-12-03T18:17:20+00:00",
+      "at": "2026-12-04T02:17:19+00:00",
       "export_files_updated": 0,
-      "live": "current",
-      "through": "2026-12-02"
+      "live": "updated",
+      "pages": 99,
+      "through": "2026-12-03"
     },
-    "live_checked_at": "2026-12-03T18:17:22+00:00",
+    "live_checked_at": "2026-12-04T02:19:51+00:00",
     "live_pages": 99,
     "published_seen": [
       {
@@ -77,19 +78,23 @@
       {
         "seen_at": "2026-12-03T02:20:19+00:00",
         "through": "2026-12-02"
+      },
+      {
+        "seen_at": "2026-12-04T02:19:51+00:00",
+        "through": "2026-12-03"
       }
     ],
     "state": "ok",
     "status": "ok",
-    "through": "2026-12-02"
+    "through": "2026-12-03"
   },
   "dld": {
     "state": "off",
     "status": "off (waiting for DLD's permission)"
   },
   "fx": {
-    "date": "2026-12-02",
-    "last_ok_at": "2026-12-03T02:20:40+00:00",
+    "date": "2026-12-03",
+    "last_ok_at": "2026-12-04T02:20:14+00:00",
     "state": "ok",
     "status": "ok"
   },
@@ -114,7 +119,7 @@
     "status": "ok"
   },
   "hotel_stats": {
-    "last_try_at": "2026-12-03T02:20:19+00:00",
+    "last_try_at": "2026-12-04T02:19:51+00:00",
     "state": "no_key",
     "status": "no credentials"
   },
