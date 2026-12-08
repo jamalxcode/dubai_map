@@ -445,3 +445,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** `timetable*.json` was added to `data-branch.sh`'s load list but not its save list; the rebuild built it and the runner threw it away.
 - **Rule:** a new data file goes in `GENERATED` (saved) as well as `PAGE_FILES` (loaded); `test_every_page_file_is_saved` checks it. After the first rebuild, look for the file on the data branch (`git ls-tree -r origin/data`), not only in the log.
+
+## Say where a new feature is (8 Dec 2026)
+
+- **Problem:** From space shipped inside a folded box in each card; the report said what it does but not how to reach it, so the owner had to ask.
+- **Rule:** when reporting a new feature, give the clicks to reach it (page, button or card, box name), especially for anything folded or shown only in some conditions.

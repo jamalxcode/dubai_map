@@ -627,6 +627,18 @@ Done: reviewed it and listed the useful ideas. Recommended 2 (Mapillary photos),
 
 Done (decisions, pass 108): "Moving" puts trains, trams, boats and buses where RTA's timetable puts them now, and says it is not live. Cards have "From space: a year ago and now" (NASA satellite pictures, keyless). Street shows a Mapillary photo when Google Street View can't; this needs the owner to add the free secret `MAPILLARY_TOKEN` (steps in `docs/API_KEYS.md`; the status page lists it under "Optional extras"). Also fixed: the phone's view chips no longer push the map down. Branches to delete: `map-extras`, `timetable-save`.
 
+### 8 Dec · "give me the url for the webpage"
+
+Done: the map is https://jamalxcode.github.io/dubai_map/ and the status page is https://jamalxcode.github.io/dubai_map/status/.
+
+### 8 Dec · "how do i see the new sat images ?"
+
+Done: explained where they are. Reload the map, open any area's card (on phones it slides up from the bottom), scroll past the links and "Street View photo", and open "From space: a year ago and now". It shows "A year ago" and "Now" with their dates after a few seconds. The pictures are 30 m a pixel, so they show new towers, roads and cleared plots, not single houses. A cloudy period shows "no clear picture".
+
+### 8 Dec · "save to repo convo, decisions and lessons learned"
+
+Done: this log, decisions (pass 108, "Where to find them") and lessons learned ("Say where a new feature is"). Branch to delete: `docs-dec8`.
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.
