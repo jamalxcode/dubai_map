@@ -1055,6 +1055,7 @@ Asked: "do 2, 4 and 3, merge on main", after a review of the open-source gods-ey
 - **Mapillary (idea 2):** when Google Street View can't show a place (no key, key refused, script failed, or no panorama nearby), Street's "real street" box shows the nearest Mapillary photo facing the way you look, with the photographer, the date and CC BY-SA 4.0. This needs the free client token `MAPILLARY_TOKEN` (a secret written into `keys.js` at deploy); without it nothing changes. The status page lists it under "Optional extras".
 - **Phone chips:** the "Over time" chip shows a short label on phones (the full name stays its accessible name). Since 1 Dec its long name had wrapped the view chips onto three rows and pushed the map below the fold (580–607 px; the limit is 560). The map now starts at 540 px.
 - **Checks:** unit tests for the timetable (patterns, days, after midnight) and browser checks with stand-ins for the timetable, NASA (CMR and Worldview) and Mapillary. Tests never call those services.
+- **Saving the timetable:** the first rebuild wrote the timetable files on the runner but didn't save them: they were in the load list (`PAGE_FILES`) and not the save list (`GENERATED`) of `scripts/data-branch.sh`. Both lists have them now, and `test_every_page_file_is_saved` fails when a page file is loaded but not saved.
 - **Not taken:** CesiumJS and Google's 3D tiles (heavy, and a paid key), live flight and ship tracking (no free source covers Dubai's roads), and the CCTV feeds.
 
 ## Change log

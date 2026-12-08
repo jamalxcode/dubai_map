@@ -440,3 +440,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 ## Timetable positions are not live positions (8 Dec 2026)
 
 - **Rule:** when something is placed by a timetable, every place it is shown says so (card text, button title, credit). Never present it as tracking.
+
+## A new data file needs both lists (8 Dec 2026)
+
+- **Problem:** `timetable*.json` was added to `data-branch.sh`'s load list but not its save list; the rebuild built it and the runner threw it away.
+- **Rule:** a new data file goes in `GENERATED` (saved) as well as `PAGE_FILES` (loaded); `test_every_page_file_is_saved` checks it. After the first rebuild, look for the file on the data branch (`git ls-tree -r origin/data`), not only in the log.

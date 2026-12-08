@@ -15,6 +15,16 @@ import stay_history  # noqa: E402
 
 
 class SafetyTests(unittest.TestCase):
+    def test_every_page_file_is_saved(self):
+        # A file the page loads from the data branch must also be in the save list, or a collector's new file is
+        # written on the runner and lost (timetable*.json, 8 Dec).
+        import re
+        sh = open(os.path.join(os.path.dirname(__file__), "..", "scripts", "data-branch.sh")).read()
+        arr = lambda name: re.search(name + r"=\(([^)]*)\)", sh, re.S).group(1).replace("'", "").split()
+        saved = set(arr("GENERATED"))
+        for f in arr("PAGE_FILES"):
+            self.assertIn(f, saved, f + " is loaded for the page but never saved to the data branch")
+
     def test_every_deploy_gets_the_secrets(self):
         """A workflow that deploys through pages.yml must pass the secrets on, or the page goes out without the Google key."""
         wf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows")
