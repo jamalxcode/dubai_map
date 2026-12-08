@@ -625,7 +625,7 @@ Done: reviewed it and listed the useful ideas. Recommended 2 (Mapillary photos),
 
 ### 8 Dec · "do 2, 4 and 3, merge on main"
 
-Done (decisions, pass 108): "Moving" puts trains, trams, boats and buses where RTA's timetable puts them now, and says it is not live. Cards have "From space: a year ago and now" (NASA satellite pictures, keyless). Street shows a Mapillary photo when Google Street View can't; this needs the owner to add the free secret `MAPILLARY_TOKEN` (steps in `docs/API_KEYS.md`; the status page lists it under "Optional extras"). Also fixed: the phone's view chips no longer push the map down. Branch to delete: `map-extras`.
+Done (decisions, pass 108): "Moving" puts trains, trams, boats and buses where RTA's timetable puts them now, and says it is not live. Cards have "From space: a year ago and now" (NASA satellite pictures, keyless). Street shows a Mapillary photo when Google Street View can't; this needs the owner to add the free secret `MAPILLARY_TOKEN` (steps in `docs/API_KEYS.md`; the status page lists it under "Optional extras"). Also fixed: the phone's view chips no longer push the map down. Branches to delete: `map-extras`, `timetable-save`.
 
 ## Open items
 
