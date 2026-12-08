@@ -14,6 +14,9 @@ The result is checked before it replaces the current file (at least 100 bus rout
 all inside the UAE: routes beyond Dubai's box are marked intercity); otherwise the current file stays. The feed's own dates go with it, so the page can say how
 current the timetable is.
 
+The same feed gives the timetable the map's "Moving" switch uses (collector/timetable.py): timetable.json and
+timetable_<0-6>.json beside routes.json, checked the same way (a thin result keeps the current files).
+
 Usage: python3 collector/routes.py [--out data/routes.json] [--from-file gtfs.zip]
 """
 import argparse
@@ -32,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import net  # noqa: E402
 import state as st  # noqa: E402
 import store  # noqa: E402
+import timetable  # noqa: E402
 from transit import BBOX, simplify  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -237,7 +241,39 @@ def main(argv=None, today=None):
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     store.write_json(a.out, out)
     net.log(f"saved {a.out} ({os.path.getsize(a.out) // 1024} KB)", "routes")
+    save_timetable(z, out, os.path.dirname(a.out) or ".", b if keep_state else None)
+    if keep_state:
+        st.save(s)
     return 0
+
+
+def save_timetable(z, out, folder, b=None):
+    """The timetable files for the map's Moving switch, from the same feed; a thin result keeps the current files."""
+    try:
+        base, days = timetable.build(z)
+    except Exception as e:  # noqa: BLE001 - the routes are saved; only the timetable waits for next week
+        net.log(f"timetable not built ({e}); the current files stay", "routes")
+        if b is not None:
+            b["timetable"] = f"not built ({e})"
+        return False
+    bad = timetable.check(base, days)
+    if bad:
+        net.log("timetable not saved: " + "; ".join(bad[:3]), "routes")
+        if b is not None:
+            b["timetable"] = "not saved: " + "; ".join(bad[:3])
+        return False
+    store.write_json(os.path.join(folder, "timetable.json"), {"fetched": out["fetched"], "source": SOURCE, "feed": out["feed"], **base})
+    sizes = [os.path.getsize(os.path.join(folder, "timetable.json"))]
+    for d, day in days.items():
+        path = os.path.join(folder, f"timetable_{d}.json")
+        store.write_json(path, day)
+        sizes.append(os.path.getsize(path))
+    net.log(f"timetable: {len(base['patterns'])} patterns, {len(base['stops'])} stops, "
+            f"{min(len(x['trips']) for x in days.values())}-{max(len(x['trips']) for x in days.values())} trips a day; "
+            f"{sizes[0] // 1024} KB + {max(sizes[1:]) // 1024} KB a day", "routes")
+    if b is not None:
+        b["timetable"] = "ok"
+    return True
 
 
 if __name__ == "__main__":

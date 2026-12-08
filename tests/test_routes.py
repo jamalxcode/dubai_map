@@ -90,3 +90,42 @@ class Routes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Timetable(unittest.TestCase):
+    """collector/timetable.py: where each vehicle is by its timetable (the map's Moving switch)."""
+
+    def test_patterns_and_days(self):
+        import timetable as tt
+        base, days = tt.build(feed())
+        refs = sorted((p["m"], p["ref"]) for p in base["patterns"])
+        self.assertIn(("marine", "CR3"), refs)
+        self.assertIn(("bus", "10"), refs)
+        cr3 = next(p for p in base["patterns"] if p["ref"] == "CR3")
+        self.assertEqual(cr3["f"], [0, 1000])
+        self.assertEqual(base["stops"][cr3["s"][0]], [25.268, 55.3])
+        self.assertEqual(cr3["c"], "#C5B1D3")
+        # tb*c has one stop (no running time): left out; every day has the same 4 trips (service s runs daily)
+        self.assertEqual({d: len(x["trips"]) for d, x in days.items()}, {d: 4 for d in range(7)})
+        i = base["patterns"].index(cr3)
+        self.assertIn([i, 8 * 3600, 300], days[0]["trips"])
+        self.assertTrue(tt.check(base, days))  # no Metro in the stand-in feed: not saved
+
+    def test_trips_after_midnight_join_the_next_day(self):
+        import timetable as tt
+        z = feed()
+        files = {n: z.read(n).decode("utf-8") for n in z.namelist()}
+        files["calendar.txt"] = ("service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
+                                 "s,1,0,0,0,0,0,0,20250829,20251231\n")
+        files["stop_times.txt"] = files["stop_times.txt"].replace("tm1,08:00:00,08:00:00,C,1\ntm1,08:05:00,08:05:00,D,2",
+                                                                  "tm1,23:58:00,23:58:00,C,1\ntm1,24:04:00,24:04:00,D,2")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as w:
+            for k, v in files.items():
+                w.writestr(k, v)
+        buf.seek(0)
+        base, days = tt.build(zipfile.ZipFile(buf))
+        i = next(n for n, p in enumerate(base["patterns"]) if p["ref"] == "CR3")
+        self.assertIn([i, 23 * 3600 + 58 * 60, 360], days[0]["trips"])    # Monday
+        self.assertIn([i, -120, 360], days[1]["trips"])                    # still running early on Tuesday
+        self.assertFalse(any(t[0] == i for t in days[2]["trips"]))

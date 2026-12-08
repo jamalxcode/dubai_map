@@ -5,7 +5,7 @@ name: Check the bus and marine collector
 on:
   push:
     branches-ignore: [data]
-    paths: [collector/routes.py, .github/workflows/routes-check.yml]
+    paths: [collector/routes.py, collector/timetable.py, .github/workflows/routes-check.yml]
   workflow_dispatch:
 
 permissions:
@@ -33,8 +33,12 @@ jobs:
           print("marine:", [(r["ref"], r["kind"], r["name"]) for r in d["marine"]["routes"]])
           print("stations:", [(s[2], s[4]) for s in d["marine"]["stations"]][:30])
           print("sample bus:", [(r["ref"], r["name"]) for r in d["bus"]["routes"][:25]])
+          if os.path.exists("timetable.json"):
+              t = json.load(open("timetable.json")); print("timetable.json:", os.path.getsize("timetable.json") // 1024, "KB;", collections.Counter(p["m"] for p in t["patterns"]), "patterns;", len(t["stops"]), "stops")
+              for d in range(7):
+                  x = json.load(open(f"timetable_{d}.json")); print(" day", d, len(x["trips"]), "trips,", os.path.getsize(f"timetable_{d}.json") // 1024, "KB")
           print("busiest stops:", sorted(((len(s[4]), s[2]) for s in d["bus"]["stops"]), reverse=True)[:10])
           PY
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: routes, path: routes.json, retention-days: 7 }
+        with: { name: routes, path: "routes.json\ntimetable*.json", retention-days: 7 }
