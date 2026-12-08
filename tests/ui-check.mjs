@@ -32,6 +32,11 @@ const BASE = `http://127.0.0.1:${server.address().port}/`;
 const failures = [];
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what); };
 
+// An area's card is in tabs (Overview, See it, More): show one before touching what is inside it.
+async function showTab(page, key) {
+  await page.evaluate(k => { const b = [...document.querySelectorAll('.cardTabs [data-tab="' + k + '"]')].find(x => x.offsetParent); if (b) b.click(); }, key);
+  await page.waitForTimeout(500); // the card re-fits and the map may pan to keep it in view
+}
 async function open(browser, viewport, colorScheme = 'light', query = '', ctx = {}) {
   const page = await (await browser.newContext({ viewport, colorScheme, ...ctx })).newPage();
   const errors = [];
@@ -260,6 +265,17 @@ try {
       const lead = await page.evaluate(() => { const c = [...document.querySelectorAll('.leaflet-popup-content')].find(e => e.querySelector('.t')); return { lead: c.querySelector('.lead')?.textContent || '', pick: c.querySelector('tr.pick td')?.textContent || '', all: !!c.querySelector('.allh') }; });
       check(/^1-bedroom apartments: median AED/.test(lead.lead) && lead.pick === '1-bedroom apartments' && lead.all,
         `${name}: the breakdown leads with the picked home's figure, highlights its row, then all homes`);
+      // The card is in three tabs: Overview first, the other two hidden until picked.
+      const tabs = await page.evaluate(() => { const c = [...document.querySelectorAll('.leaflet-popup-content')].find(e => e.querySelector('.cardTabs')); if (!c) return null;
+        const t = [...c.querySelectorAll('[role=tab]')], pn = [...c.querySelectorAll(':scope>.tabPanel')];
+        return { names: t.map(x => x.textContent), sel: t.map(x => x.getAttribute('aria-selected')), shown: pn.map(x => !x.hidden), wired: t.every(x => document.getElementById(x.getAttribute('aria-controls'))) }; });
+      check(!!tabs && tabs.names.join() === 'Overview,See it,More' && tabs.sel.join() === 'true,false,false' && tabs.shown.join() === 'true,false,false' && tabs.wired,
+        `${name}: the card opens on its Overview tab with See it and More beside it (${tabs && tabs.names})`);
+      await showTab(page, 'see');
+      const swap = await page.evaluate(() => { const c = [...document.querySelectorAll('.leaflet-popup-content')].find(e => e.querySelector('.cardTabs'));
+        return { ov: c.querySelector('[data-tab=ov].tabPanel').hidden, see: c.querySelector('[data-tab=see].tabPanel').hidden, sel: c.querySelector('[role=tab][data-tab=see]').getAttribute('aria-selected') }; });
+      check(swap.ov && !swap.see && swap.sel === 'true', `${name}: picking See it shows the links and photos and hides the figures`);
+      await page.keyboard.press('ArrowRight').catch(() => {});
       await page.waitForSelector('.leaflet-popup-content .pics .strip img', { timeout: 5000 }).catch(() => {});
       const see = await page.evaluate(() => ({
         links: [...document.querySelectorAll('.leaflet-popup-content .see a:not([data-walk]):not([data-peaks-at])')].map(a => a.href),
@@ -274,6 +290,7 @@ try {
           return r ? { w: r.width, right: r.right, popupShown: getComputedStyle(document.querySelector('.leaflet-popup') || document.body).display !== 'none' } : null; });
         check(!!sh && sh.right <= 390 && !sh.popupShown, `phone: the breakdown slides up as a full-width sheet, not a pop-up (${sh && Math.round(sh.w)} px)`);
       }
+      await showTab(page, 'see');
       await page.click('.leaflet-popup-content .pics .strip a');
       await page.waitForTimeout(200);
       const v = await page.evaluate(() => { const e = document.querySelector('.viewer'); return e && !e.hidden && { cap: e.querySelector('figcaption').textContent, src: e.querySelector('img').getAttribute('src') }; });
@@ -695,7 +712,7 @@ try {
       check(bar.clear && bar.on === 'homes', `${w} px: the view bar stays clear of the zoom buttons (five views; it scrolls)`);
       await page.evaluate(() => { const g = [...homesBy().entries()].sort((a, b) => b[1].list.length - a[1].list.length)[0]; focusArea(byLabel(g[0])); });
       await page.waitForTimeout(1600);
-      const sh = await page.evaluate(() => { const s = document.querySelector('.areaSheet:not([hidden])'), t = s && s.querySelector('.htab'), first = s && s.querySelector('.body').children[1];
+      const sh = await page.evaluate(() => { const s = document.querySelector('.areaSheet:not([hidden])'), t = s && s.querySelector('.htab'), first = s && s.querySelector('.body .tabPanel').children[0];
         return { open: !!s, fits: !!t && t.getBoundingClientRect().right <= s.getBoundingClientRect().right + 1 && s.scrollWidth <= s.clientWidth + 1, leads: !!first && first.classList.contains('hsec') }; });
       check(sh.open && sh.fits && sh.leads, `${w} px: a holiday home area's sheet leads with its prices and its list fits the screen`);
       await ctx.close();
@@ -715,7 +732,7 @@ try {
     await page.evaluate(() => focusArea(AREAS.filter(a => a.lat != null).sort((a, b) => b.n - a.n)[0]));
     await page.waitForTimeout(1600);
     const order = await page.evaluate(() => { const b = document.querySelector('.areaSheet:not([hidden]) .body'); if (!b) return null; const kids = [...b.children];
-      const see = kids.findIndex(k => k.classList.contains('see')), fig = kids.findIndex(k => /AED [\d,]+/.test(k.textContent) && !k.classList.contains('see')); return { see, fig }; });
+      const see = kids.findIndex(k => k.dataset.tab === 'see'), fig = kids.findIndex(k => k.dataset.tab === 'ov' && /AED [\d,]+/.test(k.textContent)); return { see, fig }; });
     check(order && order.fig > 0 && order.see > order.fig, `${w} px${q ? ' (Arabic)' : ''}: an area's sheet leads with its figures, the Google links below`);
     await ctx.close();
   }
@@ -728,6 +745,7 @@ try {
     const a = await page.evaluate(() => AREAS.filter(x => x.lat != null).sort((p, q) => q.n - p.n)[0].label);
     await page.evaluate(l => focusArea(byLabel(l)), a);
     await page.waitForTimeout(1500);
+    await showTab(page, 'more');
     const line = await page.evaluate(() => { const p = document.querySelector('.leaflet-popup-content .shareLine'); return p && p.textContent; });
     await page.click('.leaflet-popup-content [data-share]');
     await page.waitForTimeout(300);
@@ -773,7 +791,7 @@ try {
       const c = await page.evaluate(m => { const a = AREAS.filter(x => x.lat != null && x.sale_median && x.yield_pct != null).sort((p, q) => q.n - p.n)[0]; focusArea(a); return a.label; }, v);
       await page.waitForTimeout(1600);
       const card = await page.evaluate(() => { const e = document.querySelector('.leaflet-popup-content'); const d = e && e.querySelector('details.rentMore');
-        const lead = e && [...e.children].find(k => k.matches('p.lead,p.allh')); return e ? { lead: lead ? lead.textContent : '', folded: !!d && !d.open, sum: d ? d.querySelector('summary').textContent : '' } : null; });
+        const lead = e && [...e.querySelector('.tabPanel').children].find(k => k.matches('p.lead,p.allh')); return e ? { lead: lead ? lead.textContent : '', folded: !!d && !d.open, sum: d ? d.querySelector('summary').textContent : '' } : null; });
       const ok = v === 'sale' ? /median sale price AED [\d,]+|Median sale price AED [\d,]+/.test(card.lead) && /annual rent/i.test(card.lead) : /gross yield [\d.]+%|Gross yield [\d.]+%/i.test(card.lead) && /annual rent/i.test(card.lead);
       check(card && ok && card.folded && /Annual rents in this area/.test(card.sum), `${v === 'sale' ? 'Sale price' : 'Yield'} view: ${c}'s card leads with ${v === 'sale' ? 'its sale price' : 'its yield'}; rent says "annual rent" and folds away (${card && card.lead.slice(0, 60)})`);
     }
@@ -829,6 +847,7 @@ try {
       return { fact: (c.querySelector('.hfact') || {}).textContent || '', rob: d ? d.textContent : '' }; });
     check(/cheapest|dearest|best/i.test(card.fact) && /Rent or buy\?/.test(card.rob) && /50% deposit/.test(card.rob) && /years of rent/.test(card.rob), `a card has a headline fact (${card.fact}) and Rent or buy follows its sliders`);
     // Save as image downloads a picture of the card.
+    await showTab(page, 'more');
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), page.click('.leaflet-popup-content [data-img]')]);
     check(!!dl && /\.png$/.test(dl.suggestedFilename()), `Save as image makes a picture of the card (${dl ? dl.suggestedFilename() : 'none'})`);
     // Hotels: the stay finder lists the cheapest, and the rating filter narrows it.
@@ -1089,6 +1108,7 @@ try {
         d.open = true; await new Promise(r => setTimeout(r, 400)); const f = d.querySelector('iframe'); return f ? { src: f.src, ref: f.referrerPolicy, title: f.title } : null; });
       check(!!card && /\/maps\/embed\/v1\/streetview\?key=TESTKEY&location=25\.\d+,55\.\d+&heading=0/.test(card.src) && card.ref === 'no-referrer-when-downgrade' && !!card.title,
         `Street View photo in the card: opens Google's frame for the area's point with the full page address sent${card ? '' : ' (no box)'}`);
+      await showTab(page, 'see');
       const link = await page.$(`[data-walk="${area}"]`);
       check(!!link, `Street: "${area}" card has a "Walk the streets here" link`);
       if (link) await link.click(); else await page.evaluate(l => openStreet(AREAS.find(a => a.label === l)), area);

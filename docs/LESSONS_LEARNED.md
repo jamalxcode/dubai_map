@@ -450,3 +450,12 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** From space shipped inside a folded box in each card; the report said what it does but not how to reach it, so the owner had to ask.
 - **Rule:** when reporting a new feature, give the clicks to reach it (page, button or card, box name), especially for anything folded or shown only in some conditions.
+
+## A sticky bar inside a map pop-up pins to the map (8 Dec 2026)
+
+- **Problem:** the card's tab bar was `position: sticky`; in a card that doesn't scroll, the nearest scroller is the map container, so the bar was pinned to the map's edge and sat over the buttons below it. A click test caught it ("tablist intercepts pointer events"); it never showed in a screenshot of the first view.
+- **Rule:** make a bar sticky only inside a card that scrolls by itself (`.leaflet-popup-scrolled`, the phone sheet), and give those scrollers `scroll-padding-top` so what scrolls into view clears it.
+
+## Panels that hide must not remove (8 Dec 2026)
+
+- **Rule:** when a card is split into tabs, the hidden panels stay in the page (`hidden`), so code that finds a part by selector (photos, boxes, the companion's buttons) keeps working; tests that click inside pick the tab first (`showTab`). A phone sheet that changes height when a tab is picked moves the bar under the thumb: keep its height.

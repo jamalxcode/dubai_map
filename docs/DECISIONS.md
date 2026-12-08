@@ -1059,6 +1059,18 @@ Asked: "do 2, 4 and 3, merge on main", after a review of the open-source gods-ey
 - **Saving the timetable:** the first rebuild wrote the timetable files on the runner but didn't save them: they were in the load list (`PAGE_FILES`) and not the save list (`GENERATED`) of `scripts/data-branch.sh`. Both lists have them now, and `test_every_page_file_is_saved` fails when a page file is loaded but not saved.
 - **Not taken:** CesiumJS and Google's 3D tiles (heavy, and a paid key), live flight and ship tracking (no free source covers Dubai's roads), and the CCTV feeds.
 
+## Decision on 2026-12-08 (pass 109): tabs in an area's card
+
+Asked: "put tabs in the box to make it more easy to navigate" (a phone screenshot of the card, long and scrolling). The card now has three tabs under its name and headline fact:
+- **Overview:** the figures (the lead figure, all-homes line, places to stay, the home-type table, busiest buildings, source note), the "other sources differ" note and the industrial-zone note. In the Hotels, Holiday homes, Sale price and Yield views this holds those views' own sections.
+- **See it:** the Google links, Walk the streets, See as mountains, the Street View photo, From space, and the Wikimedia photos.
+- **More:** Share link and Save as image, and Details and sources.
+- **Always shown, under the tabs:** "Check a rent here" and "Compare" (the companion adds them after the panels, so they stay in reach on every tab).
+- **How:** `popup()` writes the three panels; the other two are only `hidden`, never left out, so photos still load into `.pics`, boxes still fill, and everything that reads the card still finds its parts. Clicks and arrow keys are handled for the whole document (`pickTab`), so the markup works after the phone sheet takes the card's children. Left and Right (reversed in Arabic), Home and End move between tabs.
+- **Sticky bar and height:** the bar sticks to the top only inside a card that scrolls by itself. Elsewhere the nearest scroller is the map, which pinned the bar to its edge and covered the buttons under it. On the phone the sheet keeps the height it had when the first tab is picked, so the bar doesn't jump under the thumb; picking a tab scrolls the card back to its top.
+- **Tests:** the browser check confirms the three tabs, that Overview is open first, that See it shows the links and hides the figures, and that every tab is wired to its panel. Older checks that click inside the card pick the tab first (`showTab`).
+- **Left out on purpose:** remembering the last tab (each card opens on Overview, where the price is), and tabs on hotel, holiday home, station, bus and group cards (short enough).
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

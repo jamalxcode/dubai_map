@@ -1062,7 +1062,34 @@ function salesNote(a,pu){
   if(!bits.length)return '';
   const own=pu&&(pu.sale||pu.yield!=null)?' ('+[safe(T.unit(pu.u)).toLowerCase(),pu.sale?'AED '+fmt(k(pu.sale)):'',pu.yield!=null?Number(pu.yield).toFixed(1)+'%':''].filter(Boolean).join(', ')+')':'';
   return '<p class="salesNote"><small>'+T('Buying here: {what}',{what:bits.join(' · ')})+own+'</small> <button type="button" class="link" data-view="sale">'+T('Show sale prices')+'</button></p>'}
+// An area's card is in three tabs (the owner's request, 8 Dec): Overview (the figures), See it (links, photos, satellite),
+// More (share, details and sources). Every panel stays in the card, the others only hidden, so photos still load and
+// everything that reads the card finds its parts; the rent actions the companion adds sit after the panels, always shown.
+let tabSeq=0;
+const CARD_TABS=[['ov','Overview'],['see','See it'],['more','More']];
+function cardTabs(id){
+  return '<div class="cardTabs" role="tablist" aria-label="'+safe(T('Area card sections'))+'">'+CARD_TABS.map(([k,t],i)=>
+    '<button type="button" role="tab" id="'+id+'-t'+k+'" data-tab="'+k+'" aria-controls="'+id+'-'+k+'" aria-selected="'+(i===0)+'" tabindex="'+(i?-1:0)+'">'+safe(T(t))+'</button>').join('')+'</div>';
+}
+function pickTab(btn,focus){
+  const bar=btn.closest('.cardTabs'),root=bar.parentNode;
+  const sh0=btn.closest('.areaSheet'); // the sheet keeps the height it had, so the bar stays under the thumb
+  if(sh0)sh0.style.minHeight=Math.max(parseFloat(sh0.style.minHeight)||0,sh0.offsetHeight)+'px';
+  bar.querySelectorAll('[role=tab]').forEach(b=>{const on=b===btn;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+  root.querySelectorAll(':scope>.tabPanel').forEach(pn=>{pn.hidden=pn.dataset.tab!==btn.dataset.tab});
+  if(focus)btn.focus({preventScroll:true});
+  countUse('card-tab',btn.dataset.tab);
+  const sh=btn.closest('.areaSheet');if(sh)sh.scrollTop=0;else{const sc=btn.closest('.leaflet-popup-content');if(sc)sc.scrollTop=0;refitPopup(map._popup)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cardTabs [role=tab]');if(b){e.preventDefault();pickTab(b,false)}});
+document.addEventListener('keydown',e=>{
+  const b=e.target.closest&&e.target.closest('.cardTabs [role=tab]');if(!b||!/^(Arrow(Left|Right)|Home|End)$/.test(e.key))return;
+  const all=[...b.parentNode.querySelectorAll('[role=tab]')],rtl=document.documentElement.dir==='rtl',i=all.indexOf(b);
+  const to=e.key==='Home'?0:e.key==='End'?all.length-1:(i+(e.key==='ArrowRight'?1:-1)*(rtl?-1:1)+all.length)%all.length;
+  e.preventDefault();pickTab(all[to],true);
+});
 function popup(a){
+  const id='ct'+(++tabSeq);
   const types=Object.entries(a.reg_types||{}).map(([k,v])=>safe(k)+' '+fmt(v)).join(', ');
   const aed=v=>'<b>AED '+fmt(v)+'</b>';
   // With a home size picked, the breakdown leads with that home's figure (the one on the map's label),
@@ -1086,13 +1113,15 @@ function popup(a){
     (a.source==='ccp'?'<small>'+T('Figures:')+' <a href="https://continentalclub.ae/data-center/" target="_blank" rel="noopener">Continental Club Property</a>, CC BY 4.0'+(a.through?T(', to {d}',{d:safe(a.through)}):'')+'.</small><br>':'')+
     (m==='median'||m==='median_sqm'?salesNote(a,pu):'');
   return '<span class="t" data-label="'+safe(a.label)+'">'+safe(T.place(a.label))+'</span>'+(window.cardFact?cardFact(a,m):'')+
-    
+    cardTabs(id)+'<div class="tabPanel" role="tabpanel" id="'+id+'-ov" aria-labelledby="'+id+'-tov" data-tab="ov">'+
     (hv||hh?(hv?hotelSection(a):homeSection(a))+'<details class="rentMore"><summary>'+T('Rents in this area')+'</summary>'+figs+'</details>'
       :sv||yv?ownSection(a,m,pu)+'<details class="rentMore"><summary>'+T('Annual rents in this area')+'</summary>'+figs+'</details>':figs)+
     // Other sources disagree by more than 15%: said right under the figures, not folded away.
     ((a.disagree||[]).length?'<p class="differ"><small>'+T('Other sources differ by more than 15%:')+' '+a.disagree.map(d=>T('{source}, {unit}: AED {theirs} (ours is {pct}%)',{source:safe(d.source),unit:safe(T.unit(d.unit)),theirs:fmt(d.theirs),pct:(d.pct>0?'+':'')+d.pct})).join('; ')+'. '+T('They count differently (new contracts only, or by DLD area), so treat both as a guide.')+'</small></p>':'')+
     // See the place: Google links (open a new tab; Google allows these links without a key) and free photos
     // taken near the point (Wikimedia Commons, filled in when the breakdown opens; see loadPhotos).
+    (a.staff?'<p class="staff"><small>'+T('An industrial zone: most homes here are staff accommodation, so rents run well below homes elsewhere. It is left out of comparisons with other areas.')+'</small></p>':'')+
+    '</div><div class="tabPanel" role="tabpanel" id="'+id+'-see" aria-labelledby="'+id+'-tsee" data-tab="see" hidden>'+
     '<p class="see">'+[['https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.label+', Dubai'),T('Google Maps')],
       ['https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+a.lat+','+a.lng,T('Street View')],
       ['https://www.google.com/search?tbm=isch&q='+encodeURIComponent(a.label+' Dubai'),T('Photos on Google')]]
@@ -1104,11 +1133,11 @@ function popup(a){
     (a.lat!=null&&svKey()?'<details class="svBox" data-lat="'+a.lat+'" data-lng="'+a.lng+'"><summary>'+T('Street View photo')+'</summary></details>':'')+
     // The area from space, a year ago and now (space.js: NASA's HLS pictures; loads only when opened).
     (a.lat!=null&&window.spaceBox?spaceBox(a):'')+
-    shareLine('a',a.label)+
     (a.lat!=null?'<div class="pics" data-lat="'+a.lat+'" data-lng="'+a.lng+'" aria-live="polite"></div>':'')+
-    (a.staff?'<p class="staff"><small>'+T('An industrial zone: most homes here are staff accommodation, so rents run well below homes elsewhere. It is left out of comparisons with other areas.')+'</small></p>':'')+
+    '</div><div class="tabPanel" role="tabpanel" id="'+id+'-more" aria-labelledby="'+id+'-tmore" data-tab="more" hidden>'+
+    shareLine('a',a.label)+
     '<details class="cardMore"><summary>'+T('Details and sources')+'</summary>'+lifeLine(a)+
-    '<small>'+T('DLD area: {list}. The point is an approximate reference for the area, not a building.',{list:a.dld_areas.map(safe).join(', ')})+(a.url?' <a href="'+safe(a.url)+'" target="_blank" rel="noopener">'+T('Dubai Data page')+'</a>':'')+'</small></details>';
+    '<small>'+T('DLD area: {list}. The point is an approximate reference for the area, not a building.',{list:a.dld_areas.map(safe).join(', ')})+(a.url?' <a href="'+safe(a.url)+'" target="_blank" rel="noopener">'+T('Dubai Data page')+'</a>':'')+'</small></details></div>';
 }
 
 // (Other views) Places to stay in the area (OpenStreetMap) and, with prices, their typical price a night.
@@ -1296,7 +1325,7 @@ map.on('popupopen',async e=>{
   const src=e.popup.getElement()&&e.popup.getElement().querySelector('.leaflet-popup-content');if(!src||!map.hasLayer(e.popup))return;
   const el=sheet_(),body=el.querySelector('.body');
   sheetReturn=document.activeElement&&document.activeElement.closest('.rl')?document.activeElement:null;
-  body.replaceChildren(...src.childNodes);body.scrollTop=0;el.scrollTop=0;sheetPopup=e.popup;
+  el.style.minHeight='';body.replaceChildren(...src.childNodes);body.scrollTop=0;el.scrollTop=0;sheetPopup=e.popup;
   // On a phone the pictures come first: photos and the Google links right under the area's name.
   const head=body.querySelector('.t'),see=body.querySelector('.see'),pics=body.querySelector('.pics');
   // Figures first, then the Google links and photos, as in the pop-up (the price is what the card was opened for).

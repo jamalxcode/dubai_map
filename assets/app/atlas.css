@@ -777,3 +777,16 @@ details.f-range[open]>summary{margin-bottom:5px}
 .rl.spk>.spark{grid-column:2;grid-row:1/span 2;width:54px;height:18px;overflow:visible}
 .rl .spark path{fill:none;stroke:#2B2118;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
 .rl .spark circle{fill:var(--cd,var(--c,var(--b4)));stroke:#FFFCF5;stroke-width:1}
+
+/* An area's card in three tabs: Overview, See it, More (8 Dec). The bar sticks to the top of the scrolling card. */
+.cardTabs{display:flex;gap:4px;margin:8px 0 10px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+/* Sticky only where the card scrolls by itself: elsewhere the nearest scroller is the map, which pinned the bar to its edge. */
+.leaflet-popup-scrolled .cardTabs,.areaSheet .cardTabs{position:sticky;top:0;z-index:3}
+.cardTabs [role=tab]{flex:1 1 0;min-height:36px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--text);font:600 14px/1 var(--cond);letter-spacing:.2px;cursor:pointer;white-space:nowrap}
+.cardTabs [role=tab]:hover{background:var(--hover)}
+.cardTabs [role=tab][aria-selected=true]{background:var(--sign);color:var(--ivory)}
+.cardTabs [role=tab]:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tabPanel[hidden]{display:none}
+.areaSheet .cardTabs{margin-inline-end:0}
+.areaSheet .cardTabs [role=tab]{min-height:44px;font-size:15.5px}
+.leaflet-popup-scrolled,.areaSheet{scroll-padding-top:56px} /* what scrolls into view clears the sticky tab bar */
