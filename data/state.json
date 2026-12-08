@@ -2,12 +2,12 @@
   "crosscheck": {
     "ccp": {
       "areas": 102,
-      "last_ok_at": "2026-12-07T18:17:31+00:00",
-      "last_try_at": "2026-12-07T18:17:30+00:00",
+      "last_ok_at": "2026-12-08T21:57:37+00:00",
+      "last_try_at": "2026-12-08T21:57:36+00:00",
       "rows": 352,
       "state": "ok",
       "status": "ok",
-      "through": "2026-12-06"
+      "through": "2026-12-08"
     },
     "dred": {
       "areas": 30,
@@ -20,9 +20,9 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-08T18:17:24+00:00",
+    "last_ok_at": "2026-12-08T21:57:36+00:00",
     "last_pull": {
-      "at": "2026-12-08T18:17:22+00:00",
+      "at": "2026-12-08T21:57:36+00:00",
       "export_files_updated": 0,
       "live": "current",
       "through": "2026-12-07"
