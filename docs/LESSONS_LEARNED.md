@@ -459,3 +459,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 ## Panels that hide must not remove (8 Dec 2026)
 
 - **Rule:** when a card is split into tabs, the hidden panels stay in the page (`hidden`), so code that finds a part by selector (photos, boxes, the companion's buttons) keeps working; tests that click inside pick the tab first (`showTab`). A phone sheet that changes height when a tab is picked moves the bar under the thumb: keep its height.
+
+## Keep shell commands plain (8 Dec 2026)
+
+- **Problem:** a test-editing command that deleted nothing was refused by the session's removal safety check, because a long one-liner mixed a Python edit with a grep pattern full of `$(` and escapes, which the check could not read with certainty. Nothing ran, and the edit had to be sent again.
+- **Rule:** do edits in a short Python heredoc with a quoted delimiter, and keep greps in their own simple command. Never route around the check; resend the same step in plain syntax.
