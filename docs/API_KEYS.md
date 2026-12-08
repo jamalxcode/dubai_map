@@ -8,11 +8,12 @@ Every outside service the atlas uses: what it's for, whether it needs a key, whe
 |---|---|---|---|---|---|
 | Google Maps Platform: Maps Embed API | Street View photo in an area's card | yes | secret `GOOGLE_MAPS_EMBED_KEY`, written into `assets/app/keys.js` at deploy | no charge | on since 29 Nov 2026 |
 | Google Maps Platform: Maps JavaScript API (Street View panorama) | Street's main view: Google's panorama with the price signs over it | same key | same | 5,000 panorama loads a month free, then $14 per 1,000 (Google's list, 29 Nov 2026) | on since 29 Nov 2026; daily cap still to set |
+| Mapillary (client token) | Street photo when Google Street View has none | client token (`MLY|...`, public by design) | secret `MAPILLARY_TOKEN`, written into `assets/app/keys.js` at deploy | free | optional: waiting on the owner; listed under "Optional extras" |
 | SerpApi (Google Hotels) | hotel and holiday home prices Xotelo lacks | yes | secret `SERPAPI_KEY` (collectors only, never in the page) | free plan (we use at most 240 searches a month) | on since 21 Nov 2026 |
 | Dubai Pulse (DLD rent contracts API) | contract-level rents | key and secret | secrets `DUBAI_PULSE_KEY`, `DUBAI_PULSE_SECRET` | free | waiting on Digital Dubai (open item 1) |
 | GitHub token for cron-job.org | starts the daily pull three times a day | fine-grained token (Actions: read and write) | in cron-job.org only | free | on; renew before it expires |
 | Booking partner widget | live hotel prices inside the card | widget link, not a secret | `assets/app/partners.js` | affiliate | optional: cards already open Booking.com and Expedia with the visitor's dates (30 Nov) |
-| Xotelo, Frankfurter (ECB rates), OpenFreeMap, OpenStreetMap (Overpass, Nominatim), Wikimedia Commons, the Mobility Database (RTA's GTFS), Dubai Data, Continental Club | prices, rates, base map, places, photos, buses and boats, rents | none | n/a | free | on |
+| Xotelo, Frankfurter (ECB rates), OpenFreeMap, OpenStreetMap (Overpass, Nominatim), Wikimedia Commons, the Mobility Database (RTA's GTFS, also the Moving timetable), NASA CMR and Worldview Snapshots (From space), Dubai Data, Continental Club | prices, rates, base map, places, photos, buses and boats, timetabled vehicles, satellite pictures, rents | none | n/a | free | on |
 | GoatCounter | feature counts (nothing personal) | none (public endpoint) | `index.html` | free | on |
 
 Not used, by the owner's choice: LiteAPI (its live key needs a payment card). DLD's own service stays off without DLD's written permission.
@@ -76,8 +77,18 @@ Not used, by the owner's choice: LiteAPI (its live key needs a payment card). DL
 ### If the site moves to its own domain
 Add the new address (`https://<domain>/*`) to the key's website restrictions before switching, or the photos and the panorama stop.
 
-## Where the code is
-- `assets/app/keys.js`: the placeholder `__GMAPS_EMBED_KEY__`; never commit a real key.
+## Mapillary, step by step (optional)
+
+Street's "real street" box shows a Mapillary photo where Google Street View can't (no panorama, key refused, script blocked). Free; the token is a client token, meant to be seen in pages.
+1. Sign in (or sign up) at mapillary.com.
+2. Open the Dashboard, then Developers, then "Register application". Any name (for example "Dubai Atlas"), the website `https://jamalxcode.github.io/dubai_map/`, and tick "Read" only.
+3. Copy the **Client Token** (it starts `MLY|`), not the client secret.
+4. In the repository: Settings, Secrets and variables, Actions, New repository secret: name `MAPILLARY_TOKEN`, value the token.
+5. The next deploy picks it up (push or run "Deploy"); its log says "Mapillary street photos on". The status page's "Add a Mapillary token" extra then disappears.
+
+Photos are CC BY-SA 4.0; the page credits the photographer and the date and links each photo to Mapillary. Tests use a stand-in and never call Mapillary.
+
+- `assets/app/keys.js`: the placeholders `__GMAPS_EMBED_KEY__` and `__MAPILLARY_TOKEN__`; never commit a real key.
 - `.github/workflows/pages.yml`, "Assemble site": replaces the placeholder from the secret and logs on or off.
 - `assets/app/atlas.js`: `svKey()`, `svFrame()` (the card's photo; the frame sends the full page address).
 - `assets/app/street.js`: `loadGoogle()`, `startGoogle()`, `gm_authFailure`, `goTo()` (Google's panorama and the fallback to the drawn street).

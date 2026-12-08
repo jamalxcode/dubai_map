@@ -219,3 +219,19 @@
 .views .timeVBtn[aria-disabled="true"]{opacity:.55}
 .mapWrap .timeNote{position:absolute;z-index:1100;top:8px;bottom:auto;left:auto;right:12px;transform:none;height:auto;width:min(340px,calc(100% - 24px));max-width:none;white-space:normal;line-height:1.4} /* .mapNote pins bottom and centres: here it sits under the button that was pressed (time.js), or it stretched down the map (1 Dec) */
 .timeNote[hidden]{display:none}
+/* Street's photo from Mapillary when Google can't show the street (street.js mlyPhoto, 8 Dec). */
+.stPhotoBox .mlyPhoto{display:block;margin-top:4px}
+.stPhotoBox .mlyPhoto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--line)}
+.stPhotoBox small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.stPhotoBox p{margin:6px 0}
+/* From space in an area's card (space.js): a year ago and now, side by side. */
+.spaceBox{margin:4px 0 6px}.spaceBox summary{cursor:pointer;font-weight:600}
+.spacePair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.spacePair figure{margin:0}
+.spacePair img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:6px;background:var(--line)}
+.spacePair figure.none{display:flex;align-items:flex-end;aspect-ratio:1/1;border-radius:6px;background:var(--line);padding:6px}
+.spacePair figcaption{font-size:11px;margin-top:2px;color:var(--text)}
+.spaceBox small,.spaceBody>p{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+/* Phones: the Over time chip reads "Over time" (time.js data-short), so the view chips fit on two rows (8 Dec). */
+.viewChips .views .timeVBtn{font-size:0}
+.viewChips .views .timeVBtn::after{content:attr(data-short);font-size:13.5px}

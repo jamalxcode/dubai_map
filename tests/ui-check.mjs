@@ -532,7 +532,7 @@ try {
     check(st.needsFirst && st.needs.some(t => /Hotel prices have not refreshed|لم تُحدَّث أسعار الفنادق/.test(t)) && st.needs.some(t => /SerpApi/.test(t)) && st.needs.every(t => /What to do|ما العمل/.test(t))
       && !st.needs.some(t => /Dubai Pulse|دبي بالس|old-probe|timetables|price widget|LiteAPI/.test(t))
       && st.extras.some(t => /old-probe/.test(t) && /Delete merged branches/.test(t)) && !st.extras.some(t => /rera-check/.test(t.split(/If you want it|إن أردتها/)[0])) && st.extras.some(t => /Dubai Pulse|دبي بالس/.test(t))
-      && st.extras.some(t => /timetables are out of date|جداول/.test(t)) && st.extras.some(t => /price widget|أداة أسعار/.test(t)) && st.extrasFolded,
+      && st.extras.some(t => /timetables are out of date|جداول/.test(t)) && st.extras.some(t => /price widget|أداة أسعار/.test(t)) && st.extras.some(t => /Mapillary|مابيلاري/.test(t)) && st.extrasFolded,
       `${name}: "Needs you" lists real problems with what to do (${st.needs.length}); ${st.extras.length} optional extras folded below`);
     check(st.hotels === 9 && /Xotelo/.test(st.hotelsText) && /AED [\d,]+ – [\d,]+/.test(st.hotelsText), `${name}: the Hotels section gives places, matches, prices, their range and freshness, DET and the partner panel`);
     check(st.state === 'ready' && /[\d,]{5,}/.test(st.contracts) && st.totals === 5 && st.pulled === 9 && st.det && st.used === 3 && st.runs === 2 && st.left >= 3 && st.pending >= 3,
@@ -1230,6 +1230,78 @@ try {
       await pc.close();
     }
   } else check(true, 'Bus and Boats: no routes.json loaded here, so the switches hide');
+  // Moving (moving.js), From space (space.js) and Mapillary in Street (street.js), 8 Dec: stand-ins for the timetable,
+  // NASA's catalogue and pictures, and Mapillary (tests never call them).
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1350, height: 900 } });
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const CORS = { 'Access-Control-Allow-Origin': '*' };
+    // A Metro line along Sheikh Zayed Road and a bus, with a trip every 5 minutes all day: some are always running.
+    const tt = { fetched: '2026-12-08', feed: { from: '2025-08-29', to: '2025-12-31' }, stops: [[25.2285, 55.2862], [25.2048, 55.2708], [25.1857, 55.2600], [25.0955, 55.1560], [25.205, 55.27], [25.21, 55.28]],
+      patterns: [{ m: 'metro', ref: 'MRed1', c: '#E91D2F', s: [0, 1, 2, 3], f: [0, 200, 400, 1000] }, { m: 'bus', ref: '8', c: '', s: [4, 5], f: [0, 1000] }] };
+    const day = { trips: [] }; for (let t = -3600; t < 86400; t += 300) { day.trips.push([0, t, 2400]); day.trips.push([1, t, 1200]); }
+    await page.route(/data\/timetable\.json/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(tt) }));
+    await page.route(/data\/timetable_\d\.json/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.assign({ d: 0 }, day)) }));
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn4GBgYGJgYGBAQAWBgICzw2l2QAAAABJRU5ErkJggg==', 'base64');
+    const asked = { cmr: 0, wvs: 0 };
+    await page.route(/cmr\.earthdata\.nasa\.gov/, r => { asked.cmr++; const u = new URL(r.request().url()), from = u.searchParams.get('temporal').slice(0, 10);
+      const d = new Date(Date.parse(from) + 20 * 864e5).toISOString().slice(0, 10);
+      r.fulfill({ headers: CORS, contentType: 'application/json', body: JSON.stringify({ hits: 2, items: [
+        { umm: { TemporalExtent: { RangeDateTime: { BeginningDateTime: d + 'T06:50:00Z' } }, AdditionalAttributes: [{ Name: 'CLOUD_COVERAGE', Values: ['55'] }] } },
+        { umm: { TemporalExtent: { RangeDateTime: { BeginningDateTime: d + 'T06:51:00Z' } }, AdditionalAttributes: [{ Name: 'CLOUD_COVERAGE', Values: ['3'] }] } }] }) }); });
+    await page.route(/wvs\.earthdata\.nasa\.gov/, r => { asked.wvs++; r.fulfill({ headers: CORS, contentType: 'image/png', body: PNG }); });
+    await page.goto(BASE);
+    await page.waitForFunction(() => window.atlasState === 'ready', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => !document.querySelector('.moveBtn').hidden, null, { timeout: 8000 }).catch(() => {});
+    await page.click('.moveBtn'); await page.waitForTimeout(1200);
+    const mv = await page.evaluate(() => { map.setView([25.205, 55.272], 12, { animate: false }); return new Promise(r => setTimeout(() => r(Object.assign(movingState(), { pressed: document.querySelector('.moveBtn').getAttribute('aria-pressed') })), 2600)); });
+    let card = '';
+    if (mv.at) card = await page.evaluate(async () => { openMovingFirst('metro'); await new Promise(r => setTimeout(r, 400)); return (document.querySelector('.leaflet-popup-content, .areaSheet:not([hidden])') || {}).textContent || ''; });
+    check(mv.on && mv.pressed === 'true' && (mv.modes.metro || 0) >= 3 && /Red Line/.test(card) && /not a live position/.test(card) && /2025/.test(card),
+      `Moving: trains placed by their timetable (${mv.modes.metro || 0} on the Red Line, ${mv.modes.bus || 0} buses at city zoom); a train's card says "${card.slice(0, 60)}…"`);
+    const bus = await page.evaluate(async () => { map.setView([25.207, 55.275], 15, { animate: false }); await new Promise(r => setTimeout(r, 2600)); const s = movingState(); showMoving(false); return [s.modes.bus || 0, movingState().shown]; });
+    check(bus[0] >= 1 && bus[1] === 0, `Moving: buses from street zoom (${bus[0]}); off clears every vehicle`);
+    // From space: the card's box finds the clearest pass (3% cloud, not 55%) a year ago and now, and shows both pictures.
+    const sp = await page.evaluate(async () => { map.closePopup(); const a = AREAS.filter(x => x.lat != null && !x.staff).sort((p, q) => q.n - p.n)[0]; focusArea(a); await new Promise(r => setTimeout(r, 1500));
+      const d = document.querySelector('.spaceBox'); if (!d) return null; d.open = true; await new Promise(r => setTimeout(r, 2500));
+      return { imgs: d.querySelectorAll('.spacePair img').length, caps: [...d.querySelectorAll('figcaption')].map(f => f.textContent), credit: (d.querySelector('small') || {}).textContent || '' }; });
+    check(sp && sp.imgs === 2 && /A year ago/.test(sp.caps[0]) && /Now/.test(sp.caps[1]) && /Copernicus/.test(sp.credit) && asked.cmr >= 2,
+      `From space: a year ago and now, two pictures in the card (${sp && sp.caps.join(' | ')}), credited`);
+    check(!errors.length, `Moving and From space: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
+    await ctx.close();
+  }
+  {
+    // Mapillary in Street: Google has no panorama near here, so the photo box opens with Mapillary's photo of the spot.
+    const ctx = await browser.newContext({ viewport: { width: 1350, height: 900 } });
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const NOPANO = `(function(){ window.google = { maps: { ControlPosition: {}, StreetViewSource: { OUTDOOR: 'outdoor' }, StreetViewPanorama: class {},
+      StreetViewService: class { getPanorama() { return Promise.reject(new Error('ZERO_RESULTS')); } } } };
+      const cb = new URLSearchParams(document.currentScript.src.split('?')[1]).get('callback'); setTimeout(() => window[cb](), 30); })();`;
+    let mly = '';
+    await page.route(/assets\/app\/keys\.js/, r => r.fulfill({ contentType: 'application/javascript', body: "window.GMAPS_EMBED_KEY = 'TESTKEY'; window.MAPILLARY_TOKEN = 'MLY|TEST';" }));
+    await page.route(/maps\.googleapis\.com\/maps\/api\/js/, r => r.fulfill({ contentType: 'application/javascript', body: NOPANO }));
+    await page.route(/google\.com\/maps\/embed/, r => r.fulfill({ contentType: 'text/html', body: '<p>photo</p>' }));
+    await page.route(/graph\.mapillary\.com/, r => { mly = r.request().url(); const u = new URL(mly), [w, s, e, n] = u.searchParams.get('bbox').split(',').map(Number);
+      r.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ data: [
+        { id: '111', thumb_1024_url: 'https://images.example.test/far.jpg', captured_at: 1700000000000, compass_angle: 270, computed_geometry: { type: 'Point', coordinates: [e, n] }, creator: { username: 'far' } },
+        { id: '222', thumb_1024_url: 'https://images.example.test/near.jpg', captured_at: 1730000000000, compass_angle: 10, computed_geometry: { type: 'Point', coordinates: [(w + e) / 2, (s + n) / 2] }, creator: { username: 'walker' } }] }) }); });
+    await page.route(/images\.example\.test/, r => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn4GBgYGJgYGBAQAWBgICzw2l2QAAAABJRU5ErkJggg==', 'base64') }));
+    await page.goto(BASE);
+    await page.waitForFunction(() => window.atlasState === 'ready', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(2000);
+    if (await page.evaluate(() => !!window.maplibregl && !document.querySelector('.stBtn').hidden)) {
+      await page.evaluate(() => { const a = AREAS.filter(x => x.lat != null && !x.staff && (x.by_unit || []).some(u => u.median)).sort((p, q) => q.n - p.n)[0]; openStreet(a); });
+      await page.waitForTimeout(4000);
+      const m = await page.evaluate(() => { const d = document.querySelector('.stPhoto'); return d && { open: d.open, sum: d.querySelector('summary').textContent, img: (d.querySelector('.mlyPhoto img') || {}).src || '',
+        link: (d.querySelector('.mlyPhoto') || {}).href || '', credit: (d.querySelector('.stPhotoBox small') || {}).textContent || '', google: streetGoogle() }; });
+      check(m && m.open && /Mapillary/.test(m.sum) && /near\.jpg/.test(m.img) && /pKey=222/.test(m.link) && /walker/.test(m.credit) && /CC BY-SA/.test(m.credit) && !m.google && /access_token=MLY/.test(mly),
+        `Street: with no Google panorama near, Mapillary's nearest photo facing your way shows (${m && m.credit})`);
+    } else check(true, 'Mapillary in Street: no WebGL in this browser, so Street stays hidden');
+    check(!errors.length, `Mapillary in Street: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
+    await ctx.close();
+  }
   // Ideas from other Dubai sites: currency on the map, sale price per sq ft, what's near, 3D.
   {
     const ctx = await browser.newContext({ viewport: { width: 1350, height: 900 } });

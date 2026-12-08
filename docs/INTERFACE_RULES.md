@@ -154,6 +154,13 @@ One look for every block of the side panel (and the same blocks on phones): sect
 
 - Hotel and holiday home cards: "Live prices for your dates", a check-in date (today to 500 days ahead, two weeks ahead by default) and nights (1 to 14), with Booking.com and Expedia links searched for the place with those dates, 2 adults, 1 room; changing them updates the links at once, and the dates are kept for the visit (sessionStorage) so the next card opens with them. Hotel cards also link Google Hotels.
 
+### Moving, From space and Mapillary (8 Dec)
+
+- **Moving:** a layer switch after Boats (`metroBtn moveBtn`), shown only when `data/timetable.json` exists; it is remembered (`localStorage` `moving`). Dots on a canvas pane between the lines and the labels: Metro oxblood and Tram gold (`LINE_COLOURS`), boats espresso (ivory at night), buses warm gray and smaller, each with an ivory ring (espresso at night). Buses show from zoom 13 or with Bus on, and only in view. A dot's card: the line, "Timetabled hh:mm to hh:mm", and "Where RTA's timetable (dates) puts it now, not a live position." Credit "Timetable positions: RTA" while on.
+- **From space:** a folded "From space: a year ago and now" box in each placed area's card, after the Street View photo. It shows two pictures side by side ("A year ago", "Now", each with its date), "no clear picture" in place of one that wasn't found, and NASA's and Copernicus's credit. "Looking for clear pictures…" while loading.
+- **Mapillary in Street:** the "real street" box is titled "The real street (Mapillary)" when it shows Mapillary and "(Google Street View)" otherwise. It opens by itself when Google can't show the place, but not on phones (600 px and below). The credit line names the photographer, the date and CC BY-SA 4.0, with a link to the photo.
+- **Phone view chips:** "Over time" shows the short "Over time" (`data-short`); its full name (per view) stays as `aria-label`.
+
 ### Street View photos (29 Nov)
 
 - With the Maps Embed key (`keys.js`, written at deploy): an area's card has "Street View photo" folded under its links; opening it loads Google's Street View frame for the area's point (16:10, rounded), with a note that the photo is Google's and may be missing. In Street, "The real street (Google Street View)" sits above the pad (300 px; open on computers, folded on phones), following you: it reloads after 60 m or a 45° turn, only while open.

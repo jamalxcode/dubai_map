@@ -207,13 +207,46 @@
   // Google's photo of the spot and the way you face (when the Maps Embed key is set): reloaded after a move of 60 m or
   // a turn of 45 degrees, only while its box is open.
   let shot = null;
+  // The photo comes from Google (the Embed API, free) or, when Google can't show this street (no key, the key refused,
+  // its script failed, or no panorama near), from Mapillary: photos people took and share (CC BY-SA 4.0), free with a
+  // client token (8 Dec).
+  const mlyKey = () => { const k = window.MAPILLARY_TOKEN || ''; return /^__|^$/.test(k) ? '' : k; };
+  const useMly = () => !!mlyKey() && (!svKey() || gRefused || gFailed || gNone);
   function photo() {
-    const d = box && box.querySelector('.stPhoto'); if (!d || !d.open || !mS || gOn) return;
+    const d = box && box.querySelector('.stPhoto'); if (!d || !mS || gOn) return;
+    const mly = useMly(), sum = d.querySelector('summary');
+    sum.textContent = mly ? T('The real street (Mapillary)') : T('The real street (Google Street View)');
+    if (!d.open) return;
     const c = mS.getCenter(), b = (mS.getBearing() + 360) % 360;
-    if (shot && metres(shot, c) < 60 && Math.abs(((b - shot.b) + 540) % 360 - 180) < 45) return;
-    shot = { lat: c.lat, lng: c.lng, b };
-    const host = d.querySelector('.stPhotoBox'); host.replaceChildren(svFrame(c.lat, c.lng, b));
+    if (shot && shot.mly === mly && metres(shot, c) < 60 && Math.abs(((b - shot.b) + 540) % 360 - 180) < 45) return;
+    shot = { lat: c.lat, lng: c.lng, b, mly };
+    const host = d.querySelector('.stPhotoBox');
+    if (mly) mlyPhoto(host, c, b); else host.replaceChildren(svFrame(c.lat, c.lng, b));
   }
+  // Mapillary's photo nearest the spot (within about 150 m), facing your way where it can.
+  let mlyTok = 0;
+  async function mlyPhoto(host, c, b) {
+    const t = ++mlyTok, d = 0.0015, k = Math.cos(c.lat * Math.PI / 180);
+    host.innerHTML = '<p class="muted">' + T('Looking for a street photo…') + '</p>';
+    try {
+      const u = 'https://graph.mapillary.com/images?access_token=' + encodeURIComponent(mlyKey()) + '&fields=id,thumb_1024_url,captured_at,compass_angle,computed_geometry,creator&limit=50&bbox=' +
+        [c.lng - d / k, c.lat - d, c.lng + d / k, c.lat + d].map(v => v.toFixed(6)).join(',');
+      const r = await fetch(u); if (!r.ok) throw new Error('Mapillary ' + r.status);
+      const list = ((await r.json()).data || []).filter(x => x.thumb_1024_url && x.computed_geometry);
+      if (t !== mlyTok || !box) return;
+      const score = x => { const [lng, lat] = x.computed_geometry.coordinates, off = x.compass_angle == null ? 90 : Math.abs(((x.compass_angle - b) + 540) % 360 - 180);
+        return metres({ lat, lng }, c) + off * 0.8; };
+      const best = list.sort((x, y) => score(x) - score(y))[0];
+      if (!best) { host.innerHTML = '<p class="muted">' + T('No street photo within about 150 m of here.') + '</p>'; return; }
+      const when = best.captured_at ? new Date(best.captured_at).toLocaleDateString(T.lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', { month: 'short', year: 'numeric' }) : '';
+      host.innerHTML = '<a class="mlyPhoto" href="https://www.mapillary.com/app/?pKey=' + encodeURIComponent(best.id) + '" target="_blank" rel="noopener">' +
+        '<img src="' + safe(best.thumb_1024_url) + '" alt="' + safe(T('Street photo near here')) + '" loading="lazy"></a>' +
+        '<small>' + safe(T('Photo: {who}, {when}. © Mapillary contributors, CC BY-SA 4.0.', { who: (best.creator && best.creator.username) || T('a Mapillary contributor'), when })) + '</small>';
+      countUse('street-mapillary');
+    } catch (_) { if (t === mlyTok && box) host.innerHTML = '<p class="muted">' + T('Mapillary didn\'t answer; try again in a moment.') + '</p>'; }
+  }
+  // When Google can't show the street, the photo box opens with Mapillary's photo of the spot.
+  function fallbackPhoto() { const d = box && box.querySelector('.stPhoto'); if (!d || !useMly()) return; if (!matchMedia('(max-width:600px)').matches) d.open = true; shot = null; photo(); }
 
   // Moving: forward or back along the way you face, turning on the spot; kept inside Dubai.
   function step(t) {
@@ -264,7 +297,7 @@
     box.innerHTML = '<div class="m3" id="mS"></div><button type="button" class="btn primary m3x">' + T('Back to the map') + '</button>' +
       '<section class="stHere" aria-live="polite"></section>' +
       '<svg class="stMini" viewBox="0 0 170 130" role="img" aria-label="' + T('Mini-map: where you are; tap an area to go there') + '"></svg>' +
-      (svKey() ? '<details class="stPhoto"' + (matchMedia('(max-width:600px)').matches ? '' : ' open') + '><summary>' + T('The real street (Google Street View)') + '</summary><div class="stPhotoBox"></div></details>' : '') +
+      (svKey() || mlyKey() ? '<details class="stPhoto"' + (matchMedia('(max-width:600px)').matches ? '' : ' open') + '><summary>' + T('The real street (Google Street View)') + '</summary><div class="stPhotoBox"></div></details>' : '') +
       '<div class="stPad" role="group" aria-label="' + T('Move') + '">' +
         '<button type="button" data-k="f" aria-label="' + T('Go forward') + '">▲</button>' +
         '<button type="button" data-k="l" aria-label="' + T('Turn left') + '">↶</button>' +
@@ -278,7 +311,7 @@
     mS = new maplibregl.Map({ container: 'mS', style: styleFor(), center: [s.lng, s.lat], zoom: 16.5, pitch: 0, bearing: 0, maxPitch: 85,
       minZoom: 17, maxZoom: 22, dragPan: false, dragRotate: false, keyboard: false, attributionControl: { compact: true } });
     btn.setAttribute('aria-pressed', 'true'); countUse('street');
-    gWant = !!svKey() && !gRefused; modeLabel();
+    gNone = false; gWant = !!svKey() && !gRefused; modeLabel(); if (!gWant) setTimeout(fallbackPhoto, 0);
     if (gRefused) note(T('Google refused the key earlier; showing the drawn street.') + (gErr ? ' (' + gErr + ')' : ''));
     const mb = box.querySelector('.stMode'); if (mb) mb.addEventListener('click', () => { if (gRefused) { location.reload(); return; } if (gOn) dropGoogle(''); else { const c = mS.getCenter(); gWant = true; startGoogle({ lat: c.lat, lng: c.lng }); } });
     if (gWant) startGoogle(s);
@@ -366,7 +399,7 @@
   // awaits (two panoramas could otherwise open and both be counted). gRefused: Google reports a refused key once per
   // page load, so after that only a reload can try again.
   let gTok = 0, gRefused = false, gReady = null;
-  let gOn = false, gPano = null, gLayer = null, gSignBox = null, gFailed = false, gSigns = [], gLoad = null, gWant = false, loaded = false, dropNow = null, gAt = null, gQ = false;
+  let gOn = false, gPano = null, gLayer = null, gSignBox = null, gFailed = false, gNone = false, gSigns = [], gLoad = null, gWant = false, loaded = false, dropNow = null, gAt = null, gQ = false;
   function modeLabel() { const b = box && box.querySelector('.stMode'); if (!b) return; b.hidden = false; b.disabled = !gOn && gWant && !gRefused && !gFailed;
     b.textContent = gOn ? T('Drawn street') : gRefused ? T('Reload to try Google again') : gFailed ? T('Try Google again') : T('Google Street View'); }
   // Google writes its reason to the console ("Google Maps JavaScript API error: RefererNotAllowedMapError"); kept so the
@@ -393,16 +426,16 @@
   async function startGoogle(s) {
     if (!svKey() || gOn || gRefused) return;
     const t = ++gTok, stale = () => t !== gTok || !box || !gWant || gOn || gRefused;
-    gFailed = false;
+    gFailed = false; gNone = false;
     note(T('Loading Google Street View…')); modeLabel();
     try { await loadGoogle(); if (google.maps.importLibrary) await google.maps.importLibrary('streetView'); }
-    catch (_) { if (t !== gTok) return; gWant = false; gFailed = true; note(T('Google Street View didn\'t load; showing the drawn street.')); if (dropNow) dropNow(); modeLabel(); return; }
+    catch (_) { if (t !== gTok) return; gWant = false; gFailed = true; note(T('Google Street View didn\'t load; showing the drawn street.')); if (dropNow) dropNow(); modeLabel(); fallbackPhoto(); return; }
     if (stale()) return;
     let data = null;
     const svc = new google.maps.StreetViewService();
     for (const radius of [150, 600]) { try { data = (await svc.getPanorama({ location: { lat: s.lat, lng: s.lng }, radius, source: google.maps.StreetViewSource.OUTDOOR })).data; break; } catch (_) { /* wider */ } }
     if (stale()) return;
-    if (!data) { gWant = false; note(T('Google has no Street View near here; showing the drawn street.')); if (dropNow) dropNow(); modeLabel(); return; }
+    if (!data) { gWant = false; gNone = true; note(T('Google has no Street View near here; showing the drawn street.')); if (dropNow) dropNow(); modeLabel(); fallbackPhoto(); return; }
     gLayer = document.createElement('div'); gLayer.className = 'gsv';
     gSignBox = document.createElement('div'); gSignBox.className = 'gsvSigns';
     box.querySelector('.m3').after(gLayer, gSignBox);
@@ -420,7 +453,7 @@
     const was = gOn, p = gOn && gPano ? gPos() : null;
     gOn = false; gWant = false; gPano = null; gSigns = []; gAt = null;
     if (gLayer) gLayer.remove(); if (gSignBox) gSignBox.remove(); gLayer = gSignBox = null;
-    box.classList.remove('google'); note(msg); modeLabel();
+    box.classList.remove('google'); note(msg); modeLabel(); if (gRefused || gFailed) setTimeout(fallbackPhoto, 0);
     if (was && p && mS) { mS.jumpTo({ center: [p.lng, p.lat], bearing: p.b, zoom: ZOOM, pitch: PITCH }); signAt = null; placeSigns(); updateHere(); }
     else if (dropNow) dropNow();
   }

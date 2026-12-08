@@ -1102,6 +1102,8 @@ function popup(a){
       (a.lat!=null&&window.openPeaksAt&&window.maplibregl?'<span class="sep" aria-hidden="true">·</span><a href="#" data-peaks-at="'+safe(a.label)+'">'+T('See as mountains')+'</a>':'')+'</p>'+
     // Google's Street View photo of the area's point, inside the card (needs the Maps Embed key; loads when opened).
     (a.lat!=null&&svKey()?'<details class="svBox" data-lat="'+a.lat+'" data-lng="'+a.lng+'"><summary>'+T('Street View photo')+'</summary></details>':'')+
+    // The area from space, a year ago and now (space.js: NASA's HLS pictures; loads only when opened).
+    (a.lat!=null&&window.spaceBox?spaceBox(a):'')+
     shareLine('a',a.label)+
     (a.lat!=null?'<div class="pics" data-lat="'+a.lat+'" data-lng="'+a.lng+'" aria-live="polite"></div>':'')+
     (a.staff?'<p class="staff"><small>'+T('An industrial zone: most homes here are staff accommodation, so rents run well below homes elsewhere. It is left out of comparisons with other areas.')+'</small></p>':'')+

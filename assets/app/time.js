@@ -119,7 +119,7 @@
     bar.querySelector('input').max = String(F.keys.length - 1);
     bar.querySelector('.tmSrc').textContent = F.src;
     bar.hidden = false; document.documentElement.classList.add('timeOn'); placeBar();
-    vbtn.setAttribute('aria-pressed', 'true'); vbtn.textContent = label(F.metric);
+    vbtn.setAttribute('aria-pressed', 'true'); vbtn.textContent = label(F.metric); vbtn.setAttribute('aria-label', vbtn.textContent);
     countUse('time', F.metric);
     setFrame(0);
     if (FX && !matchMedia('(prefers-reduced-motion: reduce)').matches) startT = setTimeout(() => { startT = 0; if (frames && !playT) play(); }, keepPlaying ? 0 : 400); // a first play shows what it does; cancelled by a close or a press
@@ -142,11 +142,14 @@
   let syncing = 0;
   const vbtn = document.createElement('button'); vbtn.type = 'button'; vbtn.className = 'peaksBtn timeVBtn'; vbtn.textContent = T('Over time');
   vbtn.setAttribute('aria-pressed', 'false');
+  // In the phone chip row the view chip beside it already names the view: the chip reads just "Over time" (fun.css), so
+  // the views fit on two rows; its text stays the full name, which screen readers read.
+  vbtn.dataset.short = T('Over time');
   (function addBtn() { const v = document.querySelector('.views'), after = v && (v.querySelector('.stBtn') || v.querySelector('.peaksBtn'));
     if (after) { after.after(vbtn); syncBtn(); } else setTimeout(addBtn, 300); })();
   async function syncBtn() {
     const t = ++syncing, m = $('metric').value, unit = $('unit').value;
-    vbtn.textContent = label(m);
+    vbtn.textContent = label(m); vbtn.setAttribute('aria-label', vbtn.textContent);
     await need(m); if (t !== syncing) return;
     const ok = !!build(m, unit);
     vbtn.setAttribute('aria-disabled', String(!ok));

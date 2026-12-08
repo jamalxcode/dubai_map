@@ -175,8 +175,12 @@
     const ro = s.routes || {};
     if (ro.state === 'failed') add(T('Bus and boat routes are failing'), ro.status || '', T("The Mobility Database's copy of RTA's feed may have moved; the last good routes stay on the map."), 'https://mobilitydatabase.org/feeds/gtfs/mdb-3359');
     else if (ro.feed_to && ro.feed_to < new Date().toISOString().slice(0, 10))
-      extra(T('Bus and boat timetables are out of date'), T("The RTA timetable feed in use runs to {d}. The map shows routes and stops, not departure times, so this matters only when RTA adds or changes routes. A newer one is on Dubai Pulse, which answers only from the UAE.", { d: day(ro.feed_to) }),
+      extra(T('Bus and boat timetables are out of date'), T("The RTA timetable feed in use runs to {d}. The routes, stops and the Moving switch's timetable positions follow it, so they can differ from today's services where RTA has changed them. A newer one is on Dubai Pulse, which answers only from the UAE.", { d: day(ro.feed_to) }),
         T('Someone in the UAE downloads rta_gtfs-open from Dubai Pulse, saves it as a zip named rta_gtfs.zip and adds it to data/inbox/ on main; the weekly run then uses it.'), 'https://www.dubaipulse.gov.ae/data/rta-public-transports/rta_gtfs-open');
+    // Street photos from Mapillary when Google can't show a street (street.js): a free client token, public by design.
+    if (!/^MLY\|/.test(window.MAPILLARY_TOKEN || ''))
+      extra(T('Add a Mapillary token'), T("Not needed: Street shows Google Street View, or the drawn street. With a token, Street shows people's own street photos (Mapillary, free) wherever Google can't: no key, over its limit or no panorama nearby."),
+        T('Sign in at mapillary.com, open Dashboard, Developers, Register application (any name, website https://jamalxcode.github.io/dubai_map/), copy its Client Token (it starts MLY|) and add it as the repository secret MAPILLARY_TOKEN.'), 'https://www.mapillary.com/dashboard/developers');
     const hp = s.hotel_prices || {};
     // Hotel prices come from Xotelo (free, no key; the owner's choice, 19 Nov). Only a failure needs a person.
     if (hp.state === 'failed') add(T('Hotel prices are failing'), hp.status || '',

@@ -35,8 +35,8 @@ jobs:
           print("sample bus:", [(r["ref"], r["name"]) for r in d["bus"]["routes"][:25]])
           if os.path.exists("timetable.json"):
               t = json.load(open("timetable.json")); print("timetable.json:", os.path.getsize("timetable.json") // 1024, "KB;", collections.Counter(p["m"] for p in t["patterns"]), "patterns;", len(t["stops"]), "stops")
-              for d in range(7):
-                  x = json.load(open(f"timetable_{d}.json")); print(" day", d, len(x["trips"]), "trips,", os.path.getsize(f"timetable_{d}.json") // 1024, "KB")
+              for wd in range(7):
+                  x = json.load(open(f"timetable_{wd}.json")); print(" day", wd, len(x["trips"]), "trips,", os.path.getsize(f"timetable_{wd}.json") // 1024, "KB")
           print("busiest stops:", sorted(((len(s[4]), s[2]) for s in d["bus"]["stops"]), reverse=True)[:10])
           PY
       - uses: actions/upload-artifact@v4

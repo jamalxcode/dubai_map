@@ -619,6 +619,14 @@ Done (decisions, pass 107): six fixes around Over time: the rent check's colours
 
 Done: saved with the review: decisions pass 107, this log, and lessons learned ("A global switch reaches every reader", "A delayed action must be cancellable"). Merged branches to delete: `hotel-history-probe`, `street-key-fix`, `review-time-live` (the "Delete merged branches" job removes them).
 
+### 8 Dec · "look at this repo, can we use elements of it to enhance our maps even better ? https://github.com/bilawalsidhu/gods-eye-view list out what is useful in a numbered list"
+
+Done: reviewed it and listed the useful ideas. Recommended 2 (Mapillary photos), 4 (timetabled vehicles) and 3 (satellite before and after).
+
+### 8 Dec · "do 2, 4 and 3, merge on main"
+
+Done (decisions, pass 108): "Moving" puts trains, trams, boats and buses where RTA's timetable puts them now, and says it is not live. Cards have "From space: a year ago and now" (NASA satellite pictures, keyless). Street shows a Mapillary photo when Google Street View can't; this needs the owner to add the free secret `MAPILLARY_TOKEN` (steps in `docs/API_KEYS.md`; the status page lists it under "Optional extras"). Also fixed: the phone's view chips no longer push the map down. Branch to delete: `map-extras`.
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.

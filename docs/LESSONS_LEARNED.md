@@ -426,3 +426,17 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** Over time's first play was a bare `setTimeout(play, 400)`; closing within that time ran `play()` on nothing (a script error), and pressing pause in that window was undone by the delayed toggle.
 - **Rule:** keep the timer of any delayed start, clear it on close and on every user action, and re-check the state when it fires.
+
+## A new chip can push the phone map down (8 Dec 2026)
+
+- **Problem:** the "Over time" chip's long name ("Hotel price over time") wrapped the phone's view chips onto a third row, so the map started at 580–607 px, past the 560 px limit, for a week before a check caught it on fresh data.
+- **Rule:** a chip on phones gets a short label (keep the full name as `aria-label`), and run the phone check on freshly loaded data after any change to the chips.
+
+## A feed's calendar can run out (8 Dec 2026)
+
+- **Problem:** RTA's free GTFS copy has a calendar ending 31 Dec 2025; applying its dates would show no vehicles at all.
+- **Rule:** use the weekday pattern, ignore the end date, and show the timetable's own dates to visitors, so nobody takes a stale timetable for today's.
+
+## Timetable positions are not live positions (8 Dec 2026)
+
+- **Rule:** when something is placed by a timetable, every place it is shown says so (card text, button title, credit). Never present it as tracking.

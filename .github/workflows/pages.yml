@@ -37,6 +37,7 @@ jobs:
       - name: Assemble site (page + small JSON only, not the raw contract archive)
         env:
           GMAPS_EMBED_KEY: ${{ secrets.GOOGLE_MAPS_EMBED_KEY }}
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
         run: |
           mkdir -p _site/data _site/assets
           # Version the page's own scripts and styles so browsers never mix a new page with old cached files.
@@ -48,6 +49,7 @@ jobs:
           cp data/changes.json _site/data/ 2>/dev/null || true  # what changed since the previous publication (optional)
           cp data/transit.json _site/data/ 2>/dev/null || true  # Metro and Tram lines and stations (optional: the layer hides without them)
           cp data/routes.json _site/data/ 2>/dev/null || true  # bus and marine routes from RTA's GTFS feed (optional: Bus and Boats hide without them)
+          cp data/timetable*.json _site/data/ 2>/dev/null || true  # where trains, trams, boats and buses are by their timetable (optional: Moving hides without it)
           cp data/hotels.json data/hotel_stats.json data/hotel_prices.json data/holiday_homes.json data/stay_history.json data/serp_stays.json data/fx.json data/lifestyle.json _site/data/ 2>/dev/null || true  # Hotels view (optional: the button hides without hotels.json)
           # The status page (status/) reads the data branch live; these copies are its fallback.
           for f in status.json state.json runs.jsonl; do cp "data/$f" _site/data/ 2>/dev/null || true; done
@@ -59,6 +61,8 @@ jobs:
           cp -r assets/fonts assets/app assets/vendor _site/assets/
           # Google Maps Embed key (restricted by Google to this site): Street View photos in cards and in Street. No secret: they stay off.
           if [ -n "$GMAPS_EMBED_KEY" ]; then sed -i "s|__GMAPS_EMBED_KEY__|${GMAPS_EMBED_KEY}|" _site/assets/app/keys.js; echo "Street View photos on"; else echo "No GOOGLE_MAPS_EMBED_KEY: Street View photos off"; fi
+          # Mapillary client token (public by design): street photos in Street when Google can't show them. No secret: off.
+          if [ -n "$MAPILLARY_TOKEN" ]; then sed -i "s#__MAPILLARY_TOKEN__#${MAPILLARY_TOKEN}#" _site/assets/app/keys.js; echo "Mapillary street photos on"; else echo "No MAPILLARY_TOKEN: Mapillary street photos off"; fi
           cp assets/share.png _site/assets/
           # One small page per area (a/<slug>/) so a shared link shows that area's figure in its preview.
           python3 scripts/share_pages.py _site
