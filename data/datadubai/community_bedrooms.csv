@@ -1,79 +1,79 @@
 community,community_slug,code,label,slug,n,quality,price_median,psf_median,sqft_median,rent_median,n_rents,yield_pct,url
-Jumeirah Village Circle,jumeirah-village-circle,Studio,Studios,studio,3256,ok,718563.5,1718.442645766479,411.8272125433139,46200.0,8209,7.57,https://datadubai.ae/communities/jumeirah-village-circle/studio/
-Jumeirah Village Circle,jumeirah-village-circle,1 B/R,1-bedroom apartments,1-bedroom,5561,ok,1100000.0,1420.535779816514,785.2272648989742,68400.0,15663,6.84,https://datadubai.ae/communities/jumeirah-village-circle/1-bedroom/
-Jumeirah Village Circle,jumeirah-village-circle,2 B/R,2-bedroom apartments,2-bedroom,1416,ok,1665190.0,1309.7784274391527,1234.1899683799368,95000.0,4572,6.29,https://datadubai.ae/communities/jumeirah-village-circle/2-bedroom/
+Jumeirah Village Circle,jumeirah-village-circle,Studio,Studios,studio,3256,ok,718563.5,1718.442645766479,411.8272125433139,46200.0,8213,7.57,https://datadubai.ae/communities/jumeirah-village-circle/studio/
+Jumeirah Village Circle,jumeirah-village-circle,1 B/R,1-bedroom apartments,1-bedroom,5561,ok,1100000.0,1420.535779816514,785.2272648989742,68355.0,15673,6.84,https://datadubai.ae/communities/jumeirah-village-circle/1-bedroom/
+Jumeirah Village Circle,jumeirah-village-circle,2 B/R,2-bedroom apartments,2-bedroom,1416,ok,1665190.0,1309.7784274391527,1234.1899683799368,95000.0,4577,6.29,https://datadubai.ae/communities/jumeirah-village-circle/2-bedroom/
 Jumeirah Village Circle,jumeirah-village-circle,3 B/R,3-bedroom apartments,3-bedroom,255,ok,2420000.0,1581.1238150498007,1559.1524238604031,150000.0,897,6.0,https://datadubai.ae/communities/jumeirah-village-circle/3-bedroom/
 Jumeirah Village Circle,jumeirah-village-circle,4 B/R,4-bedroom apartments,4-bedroom,96,ok,3550000.0,1643.7979596672087,2023.3460605810103,200000.0,360,5.91,https://datadubai.ae/communities/jumeirah-village-circle/4-bedroom/
 Jumeirah Village Circle,jumeirah-village-circle,5 B/R,5-bedroom apartments,5-bedroom,1,insufficient,,,,200000.0,38,,
-International City Phase 1,international-city-phase-1,Studio,Studios,studio,621,ok,350000.0,718.2471445291325,473.61205833522774,30000.0,9810,8.82,https://datadubai.ae/communities/international-city-phase-1/studio/
-International City Phase 1,international-city-phase-1,1 B/R,1-bedroom apartments,1-bedroom,686,ok,480000.0,635.6523789473684,742.7098187529708,40150.0,9855,8.82,https://datadubai.ae/communities/international-city-phase-1/1-bedroom/
-International City Phase 1,international-city-phase-1,2 B/R,2-bedroom apartments,2-bedroom,107,ok,895000.0,769.8127695522278,1170.037062296347,55000.0,2454,7.53,https://datadubai.ae/communities/international-city-phase-1/2-bedroom/
+International City Phase 1,international-city-phase-1,Studio,Studios,studio,621,ok,350000.0,718.2471445291325,473.61205833522774,30000.0,9812,8.82,https://datadubai.ae/communities/international-city-phase-1/studio/
+International City Phase 1,international-city-phase-1,1 B/R,1-bedroom apartments,1-bedroom,686,ok,480000.0,635.6523789473684,742.7098187529708,40122.399999999994,9860,8.82,https://datadubai.ae/communities/international-city-phase-1/1-bedroom/
+International City Phase 1,international-city-phase-1,2 B/R,2-bedroom apartments,2-bedroom,107,ok,895000.0,769.8127695522278,1170.037062296347,55000.0,2456,7.53,https://datadubai.ae/communities/international-city-phase-1/2-bedroom/
 International City Phase 1,international-city-phase-1,3 B/R,3-bedroom apartments,3-bedroom,46,ok,1580000.0,666.8845237535438,2383.990879092869,104000.0,247,6.58,https://datadubai.ae/communities/international-city-phase-1/3-bedroom/
-Silicon Oasis,silicon-oasis,Studio,Studios,studio,329,ok,533334.0,1192.3939285714284,436.90712381424765,41000.0,3558,8.54,https://datadubai.ae/communities/silicon-oasis/studio/
-Silicon Oasis,silicon-oasis,1 B/R,1-bedroom apartments,1-bedroom,693,ok,847280.0,966.9565860992252,805.6786946907226,55000.0,8080,7.53,https://datadubai.ae/communities/silicon-oasis/1-bedroom/
-Silicon Oasis,silicon-oasis,2 B/R,2-bedroom apartments,2-bedroom,480,ok,1550000.0,1280.9970964235558,1211.9086738173476,76450.0,2953,5.73,https://datadubai.ae/communities/silicon-oasis/2-bedroom/
+Silicon Oasis,silicon-oasis,Studio,Studios,studio,329,ok,533334.0,1192.3939285714284,436.90712381424765,41000.0,3564,8.54,https://datadubai.ae/communities/silicon-oasis/studio/
+Silicon Oasis,silicon-oasis,1 B/R,1-bedroom apartments,1-bedroom,693,ok,847280.0,966.9565860992252,805.6786946907226,55000.0,8089,7.53,https://datadubai.ae/communities/silicon-oasis/1-bedroom/
+Silicon Oasis,silicon-oasis,2 B/R,2-bedroom apartments,2-bedroom,480,ok,1550000.0,1280.9970964235558,1211.9086738173476,76475.0,2954,5.73,https://datadubai.ae/communities/silicon-oasis/2-bedroom/
 Silicon Oasis,silicon-oasis,3 B/R,3-bedroom apartments,3-bedroom,79,ok,2039175.0,1104.2717804249323,1658.503317006634,110725.0,539,6.99,https://datadubai.ae/communities/silicon-oasis/3-bedroom/
 Silicon Oasis,silicon-oasis,4 B/R,4-bedroom apartments,4-bedroom,2,insufficient,,,,125000.0,22,,
-Business Bay,business-bay,Studio,Studios,studio,1030,ok,1138999.0,2466.883828715365,462.3099523976826,64000.0,4371,6.4,https://datadubai.ae/communities/business-bay/studio/
-Business Bay,business-bay,1 B/R,1-bedroom apartments,1-bedroom,1994,ok,1865232.0,2279.0305496353676,824.7308161282989,85000.0,7102,5.86,https://datadubai.ae/communities/business-bay/1-bedroom/
+Business Bay,business-bay,Studio,Studios,studio,1030,ok,1138999.0,2466.883828715365,462.3099523976826,64000.0,4372,6.4,https://datadubai.ae/communities/business-bay/studio/
+Business Bay,business-bay,1 B/R,1-bedroom apartments,1-bedroom,1994,ok,1865232.0,2279.0305496353676,824.7308161282989,85000.0,7104,5.86,https://datadubai.ae/communities/business-bay/1-bedroom/
 Business Bay,business-bay,2 B/R,2-bedroom apartments,2-bedroom,1030,ok,2618879.5,2176.852796281952,1387.5756918180502,128000.0,3151,5.69,https://datadubai.ae/communities/business-bay/2-bedroom/
 Business Bay,business-bay,3 B/R,3-bedroom apartments,3-bedroom,278,ok,4083000.0,1950.3772040094223,2005.3165106330214,189000.0,750,5.68,https://datadubai.ae/communities/business-bay/3-bedroom/
 Business Bay,business-bay,4 B/R,4-bedroom apartments,4-bedroom,57,ok,5550000.0,1827.7862200647307,4333.442694663167,300000.0,83,5.5,https://datadubai.ae/communities/business-bay/4-bedroom/
 Business Bay,business-bay,5 B/R,5-bedroom apartments,5-bedroom,2,insufficient,,,,,2,,
-Discovery Gardens,discovery-gardens,Studio,Studios,studio,508,ok,525000.0,1083.8688,472.32038908522264,42000.0,6790,8.16,https://datadubai.ae/communities/discovery-gardens/studio/
-Discovery Gardens,discovery-gardens,1 B/R,1-bedroom apartments,1-bedroom,466,ok,790000.0,887.2528079114029,915.2553027328277,60000.0,5781,7.69,https://datadubai.ae/communities/discovery-gardens/1-bedroom/
+Discovery Gardens,discovery-gardens,Studio,Studios,studio,508,ok,525000.0,1083.8688,472.32038908522264,42000.0,6792,8.16,https://datadubai.ae/communities/discovery-gardens/studio/
+Discovery Gardens,discovery-gardens,1 B/R,1-bedroom apartments,1-bedroom,466,ok,790000.0,887.2528079114029,915.2553027328277,60000.0,5782,7.69,https://datadubai.ae/communities/discovery-gardens/1-bedroom/
 Discovery Gardens,discovery-gardens,2 B/R,2-bedroom apartments,2-bedroom,198,ok,1250000.0,890.7587877253725,1405.01322669312,76554.13,1576,6.12,https://datadubai.ae/communities/discovery-gardens/2-bedroom/
 Discovery Gardens,discovery-gardens,3 B/R,3-bedroom apartments,3-bedroom,1,insufficient,,,,,0,,
-Dubai Marina,dubai-marina,Studio,Studios,studio,156,ok,1050000.0,2349.158583976577,465.7544037310297,60000.0,1073,5.83,https://datadubai.ae/communities/dubai-marina/studio/
-Dubai Marina,dubai-marina,1 B/R,1-bedroom apartments,1-bedroom,842,ok,1600000.0,2006.7558680175575,823.0085904616254,88000.0,6528,5.68,https://datadubai.ae/communities/dubai-marina/1-bedroom/
-Dubai Marina,dubai-marina,2 B/R,2-bedroom apartments,2-bedroom,612,ok,2587500.0,1907.393780896189,1329.3429364636506,136500.0,4849,5.46,https://datadubai.ae/communities/dubai-marina/2-bedroom/
+Dubai Marina,dubai-marina,Studio,Studios,studio,156,ok,1050000.0,2349.158583976577,465.7544037310297,60000.0,1079,5.83,https://datadubai.ae/communities/dubai-marina/studio/
+Dubai Marina,dubai-marina,1 B/R,1-bedroom apartments,1-bedroom,842,ok,1600000.0,2006.7558680175575,823.0085904616254,88000.0,6531,5.68,https://datadubai.ae/communities/dubai-marina/1-bedroom/
+Dubai Marina,dubai-marina,2 B/R,2-bedroom apartments,2-bedroom,612,ok,2587500.0,1907.393780896189,1329.3429364636506,136500.0,4850,5.46,https://datadubai.ae/communities/dubai-marina/2-bedroom/
 Dubai Marina,dubai-marina,3 B/R,3-bedroom apartments,3-bedroom,256,ok,4200000.0,1876.7834104074382,2006.9849167476111,212230.7,1407,5.31,https://datadubai.ae/communities/dubai-marina/3-bedroom/
 Dubai Marina,dubai-marina,4 B/R,4-bedroom apartments,4-bedroom,72,ok,4250000.0,1608.1731370530879,3179.2285806793834,290000.0,194,8.06,https://datadubai.ae/communities/dubai-marina/4-bedroom/
 Dubai Marina,dubai-marina,5 B/R,5-bedroom apartments,5-bedroom,10,low,5075000.0,1370.679983862852,5091.060529343281,427500.0,32,,
-Arjan,arjan,Studio,Studios,studio,1531,ok,730000.0,1735.1905502271582,425.174461460034,45000.0,4391,7.63,https://datadubai.ae/communities/arjan/studio/
+Arjan,arjan,Studio,Studios,studio,1531,ok,730000.0,1735.1905502271582,425.174461460034,45000.0,4396,7.63,https://datadubai.ae/communities/arjan/studio/
 Arjan,arjan,1 B/R,1-bedroom apartments,1-bedroom,1296,ok,1186600.0,1546.9463200046844,773.925158961429,68000.0,4887,6.8,https://datadubai.ae/communities/arjan/1-bedroom/
-Arjan,arjan,2 B/R,2-bedroom apartments,2-bedroom,474,ok,1680000.0,1381.8241157992352,1221.8114714007206,93715.0,2410,6.38,https://datadubai.ae/communities/arjan/2-bedroom/
+Arjan,arjan,2 B/R,2-bedroom apartments,2-bedroom,474,ok,1680000.0,1381.8241157992352,1221.8114714007206,93715.0,2411,6.38,https://datadubai.ae/communities/arjan/2-bedroom/
 Arjan,arjan,3 B/R,3-bedroom apartments,3-bedroom,70,ok,2326979.5,1242.684038376916,1732.5590206735967,150000.0,201,7.14,https://datadubai.ae/communities/arjan/3-bedroom/
 Arjan,arjan,4 B/R,4-bedroom apartments,4-bedroom,1,insufficient,,,,,0,,
-International City Phase 3,international-city-phase-3,Studio,Studios,studio,545,ok,531157.0,1200.4961561933997,406.9834528557946,38000.0,2880,7.76,https://datadubai.ae/communities/international-city-phase-3/studio/
-International City Phase 3,international-city-phase-3,1 B/R,1-bedroom apartments,1-bedroom,739,ok,866500.0,1153.8566451867082,718.4910203153739,50000.0,5472,7.14,https://datadubai.ae/communities/international-city-phase-3/1-bedroom/
+International City Phase 3,international-city-phase-3,Studio,Studios,studio,545,ok,531157.0,1200.4961561933997,406.9834528557946,38000.0,2886,7.76,https://datadubai.ae/communities/international-city-phase-3/studio/
+International City Phase 3,international-city-phase-3,1 B/R,1-bedroom apartments,1-bedroom,739,ok,866500.0,1153.8566451867082,718.4910203153739,50000.0,5478,7.14,https://datadubai.ae/communities/international-city-phase-3/1-bedroom/
 International City Phase 3,international-city-phase-3,2 B/R,2-bedroom apartments,2-bedroom,167,ok,1247400.0,1203.7143838819381,1025.8006627124364,62000.0,1063,6.25,https://datadubai.ae/communities/international-city-phase-3/2-bedroom/
 International City Phase 3,international-city-phase-3,3 B/R,3-bedroom apartments,3-bedroom,21,ok,1300000.0,1079.1096497498213,1204.696853838152,86000.0,61,,https://datadubai.ae/communities/international-city-phase-3/3-bedroom/
-DownTown Dubai,downtown-dubai,Studio,Studios,studio,224,ok,1608600.0,3342.793403148688,470.16760700188064,70000.0,632,5.83,https://datadubai.ae/communities/downtown-dubai/studio/
-DownTown Dubai,downtown-dubai,1 B/R,1-bedroom apartments,1-bedroom,842,ok,2240000.0,2588.5835244174286,866.6562472013833,110000.0,4107,5.24,https://datadubai.ae/communities/downtown-dubai/1-bedroom/
-DownTown Dubai,downtown-dubai,2 B/R,2-bedroom apartments,2-bedroom,893,ok,3800000.0,2715.209598523304,1348.0721405887255,175000.0,3437,4.93,https://datadubai.ae/communities/downtown-dubai/2-bedroom/
-DownTown Dubai,downtown-dubai,3 B/R,3-bedroom apartments,3-bedroom,292,ok,5850000.0,3184.782272078459,2020.547443872665,290000.0,1005,5.27,https://datadubai.ae/communities/downtown-dubai/3-bedroom/
+DownTown Dubai,downtown-dubai,Studio,Studios,studio,224,ok,1608600.0,3360.4405436038514,470.16760700188064,70000.0,633,5.83,https://datadubai.ae/communities/downtown-dubai/studio/
+DownTown Dubai,downtown-dubai,1 B/R,1-bedroom apartments,1-bedroom,842,ok,2240000.0,2589.710241182887,866.6562472013833,110000.0,4109,5.24,https://datadubai.ae/communities/downtown-dubai/1-bedroom/
+DownTown Dubai,downtown-dubai,2 B/R,2-bedroom apartments,2-bedroom,893,ok,3800000.0,2715.9309428249744,1348.0721405887255,175000.0,3438,4.93,https://datadubai.ae/communities/downtown-dubai/2-bedroom/
+DownTown Dubai,downtown-dubai,3 B/R,3-bedroom apartments,3-bedroom,292,ok,5850000.0,3184.782272078459,2020.547443872665,290000.0,1006,5.27,https://datadubai.ae/communities/downtown-dubai/3-bedroom/
 DownTown Dubai,downtown-dubai,4 B/R,4-bedroom apartments,4-bedroom,65,ok,13500000.0,3944.371549762274,5176.364519395705,1100000.0,66,8.15,https://datadubai.ae/communities/downtown-dubai/4-bedroom/
 DownTown Dubai,downtown-dubai,5 B/R,5-bedroom apartments,5-bedroom,7,low,,,6174.932488753866,2000000.0,7,,
-Dubai Sports City,dubai-sports-city,Studio,Studios,studio,886,ok,605316.0,1394.4208641722748,430.01822114755345,40000.0,3560,8.51,https://datadubai.ae/communities/dubai-sports-city/studio/
-Dubai Sports City,dubai-sports-city,1 B/R,1-bedroom apartments,1-bedroom,889,ok,995359.0,1241.2656147273483,792.5467239823367,56000.0,3290,7.78,https://datadubai.ae/communities/dubai-sports-city/1-bedroom/
-Dubai Sports City,dubai-sports-city,2 B/R,2-bedroom apartments,2-bedroom,722,ok,1571470.0,1297.3158493065528,1196.4086428172857,80000.0,1380,7.27,https://datadubai.ae/communities/dubai-sports-city/2-bedroom/
+Dubai Sports City,dubai-sports-city,Studio,Studios,studio,886,ok,605316.0,1394.4208641722748,430.01822114755345,40000.0,3562,8.51,https://datadubai.ae/communities/dubai-sports-city/studio/
+Dubai Sports City,dubai-sports-city,1 B/R,1-bedroom apartments,1-bedroom,889,ok,995359.0,1241.2656147273483,792.5467239823367,56000.0,3294,7.78,https://datadubai.ae/communities/dubai-sports-city/1-bedroom/
+Dubai Sports City,dubai-sports-city,2 B/R,2-bedroom apartments,2-bedroom,722,ok,1571470.0,1297.3158493065528,1196.4086428172857,80000.0,1381,7.27,https://datadubai.ae/communities/dubai-sports-city/2-bedroom/
 Dubai Sports City,dubai-sports-city,3 B/R,3-bedroom apartments,3-bedroom,75,ok,2215836.0,1311.9239544799568,1704.142297173483,105000.0,101,5.25,https://datadubai.ae/communities/dubai-sports-city/3-bedroom/
 Dubai Sports City,dubai-sports-city,4 B/R,4-bedroom apartments,4-bedroom,2,insufficient,,,,260000.0,122,,
-DMCC Master Community,dmcc-master-community,Studio,Studios,studio,285,ok,880000.0,1949.5197512953368,415.4869420849953,56000.0,1487,7.34,https://datadubai.ae/communities/dmcc-master-community/studio/
-DMCC Master Community,dmcc-master-community,1 B/R,1-bedroom apartments,1-bedroom,496,ok,1300000.0,1500.0041019123678,835.3332678887579,80000.0,3433,7.11,https://datadubai.ae/communities/dmcc-master-community/1-bedroom/
-DMCC Master Community,dmcc-master-community,2 B/R,2-bedroom apartments,2-bedroom,320,ok,2423914.0,1591.337165775401,1365.9402318804637,120000.0,1880,6.23,https://datadubai.ae/communities/dmcc-master-community/2-bedroom/
-DMCC Master Community,dmcc-master-community,3 B/R,3-bedroom apartments,3-bedroom,103,ok,3617120.0,1825.233247289623,2017.2644511955689,140000.0,447,5.38,https://datadubai.ae/communities/dmcc-master-community/3-bedroom/
+DMCC Master Community,dmcc-master-community,Studio,Studios,studio,285,ok,880000.0,1949.5197512953368,415.4869420849953,56000.0,1488,7.34,https://datadubai.ae/communities/dmcc-master-community/studio/
+DMCC Master Community,dmcc-master-community,1 B/R,1-bedroom apartments,1-bedroom,496,ok,1300000.0,1502.6745526028708,835.3332678887579,80000.0,3435,7.11,https://datadubai.ae/communities/dmcc-master-community/1-bedroom/
+DMCC Master Community,dmcc-master-community,2 B/R,2-bedroom apartments,2-bedroom,320,ok,2423914.0,1591.9460135106387,1365.9402318804637,120000.0,1882,6.23,https://datadubai.ae/communities/dmcc-master-community/2-bedroom/
+DMCC Master Community,dmcc-master-community,3 B/R,3-bedroom apartments,3-bedroom,103,ok,3617120.0,1825.233247289623,2017.2644511955689,140000.0,448,5.38,https://datadubai.ae/communities/dmcc-master-community/3-bedroom/
 DMCC Master Community,dmcc-master-community,4 B/R,4-bedroom apartments,4-bedroom,9,low,4001914.0,1340.0021229477209,3200.0029277836334,250000.0,25,,
 DMCC Master Community,dmcc-master-community,5 B/R,5-bedroom apartments,5-bedroom,2,insufficient,,,,350000.0,11,,
-Dubai Land Residence Complex,dubai-land-residence-complex,Studio,Studios,studio,2820,ok,693584.5,1598.4051821497405,428.94183010588245,38000.0,1930,8.84,https://datadubai.ae/communities/dubai-land-residence-complex/studio/
-Dubai Land Residence Complex,dubai-land-residence-complex,1 B/R,1-bedroom apartments,1-bedroom,2289,ok,1043820.5,1314.9516361924598,796.7446490448535,51000.0,3474,7.85,https://datadubai.ae/communities/dubai-land-residence-complex/1-bedroom/
-Dubai Land Residence Complex,dubai-land-residence-complex,2 B/R,2-bedroom apartments,2-bedroom,866,ok,1450000.0,1189.8671555214858,1244.8462396924795,65000.0,1867,7.07,https://datadubai.ae/communities/dubai-land-residence-complex/2-bedroom/
+Dubai Land Residence Complex,dubai-land-residence-complex,Studio,Studios,studio,2820,ok,693584.5,1598.4051821497405,428.94183010588245,38000.0,1932,8.84,https://datadubai.ae/communities/dubai-land-residence-complex/studio/
+Dubai Land Residence Complex,dubai-land-residence-complex,1 B/R,1-bedroom apartments,1-bedroom,2289,ok,1043820.5,1314.9516361924598,796.7446490448535,51000.0,3475,7.85,https://datadubai.ae/communities/dubai-land-residence-complex/1-bedroom/
+Dubai Land Residence Complex,dubai-land-residence-complex,2 B/R,2-bedroom apartments,2-bedroom,866,ok,1450000.0,1189.8671555214858,1244.8462396924795,65100.0,1869,7.08,https://datadubai.ae/communities/dubai-land-residence-complex/2-bedroom/
 Dubai Land Residence Complex,dubai-land-residence-complex,3 B/R,3-bedroom apartments,3-bedroom,166,ok,1896167.5,1183.7318869242233,1556.1385289437244,90000.0,146,,https://datadubai.ae/communities/dubai-land-residence-complex/3-bedroom/
 Dubai Land Residence Complex,dubai-land-residence-complex,4 B/R,4-bedroom apartments,4-bedroom,1,insufficient,,,,,1,,
-International Media Production Zone,international-media-production-zone,Studio,Studios,studio,1124,ok,648500.0,1516.5745235506377,425.55119832461884,38000.0,3100,9.05,https://datadubai.ae/communities/international-media-production-zone/studio/
+International Media Production Zone,international-media-production-zone,Studio,Studios,studio,1124,ok,648500.0,1516.5745235506377,425.55119832461884,38000.0,3106,9.05,https://datadubai.ae/communities/international-media-production-zone/studio/
 International Media Production Zone,international-media-production-zone,1 B/R,1-bedroom apartments,1-bedroom,1231,ok,1071000.0,1312.183791620813,782.1057308781284,56500.0,2619,8.54,https://datadubai.ae/communities/international-media-production-zone/1-bedroom/
-International Media Production Zone,international-media-production-zone,2 B/R,2-bedroom apartments,2-bedroom,505,ok,1561900.0,1263.986881954014,1220.3045239423811,78000.0,924,7.07,https://datadubai.ae/communities/international-media-production-zone/2-bedroom/
+International Media Production Zone,international-media-production-zone,2 B/R,2-bedroom apartments,2-bedroom,505,ok,1561900.0,1263.986881954014,1220.3045239423811,78000.0,925,7.07,https://datadubai.ae/communities/international-media-production-zone/2-bedroom/
 International Media Production Zone,international-media-production-zone,3 B/R,3-bedroom apartments,3-bedroom,93,ok,2111791.0,1255.608083408418,1735.7881937986097,88750.0,104,,https://datadubai.ae/communities/international-media-production-zone/3-bedroom/
-Al Furjan,al-furjan,Studio,Studios,studio,600,ok,555000.0,1542.1617459041731,357.14654762642857,46000.0,1503,8.68,https://datadubai.ae/communities/al-furjan/studio/
-Al Furjan,al-furjan,1 B/R,1-bedroom apartments,1-bedroom,534,ok,1080000.0,1376.807095062186,799.2741679927803,68000.0,2030,6.94,https://datadubai.ae/communities/al-furjan/1-bedroom/
-Al Furjan,al-furjan,2 B/R,2-bedroom apartments,2-bedroom,612,ok,1700000.0,1309.7233082706766,1286.2872947968117,99000.0,1442,6.19,https://datadubai.ae/communities/al-furjan/2-bedroom/
+Al Furjan,al-furjan,Studio,Studios,studio,600,ok,555000.0,1542.1617459041731,357.14654762642857,46000.0,1504,8.68,https://datadubai.ae/communities/al-furjan/studio/
+Al Furjan,al-furjan,1 B/R,1-bedroom apartments,1-bedroom,534,ok,1080000.0,1376.807095062186,799.2741679927803,68000.0,2034,6.94,https://datadubai.ae/communities/al-furjan/1-bedroom/
+Al Furjan,al-furjan,2 B/R,2-bedroom apartments,2-bedroom,612,ok,1700000.0,1309.7233082706766,1286.2872947968117,99000.0,1443,6.19,https://datadubai.ae/communities/al-furjan/2-bedroom/
 Al Furjan,al-furjan,3 B/R,3-bedroom apartments,3-bedroom,247,ok,2370000.0,1348.1361642911306,1793.2674754238396,170000.0,904,7.05,https://datadubai.ae/communities/al-furjan/3-bedroom/
-Al Furjan,al-furjan,4 B/R,4-bedroom apartments,4-bedroom,64,ok,4050000.0,1794.8170025087995,2403.581196051281,254000.0,633,6.35,https://datadubai.ae/communities/al-furjan/4-bedroom/
-Meydan One Community,meydan-one-community,Studio,Studios,studio,729,ok,728460.0,2064.7938621968224,366.511149688966,48000.0,4192,7.01,https://datadubai.ae/communities/meydan-one-community/studio/
-Meydan One Community,meydan-one-community,1 B/R,1-bedroom apartments,1-bedroom,370,ok,1418815.0,2041.817440431449,741.4181495029655,72000.0,1685,6.0,https://datadubai.ae/communities/meydan-one-community/1-bedroom/
+Al Furjan,al-furjan,4 B/R,4-bedroom apartments,4-bedroom,64,ok,4050000.0,1794.8170025087995,2403.581196051281,252000.0,634,6.3,https://datadubai.ae/communities/al-furjan/4-bedroom/
+Meydan One Community,meydan-one-community,Studio,Studios,studio,729,ok,728460.0,2064.7938621968224,366.511149688966,48000.0,4193,7.01,https://datadubai.ae/communities/meydan-one-community/studio/
+Meydan One Community,meydan-one-community,1 B/R,1-bedroom apartments,1-bedroom,370,ok,1418815.0,2041.817440431449,741.4181495029655,72000.0,1686,6.0,https://datadubai.ae/communities/meydan-one-community/1-bedroom/
 Meydan One Community,meydan-one-community,2 B/R,2-bedroom apartments,2-bedroom,139,ok,2300000.0,2059.246717850618,1201.5753198173063,98000.0,426,5.63,https://datadubai.ae/communities/meydan-one-community/2-bedroom/
-Meydan One Community,meydan-one-community,3 B/R,3-bedroom apartments,3-bedroom,30,ok,3330670.0,2306.3310107811512,1672.2811223400226,130000.0,137,,https://datadubai.ae/communities/meydan-one-community/3-bedroom/
+Meydan One Community,meydan-one-community,3 B/R,3-bedroom apartments,3-bedroom,30,ok,3330670.0,2306.3310107811512,1672.2811223400226,130000.0,138,,https://datadubai.ae/communities/meydan-one-community/3-bedroom/
 TOWN SQUARE,town-square,Studio,Studios,studio,67,ok,555000.0,1603.402720812183,346.70555452222015,42000.0,352,7.64,https://datadubai.ae/communities/town-square/studio/
 TOWN SQUARE,town-square,1 B/R,1-bedroom apartments,1-bedroom,564,ok,1030888.0,1627.5715479064997,633.6714062317013,60000.0,1728,7.06,https://datadubai.ae/communities/town-square/1-bedroom/
 TOWN SQUARE,town-square,2 B/R,2-bedroom apartments,2-bedroom,855,ok,1539444.0,1477.2157619703012,978.7623741914151,85000.0,1716,6.18,https://datadubai.ae/communities/town-square/2-bedroom/
@@ -87,13 +87,13 @@ DAMAC HILLS 2,damac-hills-2,Studio,Studios,studio,54,ok,450000.0,1061.7573905185
 DAMAC HILLS 2,damac-hills-2,1 B/R,1-bedroom apartments,1-bedroom,55,ok,660000.0,1184.2383557312253,553.3726345230467,47500.0,231,7.2,https://datadubai.ae/communities/damac-hills-2/1-bedroom/
 DAMAC HILLS 2,damac-hills-2,2 B/R,2-bedroom apartments,2-bedroom,51,ok,1210000.0,1269.2697192541466,1017.0818952749016,67000.0,35,,https://datadubai.ae/communities/damac-hills-2/2-bedroom/
 Barsha Heights,barsha-heights,Studio,Studios,studio,31,ok,810000.0,2034.9956644583472,367.26462341813567,60000.0,445,7.41,https://datadubai.ae/communities/barsha-heights/studio/
-Barsha Heights,barsha-heights,1 B/R,1-bedroom apartments,1-bedroom,49,ok,1112441.0,1549.998006511127,729.4702089404178,67000.0,2266,6.02,https://datadubai.ae/communities/barsha-heights/1-bedroom/
-Barsha Heights,barsha-heights,2 B/R,2-bedroom apartments,2-bedroom,45,ok,1405899.0,1193.546,1307.2769201093959,88000.0,2262,6.26,https://datadubai.ae/communities/barsha-heights/2-bedroom/
+Barsha Heights,barsha-heights,1 B/R,1-bedroom apartments,1-bedroom,49,ok,1112441.0,1549.998006511127,729.4702089404178,67000.0,2269,6.02,https://datadubai.ae/communities/barsha-heights/1-bedroom/
+Barsha Heights,barsha-heights,2 B/R,2-bedroom apartments,2-bedroom,45,ok,1405899.0,1193.546,1307.2769201093959,88000.0,2263,6.26,https://datadubai.ae/communities/barsha-heights/2-bedroom/
 Barsha Heights,barsha-heights,3 B/R,3-bedroom apartments,3-bedroom,3,insufficient,,,,124732.0,279,,
 Barsha Heights,barsha-heights,4 B/R,4-bedroom apartments,4-bedroom,1,insufficient,,,,190000.0,7,,
 Dubai Hills Estate,dubai-hills-estate,Studio,Studios,studio,26,ok,970000.0,2121.9790016801007,433.6779506892347,68000.0,106,7.01,https://datadubai.ae/communities/dubai-hills-estate/studio/
 Dubai Hills Estate,dubai-hills-estate,1 B/R,1-bedroom apartments,1-bedroom,903,ok,1746132.0,2338.719369684026,725.756659846653,90000.0,2464,5.81,https://datadubai.ae/communities/dubai-hills-estate/1-bedroom/
-Dubai Hills Estate,dubai-hills-estate,2 B/R,2-bedroom apartments,2-bedroom,832,ok,2664388.0,2371.5054573554744,1112.3963220148662,140000.0,2098,5.67,https://datadubai.ae/communities/dubai-hills-estate/2-bedroom/
+Dubai Hills Estate,dubai-hills-estate,2 B/R,2-bedroom apartments,2-bedroom,832,ok,2664388.0,2371.5054573554744,1112.3963220148662,140000.0,2099,5.67,https://datadubai.ae/communities/dubai-hills-estate/2-bedroom/
 Dubai Hills Estate,dubai-hills-estate,3 B/R,3-bedroom apartments,3-bedroom,304,ok,4424611.0,2540.9112332600444,1746.8212019757373,245000.0,467,6.12,https://datadubai.ae/communities/dubai-hills-estate/3-bedroom/
 Dubai Hills Estate,dubai-hills-estate,4 B/R,4-bedroom apartments,4-bedroom,4,insufficient,,,,,3,,
 SOBHA HARTLAND,sobha-hartland,Studio,Studios,studio,51,ok,1000000.0,1882.3218370103557,483.837773231102,65000.0,176,6.5,https://datadubai.ae/communities/sobha-hartland/studio/
@@ -108,23 +108,23 @@ Dubai South Residential District,dubai-south-residential-district,3 B/R,3-bedroo
 Dubai South Residential District,dubai-south-residential-district,4 B/R,4-bedroom apartments,4-bedroom,101,ok,4180000.0,1205.8990882961955,3507.635487493197,190000.0,228,4.42,https://datadubai.ae/communities/dubai-south-residential-district/4-bedroom/
 Dubai South Residential District,dubai-south-residential-district,5 B/R,5-bedroom apartments,5-bedroom,48,ok,5300000.0,1220.5373877551021,4219.452883350211,250000.0,35,,https://datadubai.ae/communities/dubai-south-residential-district/5-bedroom/
 DAMAC HILLS,damac-hills,Studio,Studios,studio,303,ok,610000.0,1449.3070756213644,425.7126569808695,43941.020000000004,1408,7.71,https://datadubai.ae/communities/damac-hills/studio/
-DAMAC HILLS,damac-hills,1 B/R,1-bedroom apartments,1-bedroom,689,ok,1214220.0,1742.7285940985657,689.4284621902576,70000.0,1269,7.14,https://datadubai.ae/communities/damac-hills/1-bedroom/
-DAMAC HILLS,damac-hills,2 B/R,2-bedroom apartments,2-bedroom,219,ok,2041000.0,1568.7081432394546,1296.0824532760175,117750.0,318,6.51,https://datadubai.ae/communities/damac-hills/2-bedroom/
+DAMAC HILLS,damac-hills,1 B/R,1-bedroom apartments,1-bedroom,689,ok,1214220.0,1742.7285940985657,689.4284621902576,70000.0,1270,7.14,https://datadubai.ae/communities/damac-hills/1-bedroom/
+DAMAC HILLS,damac-hills,2 B/R,2-bedroom apartments,2-bedroom,219,ok,2041000.0,1568.7081432394546,1296.0824532760175,117500.0,319,6.49,https://datadubai.ae/communities/damac-hills/2-bedroom/
 DAMAC HILLS,damac-hills,3 B/R,3-bedroom apartments,3-bedroom,18,low,2975000.0,1236.299650667082,2745.281532229731,167500.0,76,5.75,
 Palm Jumeirah,palm-jumeirah,Studio,Studios,studio,91,ok,1500000.0,2809.626310755878,523.664241772928,90000.0,244,6.0,https://datadubai.ae/communities/palm-jumeirah/studio/
 Palm Jumeirah,palm-jumeirah,1 B/R,1-bedroom apartments,1-bedroom,217,ok,3278991.0,2789.6456102215334,1100.502201004402,145000.0,1067,5.13,https://datadubai.ae/communities/palm-jumeirah/1-bedroom/
-Palm Jumeirah,palm-jumeirah,2 B/R,2-bedroom apartments,2-bedroom,407,ok,5100000.0,2432.512948857454,1758.177127465366,200000.0,1634,4.61,https://datadubai.ae/communities/palm-jumeirah/2-bedroom/
-Palm Jumeirah,palm-jumeirah,3 B/R,3-bedroom apartments,3-bedroom,232,ok,5575000.0,2521.175901712143,2281.5722714778763,290000.0,759,5.32,https://datadubai.ae/communities/palm-jumeirah/3-bedroom/
+Palm Jumeirah,palm-jumeirah,2 B/R,2-bedroom apartments,2-bedroom,407,ok,5100000.0,2432.512948857454,1758.177127465366,200000.0,1635,4.61,https://datadubai.ae/communities/palm-jumeirah/2-bedroom/
+Palm Jumeirah,palm-jumeirah,3 B/R,3-bedroom apartments,3-bedroom,232,ok,5575000.0,2528.369610244718,2281.5722714778763,290000.0,759,5.32,https://datadubai.ae/communities/palm-jumeirah/3-bedroom/
 Palm Jumeirah,palm-jumeirah,4 B/R,4-bedroom apartments,4-bedroom,64,ok,,2851.4108826237557,6368.951974015058,612500.0,82,,https://datadubai.ae/communities/palm-jumeirah/4-bedroom/
 Palm Jumeirah,palm-jumeirah,5 B/R,5-bedroom apartments,5-bedroom,15,low,,2031.626735245493,11537.297380150314,1090000.0,110,,
 Jumeirah Garden City,jumeirah-garden-city,Studio,Studios,studio,512,ok,1034505.0,2419.7152957032795,417.4782655120865,58000.0,341,,https://datadubai.ae/communities/jumeirah-garden-city/studio/
-Jumeirah Garden City,jumeirah-garden-city,1 B/R,1-bedroom apartments,1-bedroom,653,ok,1612800.0,2166.8095904105485,734.9598032529399,72000.0,1855,5.14,https://datadubai.ae/communities/jumeirah-garden-city/1-bedroom/
-Jumeirah Garden City,jumeirah-garden-city,2 B/R,2-bedroom apartments,2-bedroom,155,ok,2322951.0,2110.4199612705293,1093.5056592335407,93750.0,1466,4.17,https://datadubai.ae/communities/jumeirah-garden-city/2-bedroom/
+Jumeirah Garden City,jumeirah-garden-city,1 B/R,1-bedroom apartments,1-bedroom,653,ok,1612800.0,2166.8095904105485,734.9598032529399,72000.0,1856,5.14,https://datadubai.ae/communities/jumeirah-garden-city/1-bedroom/
+Jumeirah Garden City,jumeirah-garden-city,2 B/R,2-bedroom apartments,2-bedroom,155,ok,2322951.0,2110.4199612705293,1093.5056592335407,93500.0,1467,4.16,https://datadubai.ae/communities/jumeirah-garden-city/2-bedroom/
 Jumeirah Garden City,jumeirah-garden-city,3 B/R,3-bedroom apartments,3-bedroom,6,low,3751650.0,2072.8397541703307,1807.152919861395,150000.0,29,,
 Dubai Investment Park First,dubai-investment-park-first,Studio,Studios,studio,400,ok,526181.0,1094.4605674219752,385.1327147098739,38000.0,720,,https://datadubai.ae/communities/dubai-investment-park-first/studio/
 Dubai Investment Park First,dubai-investment-park-first,1 B/R,1-bedroom apartments,1-bedroom,521,ok,812703.0,1202.960146241905,698.1472296277925,60000.0,1292,5.45,https://datadubai.ae/communities/dubai-investment-park-first/1-bedroom/
-Dubai Investment Park First,dubai-investment-park-first,2 B/R,2-bedroom apartments,2-bedroom,656,ok,1159041.0,1219.9408302999284,1081.7191773272436,76025.0,1196,,https://datadubai.ae/communities/dubai-investment-park-first/2-bedroom/
-Dubai Investment Park First,dubai-investment-park-first,3 B/R,3-bedroom apartments,3-bedroom,218,ok,1568481.0,1039.4001977415833,1693.2707476526064,161900.0,182,3.24,https://datadubai.ae/communities/dubai-investment-park-first/3-bedroom/
+Dubai Investment Park First,dubai-investment-park-first,2 B/R,2-bedroom apartments,2-bedroom,656,ok,1159041.0,1219.9408302999284,1081.7191773272436,76000.0,1197,,https://datadubai.ae/communities/dubai-investment-park-first/2-bedroom/
+Dubai Investment Park First,dubai-investment-park-first,3 B/R,3-bedroom apartments,3-bedroom,218,ok,1568481.0,1038.8263333435189,1693.2707476526064,160850.0,184,3.22,https://datadubai.ae/communities/dubai-investment-park-first/3-bedroom/
 Dubai Investment Park First,dubai-investment-park-first,4 B/R,4-bedroom apartments,4-bedroom,510,ok,1386500.0,1284.8675376315214,1095.1740653481306,330000.0,80,4.31,https://datadubai.ae/communities/dubai-investment-park-first/4-bedroom/
 Dubai Investment Park First,dubai-investment-park-first,5 B/R,5-bedroom apartments,5-bedroom,11,low,2200000.0,709.814088030075,8369.69382272098,372500.0,12,,
 The Greens,the-greens,Studio,Studios,studio,27,ok,900000.0,2000.0281134892984,432.4939205433966,60000.0,290,6.67,https://datadubai.ae/communities/the-greens/studio/
@@ -132,32 +132,32 @@ The Greens,the-greens,1 B/R,1-bedroom apartments,1-bedroom,205,ok,1500000.0,1876
 The Greens,the-greens,2 B/R,2-bedroom apartments,2-bedroom,167,ok,2500000.0,1767.1152972042307,1330.957523026157,147000.0,1118,6.0,https://datadubai.ae/communities/the-greens/2-bedroom/
 The Greens,the-greens,3 B/R,3-bedroom apartments,3-bedroom,50,ok,3900000.0,2108.3910644198686,1907.0420085284613,190000.0,356,5.28,https://datadubai.ae/communities/the-greens/3-bedroom/
 The Greens,the-greens,4 B/R,4-bedroom apartments,4-bedroom,5,low,5550000.0,2241.985703104618,2475.484117634902,213750.0,10,,
-Jumeirah Village Triangle,jumeirah-village-triangle,Studio,Studios,studio,987,ok,772101.0,1940.570369381747,387.50077500155,45000.0,1025,7.83,https://datadubai.ae/communities/jumeirah-village-triangle/studio/
-Jumeirah Village Triangle,jumeirah-village-triangle,1 B/R,1-bedroom apartments,1-bedroom,1519,ok,1200000.0,1613.352419296042,732.0535474404282,68000.0,1363,7.16,https://datadubai.ae/communities/jumeirah-village-triangle/1-bedroom/
+Jumeirah Village Triangle,jumeirah-village-triangle,Studio,Studios,studio,987,ok,772101.0,1940.570369381747,387.50077500155,45000.0,1026,7.83,https://datadubai.ae/communities/jumeirah-village-triangle/studio/
+Jumeirah Village Triangle,jumeirah-village-triangle,1 B/R,1-bedroom apartments,1-bedroom,1519,ok,1200000.0,1613.352419296042,732.0535474404282,68000.0,1364,7.16,https://datadubai.ae/communities/jumeirah-village-triangle/1-bedroom/
 Jumeirah Village Triangle,jumeirah-village-triangle,2 B/R,2-bedroom apartments,2-bedroom,455,ok,1684211.0,1443.756233452285,1175.741934817203,85000.0,484,5.61,https://datadubai.ae/communities/jumeirah-village-triangle/2-bedroom/
 Jumeirah Village Triangle,jumeirah-village-triangle,3 B/R,3-bedroom apartments,3-bedroom,62,ok,2801500.0,1528.0666334035316,1842.5661851323703,180000.0,77,,https://datadubai.ae/communities/jumeirah-village-triangle/3-bedroom/
 Jumeirah Village Triangle,jumeirah-village-triangle,4 B/R,4-bedroom apartments,4-bedroom,9,low,4051895.0,1826.7971326164875,2291.6365277175,217500.0,24,,
-Liwan1,liwan1,Studio,Studios,studio,218,ok,719777.0,1709.2636435402985,416.5095135745827,41000.0,439,7.85,https://datadubai.ae/communities/liwan1/studio/
-Liwan1,liwan1,1 B/R,1-bedroom apartments,1-bedroom,582,ok,895880.0,1044.6795553778488,805.3557773782213,50000.0,1821,6.29,https://datadubai.ae/communities/liwan1/1-bedroom/
-Liwan1,liwan1,2 B/R,2-bedroom apartments,2-bedroom,243,ok,1389190.0,1000.0017623791512,1328.0512672136454,72000.0,838,5.41,https://datadubai.ae/communities/liwan1/2-bedroom/
+Liwan1,liwan1,Studio,Studios,studio,218,ok,719777.0,1709.2636435402985,416.5095135745827,41000.0,441,7.85,https://datadubai.ae/communities/liwan1/studio/
+Liwan1,liwan1,1 B/R,1-bedroom apartments,1-bedroom,582,ok,895880.0,1044.6795553778488,805.3557773782213,50000.0,1824,6.29,https://datadubai.ae/communities/liwan1/1-bedroom/
+Liwan1,liwan1,2 B/R,2-bedroom apartments,2-bedroom,243,ok,1389190.0,1000.0017623791512,1328.0512672136454,72000.0,841,5.41,https://datadubai.ae/communities/liwan1/2-bedroom/
 Liwan1,liwan1,3 B/R,3-bedroom apartments,3-bedroom,25,ok,1500000.0,859.152651048089,1757.7465710486977,90000.0,64,6.92,https://datadubai.ae/communities/liwan1/3-bedroom/
 Liwan1,liwan1,4 B/R,4-bedroom apartments,4-bedroom,1,insufficient,,,,,0,,
 Majan,majan,Studio,Studios,studio,3554,ok,691999.0,1799.6256716955602,401.17094123077135,38925.0,708,7.6,https://datadubai.ae/communities/majan/studio/
-Majan,majan,1 B/R,1-bedroom apartments,1-bedroom,1833,ok,1100000.0,1383.3091125670041,791.577972044833,58000.0,1464,7.14,https://datadubai.ae/communities/majan/1-bedroom/
+Majan,majan,1 B/R,1-bedroom apartments,1-bedroom,1833,ok,1100000.0,1383.3091125670041,791.577972044833,58000.0,1466,7.14,https://datadubai.ae/communities/majan/1-bedroom/
 Majan,majan,2 B/R,2-bedroom apartments,2-bedroom,586,ok,1563897.5,1231.087966334774,1271.3254593175852,80000.0,780,6.27,https://datadubai.ae/communities/majan/2-bedroom/
 Majan,majan,3 B/R,3-bedroom apartments,3-bedroom,61,ok,2129400.0,1136.1574395589248,1874.212081757497,115000.0,37,,https://datadubai.ae/communities/majan/3-bedroom/
 Majan,majan,4 B/R,4-bedroom apartments,4-bedroom,7,low,2839533.0,1243.7796542696378,2232.9732159464315,,0,,
 Majan,majan,5 B/R,5-bedroom apartments,5-bedroom,1,insufficient,,,,,1,,
 Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,Studio,Studios,studio,13,low,1180000.0,1680.7424694708277,713.9701779403558,71773.0,131,,
 Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,1 B/R,1-bedroom apartments,1-bedroom,97,ok,1865000.0,1782.650822749862,1063.5819882750877,100000.0,738,5.36,https://datadubai.ae/communities/jumeriah-beach-residence-jbr/1-bedroom/
-Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,2 B/R,2-bedroom apartments,2-bedroom,159,ok,2275000.0,1576.6928025919926,1394.1954967243269,129600.0,1171,5.7,https://datadubai.ae/communities/jumeriah-beach-residence-jbr/2-bedroom/
-Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,3 B/R,3-bedroom apartments,3-bedroom,99,ok,2890000.0,1468.0158305007863,1908.4413168826338,174500.0,762,6.04,https://datadubai.ae/communities/jumeriah-beach-residence-jbr/3-bedroom/
+Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,2 B/R,2-bedroom apartments,2-bedroom,159,ok,2275000.0,1576.6928025919926,1394.1954967243269,129625.735,1172,5.7,https://datadubai.ae/communities/jumeriah-beach-residence-jbr/2-bedroom/
+Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,3 B/R,3-bedroom apartments,3-bedroom,99,ok,2890000.0,1468.0158305007863,1908.4413168826338,175000.0,763,6.06,https://datadubai.ae/communities/jumeriah-beach-residence-jbr/3-bedroom/
 Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,4 B/R,4-bedroom apartments,4-bedroom,43,ok,4800000.0,1400.09102554442,3046.5095652413524,264800.0,152,5.52,https://datadubai.ae/communities/jumeriah-beach-residence-jbr/4-bedroom/
 Jumeriah Beach Residence - JBR,jumeriah-beach-residence-jbr,5 B/R,5-bedroom apartments,5-bedroom,2,insufficient,,,,,3,,
 Dubai World Central,dubai-world-central,Studio,Studios,studio,6342,ok,650000.0,1774.9845694755452,365.32711954312794,54000.0,44,,https://datadubai.ae/communities/dubai-world-central/studio/
-Dubai World Central,dubai-world-central,1 B/R,1-bedroom apartments,1-bedroom,3303,ok,1170000.0,1601.0289195468613,733.4528557946005,66000.0,207,,https://datadubai.ae/communities/dubai-world-central/1-bedroom/
-Dubai World Central,dubai-world-central,2 B/R,2-bedroom apartments,2-bedroom,1252,ok,1995888.0,1657.3802459435592,1157.3356480046293,83000.0,651,5.63,https://datadubai.ae/communities/dubai-world-central/2-bedroom/
-Dubai World Central,dubai-world-central,3 B/R,3-bedroom apartments,3-bedroom,399,ok,2755000.0,1579.7428222996518,1742.1389009444683,105000.0,1150,4.67,https://datadubai.ae/communities/dubai-world-central/3-bedroom/
+Dubai World Central,dubai-world-central,1 B/R,1-bedroom apartments,1-bedroom,3303,ok,1170000.0,1601.0289195468613,733.4528557946005,66000.0,208,,https://datadubai.ae/communities/dubai-world-central/1-bedroom/
+Dubai World Central,dubai-world-central,2 B/R,2-bedroom apartments,2-bedroom,1252,ok,1996388.0,1657.3802459435592,1157.3356480046293,83000.0,651,5.63,https://datadubai.ae/communities/dubai-world-central/2-bedroom/
+Dubai World Central,dubai-world-central,3 B/R,3-bedroom apartments,3-bedroom,399,ok,2755000.0,1579.7428222996518,1742.1389009444683,105000.0,1151,4.67,https://datadubai.ae/communities/dubai-world-central/3-bedroom/
 Dubai World Central,dubai-world-central,4 B/R,4-bedroom apartments,4-bedroom,336,ok,4690000.0,1297.9909548521323,3422.170038784522,145000.0,453,4.58,https://datadubai.ae/communities/dubai-world-central/4-bedroom/
 Dubai World Central,dubai-world-central,5 B/R,5-bedroom apartments,5-bedroom,205,ok,6050000.0,1435.4801741000563,4131.404096141526,236250.0,7,,https://datadubai.ae/communities/dubai-world-central/5-bedroom/
 Dubai Investment Park Second,dubai-investment-park-second,Studio,Studios,studio,78,ok,401183.0,889.9401709976134,451.00784646013733,36226.0,1106,9.03,https://datadubai.ae/communities/dubai-investment-park-second/studio/
@@ -175,7 +175,7 @@ Dubai Studio City,dubai-studio-city,3 B/R,3-bedroom apartments,3-bedroom,9,low,1
 Emirates Living,emirates-living,2 B/R,2-bedroom apartments,2-bedroom,153,ok,3700000.0,1620.632482013547,2216.396793904699,150000.0,834,4.05,https://datadubai.ae/communities/emirates-living/2-bedroom/
 Emirates Living,emirates-living,3 B/R,3-bedroom apartments,3-bedroom,123,ok,5600000.0,1710.7551778979214,3516.461894034899,230500.0,970,4.12,https://datadubai.ae/communities/emirates-living/3-bedroom/
 Remraam,remraam,Studio,Studios,studio,27,ok,470000.0,1003.3186764705882,468.4453813352071,40000.0,274,8.51,https://datadubai.ae/communities/remraam/studio/
-Remraam,remraam,1 B/R,1-bedroom apartments,1-bedroom,101,ok,685000.0,932.7357887498282,696.6402821694531,54180.0,1013,7.91,https://datadubai.ae/communities/remraam/1-bedroom/
+Remraam,remraam,1 B/R,1-bedroom apartments,1-bedroom,101,ok,685000.0,932.7357887498282,696.6402821694531,54211.5,1014,7.91,https://datadubai.ae/communities/remraam/1-bedroom/
 Remraam,remraam,2 B/R,2-bedroom apartments,2-bedroom,87,ok,1100000.0,959.0531274222631,1095.8737195252168,77000.0,635,7.0,https://datadubai.ae/communities/remraam/2-bedroom/
 Remraam,remraam,3 B/R,3-bedroom apartments,3-bedroom,23,ok,1850000.0,900.0014156564511,2206.2787181129916,109581.0,121,5.92,https://datadubai.ae/communities/remraam/3-bedroom/
 Motor City,motor-city,Studio,Studios,studio,1002,ok,813999.0,2042.9656930929757,416.240415814165,50000.0,224,7.63,https://datadubai.ae/communities/motor-city/studio/
@@ -185,7 +185,7 @@ Motor City,motor-city,3 B/R,3-bedroom apartments,3-bedroom,108,ok,2715026.5,1118
 Motor City,motor-city,4 B/R,4-bedroom apartments,4-bedroom,54,ok,4624509.5,1075.018955265883,4063.2147236516694,270000.0,39,4.7,https://datadubai.ae/communities/motor-city/4-bedroom/
 Motor City,motor-city,5 B/R,5-bedroom apartments,5-bedroom,2,insufficient,,,,450000.0,11,,
 Meydan Racecourse Community,meydan-racecourse-community,Studio,Studios,studio,1193,ok,1371000.0,3568.528087051143,386.8549403765474,45500.0,6,,https://datadubai.ae/communities/meydan-racecourse-community/studio/
-Meydan Racecourse Community,meydan-racecourse-community,1 B/R,1-bedroom apartments,1-bedroom,564,ok,2323000.0,3612.6520883371536,633.9943235442026,77000.0,979,6.48,https://datadubai.ae/communities/meydan-racecourse-community/1-bedroom/
+Meydan Racecourse Community,meydan-racecourse-community,1 B/R,1-bedroom apartments,1-bedroom,564,ok,2323000.0,3612.6520883371536,633.9943235442026,77000.0,980,6.48,https://datadubai.ae/communities/meydan-racecourse-community/1-bedroom/
 Meydan Racecourse Community,meydan-racecourse-community,2 B/R,2-bedroom apartments,2-bedroom,315,ok,3240000.0,2700.000371171728,1030.5367832957886,121000.0,731,4.79,https://datadubai.ae/communities/meydan-racecourse-community/2-bedroom/
 Meydan Racecourse Community,meydan-racecourse-community,3 B/R,3-bedroom apartments,3-bedroom,53,ok,5162000.0,2537.505409102595,1735.2499982777745,150000.0,99,,https://datadubai.ae/communities/meydan-racecourse-community/3-bedroom/
 Meydan Racecourse Community,meydan-racecourse-community,4 B/R,4-bedroom apartments,4-bedroom,6,low,,2639.4629835251635,2531.5640909059593,,2,,
@@ -196,14 +196,14 @@ Arabian Ranches 3,arabian-ranches-3,5 B/R,5-bedroom apartments,5-bedroom,17,low,
 Dubai Science Park,dubai-science-park,Studio,Studios,studio,849,ok,836999.0,2030.2970703511135,425.174461460034,46000.0,459,7.16,https://datadubai.ae/communities/dubai-science-park/studio/
 Dubai Science Park,dubai-science-park,1 B/R,1-bedroom apartments,1-bedroom,607,ok,1439000.0,1592.8817509799737,890.4983087743954,69900.0,633,6.79,https://datadubai.ae/communities/dubai-science-park/1-bedroom/
 Dubai Science Park,dubai-science-park,2 B/R,2-bedroom apartments,2-bedroom,218,ok,2168500.0,1426.730455271816,1491.8779837559673,110000.0,336,6.6,https://datadubai.ae/communities/dubai-science-park/2-bedroom/
-Dubai Science Park,dubai-science-park,3 B/R,3-bedroom apartments,3-bedroom,32,ok,3534227.0,1368.5697918662806,2556.75164128106,105225.0,23,,https://datadubai.ae/communities/dubai-science-park/3-bedroom/
+Dubai Science Park,dubai-science-park,3 B/R,3-bedroom apartments,3-bedroom,32,ok,3534227.0,1368.5697918662806,2556.75164128106,105612.5,24,,https://datadubai.ae/communities/dubai-science-park/3-bedroom/
 Dubai Science Park,dubai-science-park,4 B/R,4-bedroom apartments,4-bedroom,7,low,8613000.0,2039.3998648620225,4336.348950475679,,0,,
-Dubai Harbour,dubai-harbour,1 B/R,1-bedroom apartments,1-bedroom,262,ok,3008888.0,3360.149408154318,825.4842898574685,130000.0,712,5.31,https://datadubai.ae/communities/dubai-harbour/1-bedroom/
-Dubai Harbour,dubai-harbour,2 B/R,2-bedroom apartments,2-bedroom,291,ok,6000000.0,3877.6156453979024,1511.8988571310476,205000.0,617,4.77,https://datadubai.ae/communities/dubai-harbour/2-bedroom/
-Dubai Harbour,dubai-harbour,3 B/R,3-bedroom apartments,3-bedroom,138,ok,7293000.0,3633.4857525980556,2135.7212853314595,350000.0,183,5.04,https://datadubai.ae/communities/dubai-harbour/3-bedroom/
+Dubai Harbour,dubai-harbour,1 B/R,1-bedroom apartments,1-bedroom,262,ok,3008888.0,3378.826565464896,825.4842898574685,130000.0,712,5.31,https://datadubai.ae/communities/dubai-harbour/1-bedroom/
+Dubai Harbour,dubai-harbour,2 B/R,2-bedroom apartments,2-bedroom,291,ok,6100000.0,3880.9110539845756,1511.8988571310476,205000.0,617,4.77,https://datadubai.ae/communities/dubai-harbour/2-bedroom/
+Dubai Harbour,dubai-harbour,3 B/R,3-bedroom apartments,3-bedroom,138,ok,7293000.0,3658.660500181434,2135.7212853314595,350000.0,183,5.04,https://datadubai.ae/communities/dubai-harbour/3-bedroom/
 Dubai Harbour,dubai-harbour,4 B/R,4-bedroom apartments,4-bedroom,32,ok,,3890.8193906397237,4524.340645903514,550000.0,19,,https://datadubai.ae/communities/dubai-harbour/4-bedroom/
 Dubai Harbour,dubai-harbour,5 B/R,5-bedroom apartments,5-bedroom,5,low,,,7681.018834259891,,0,,
-Jaddaf Waterfront,jaddaf-waterfront,Studio,Studios,studio,41,ok,900000.0,1959.2282208588958,550.4663787105352,56000.0,183,5.33,https://datadubai.ae/communities/jaddaf-waterfront/studio/
+Jaddaf Waterfront,jaddaf-waterfront,Studio,Studios,studio,41,ok,900000.0,1959.2282208588958,550.4663787105352,57000.0,185,5.43,https://datadubai.ae/communities/jaddaf-waterfront/studio/
 Jaddaf Waterfront,jaddaf-waterfront,1 B/R,1-bedroom apartments,1-bedroom,185,ok,1339474.0,1857.5739453340307,755.1959548363541,70000.0,501,5.26,https://datadubai.ae/communities/jaddaf-waterfront/1-bedroom/
 Jaddaf Waterfront,jaddaf-waterfront,2 B/R,2-bedroom apartments,2-bedroom,208,ok,1962194.5,1922.9829172187576,1024.6166325665984,95916.5,540,4.0,https://datadubai.ae/communities/jaddaf-waterfront/2-bedroom/
 Jaddaf Waterfront,jaddaf-waterfront,3 B/R,3-bedroom apartments,3-bedroom,26,ok,3367747.0,1782.7622182427444,1989.2244645600401,158535.525,166,4.67,https://datadubai.ae/communities/jaddaf-waterfront/3-bedroom/
@@ -229,25 +229,25 @@ City Walk,city-walk,3 B/R,3-bedroom apartments,3-bedroom,118,ok,7189000.0,3250.0
 City Walk,city-walk,4 B/R,4-bedroom apartments,4-bedroom,23,ok,8749950.0,3296.9159714512293,3967.362101390869,468562.52,23,,https://datadubai.ae/communities/city-walk/4-bedroom/
 City Walk,city-walk,5 B/R,5-bedroom apartments,5-bedroom,2,insufficient,,,,,0,,
 WARSAN FIRST DEVELOPMENT,warsan-first-development,Studio,Studios,studio,232,ok,523700.0,1379.4652355993435,380.0736768140203,40000.0,252,7.77,https://datadubai.ae/communities/warsan-first-development/studio/
-WARSAN FIRST DEVELOPMENT,warsan-first-development,1 B/R,1-bedroom apartments,1-bedroom,143,ok,849888.0,1223.2369529619061,686.6298454819132,50000.0,645,6.41,https://datadubai.ae/communities/warsan-first-development/1-bedroom/
-WARSAN FIRST DEVELOPMENT,warsan-first-development,2 B/R,2-bedroom apartments,2-bedroom,35,ok,1293100.0,1183.9422801686108,1098.8876144418955,68000.0,203,,https://datadubai.ae/communities/warsan-first-development/2-bedroom/
-Down Town Jabal Ali,down-town-jabal-ali,Studio,Studios,studio,2030,ok,615500.0,1739.6811660428484,388.1466096265526,44400.0,461,8.38,https://datadubai.ae/communities/down-town-jabal-ali/studio/
+WARSAN FIRST DEVELOPMENT,warsan-first-development,1 B/R,1-bedroom apartments,1-bedroom,143,ok,849888.0,1223.2369529619061,686.6298454819132,50000.0,646,6.41,https://datadubai.ae/communities/warsan-first-development/1-bedroom/
+WARSAN FIRST DEVELOPMENT,warsan-first-development,2 B/R,2-bedroom apartments,2-bedroom,35,ok,1293100.0,1183.9422801686108,1098.8876144418955,68000.0,204,,https://datadubai.ae/communities/warsan-first-development/2-bedroom/
+Down Town Jabal Ali,down-town-jabal-ali,Studio,Studios,studio,2030,ok,615500.0,1739.6811660428484,388.1466096265526,44259.3,462,8.35,https://datadubai.ae/communities/down-town-jabal-ali/studio/
 Down Town Jabal Ali,down-town-jabal-ali,1 B/R,1-bedroom apartments,1-bedroom,1005,ok,1086073.0,1534.7254402566157,679.848581919386,58000.0,399,8.92,https://datadubai.ae/communities/down-town-jabal-ali/1-bedroom/
 Down Town Jabal Ali,down-town-jabal-ali,2 B/R,2-bedroom apartments,2-bedroom,271,ok,1609979.0,1440.8915441897705,1119.7696006503124,78375.0,94,,https://datadubai.ae/communities/down-town-jabal-ali/2-bedroom/
 Down Town Jabal Ali,down-town-jabal-ali,3 B/R,3-bedroom apartments,3-bedroom,69,ok,2007396.0,1321.2650758540146,1531.4891740894593,90000.0,29,,https://datadubai.ae/communities/down-town-jabal-ali/3-bedroom/
 Down Town Jabal Ali,down-town-jabal-ali,4 B/R,4-bedroom apartments,4-bedroom,1,insufficient,,,,,1,,
 Rukan,rukan,Studio,Studios,studio,26,ok,506500.0,1200.7082936599356,423.39841624127695,40000.0,146,7.9,https://datadubai.ae/communities/rukan/studio/
-Rukan,rukan,1 B/R,1-bedroom apartments,1-bedroom,114,ok,960000.0,1391.7005424626445,581.6817189189934,66500.0,565,6.93,https://datadubai.ae/communities/rukan/1-bedroom/
+Rukan,rukan,1 B/R,1-bedroom apartments,1-bedroom,114,ok,960000.0,1391.7005424626445,581.6817189189934,66750.0,566,6.95,https://datadubai.ae/communities/rukan/1-bedroom/
 Rukan,rukan,2 B/R,2-bedroom apartments,2-bedroom,52,ok,1670000.0,1446.0058098339305,1055.9396118792235,105000.0,207,6.29,https://datadubai.ae/communities/rukan/2-bedroom/
 Rukan,rukan,3 B/R,3-bedroom apartments,3-bedroom,19,low,2100000.0,1581.9267051366949,1150.8773017546034,130000.0,47,6.19,
 Rukan,rukan,4 B/R,4-bedroom apartments,4-bedroom,2,insufficient,,,,,2,,
-HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7,hadaeq-sheikh-mohammed-bin-rashid-disrict-7,Studio,Studios,studio,40,ok,730000.0,1771.4055552692605,411.39665612664555,53000.0,392,7.26,https://datadubai.ae/communities/hadaeq-sheikh-mohammed-bin-rashid-disrict-7/studio/
+HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7,hadaeq-sheikh-mohammed-bin-rashid-disrict-7,Studio,Studios,studio,40,ok,730000.0,1771.4055552692605,411.39665612664555,53000.0,393,7.26,https://datadubai.ae/communities/hadaeq-sheikh-mohammed-bin-rashid-disrict-7/studio/
 HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7,hadaeq-sheikh-mohammed-bin-rashid-disrict-7,1 B/R,1-bedroom apartments,1-bedroom,29,ok,1230000.0,1581.6705699033328,796.2064535240181,80000.0,176,6.5,https://datadubai.ae/communities/hadaeq-sheikh-mohammed-bin-rashid-disrict-7/1-bedroom/
 HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7,hadaeq-sheikh-mohammed-bin-rashid-disrict-7,2 B/R,2-bedroom apartments,2-bedroom,19,low,3000000.0,2284.0174036106323,1410.5028210056419,155000.0,189,,
 HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7,hadaeq-sheikh-mohammed-bin-rashid-disrict-7,3 B/R,3-bedroom apartments,3-bedroom,18,low,3700000.0,2543.6069191520046,1460.4473653391751,190000.0,163,5.14,
 HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7,hadaeq-sheikh-mohammed-bin-rashid-disrict-7,4 B/R,4-bedroom apartments,4-bedroom,8,low,10416200.0,,2583.4461391145,299597.855,20,,
-Mohammed Bin Rashid AL Maktoum City -District -1 Community,mohammed-bin-rashid-al-maktoum-city-district-1-community,1 B/R,1-bedroom apartments,1-bedroom,105,ok,1500000.0,1872.839670872189,767.251534503069,93000.0,562,6.33,https://datadubai.ae/communities/mohammed-bin-rashid-al-maktoum-city-district-1-community/1-bedroom/
-Mohammed Bin Rashid AL Maktoum City -District -1 Community,mohammed-bin-rashid-al-maktoum-city-district-1-community,2 B/R,2-bedroom apartments,2-bedroom,36,ok,2562500.0,2094.136575238782,1309.0529653281528,156080.215,192,6.2,https://datadubai.ae/communities/mohammed-bin-rashid-al-maktoum-city-district-1-community/2-bedroom/
+Mohammed Bin Rashid AL Maktoum City -District -1 Community,mohammed-bin-rashid-al-maktoum-city-district-1-community,1 B/R,1-bedroom apartments,1-bedroom,105,ok,1500000.0,1872.839670872189,767.251534503069,93000.0,563,6.33,https://datadubai.ae/communities/mohammed-bin-rashid-al-maktoum-city-district-1-community/1-bedroom/
+Mohammed Bin Rashid AL Maktoum City -District -1 Community,mohammed-bin-rashid-al-maktoum-city-district-1-community,2 B/R,2-bedroom apartments,2-bedroom,36,ok,2562500.0,2094.136575238782,1309.0529653281528,156160.43,193,6.2,https://datadubai.ae/communities/mohammed-bin-rashid-al-maktoum-city-district-1-community/2-bedroom/
 Mohammed Bin Rashid AL Maktoum City -District -1 Community,mohammed-bin-rashid-al-maktoum-city-district-1-community,3 B/R,3-bedroom apartments,3-bedroom,15,low,4050000.0,2205.4134124629077,1778.7361963612816,252500.0,58,,
 Mohammed Bin Rashid AL Maktoum City -District -1 Community,mohammed-bin-rashid-al-maktoum-city-district-1-community,4 B/R,4-bedroom apartments,4-bedroom,4,insufficient,,,,550000.0,9,,
 The Valley,the-valley,3 B/R,3-bedroom apartments,3-bedroom,304,ok,2725000.0,1511.8686895387484,1872.9204125074916,135000.0,667,4.95,https://datadubai.ae/communities/the-valley/3-bedroom/
@@ -266,11 +266,11 @@ Arabian Ranches II,arabian-ranches-ii,3 B/R,3-bedroom apartments,3-bedroom,11,lo
 Arabian Ranches II,arabian-ranches-ii,4 B/R,4-bedroom apartments,4-bedroom,12,low,4500000.0,1530.9066044520598,2973.099696199393,290000.0,333,,
 Jumeirah Golf Estates,jumeirah-golf-estates,1 B/R,1-bedroom apartments,1-bedroom,26,ok,1250000.0,1496.7567385822363,816.9269810761843,85090.91,129,6.81,https://datadubai.ae/communities/jumeirah-golf-estates/1-bedroom/
 Jumeirah Golf Estates,jumeirah-golf-estates,2 B/R,2-bedroom apartments,2-bedroom,34,ok,2100000.0,1500.4430158354999,1371.2145479846515,126000.0,172,6.0,https://datadubai.ae/communities/jumeirah-golf-estates/2-bedroom/
-Jumeirah Golf Estates,jumeirah-golf-estates,3 B/R,3-bedroom apartments,3-bedroom,32,ok,4162500.0,2705.991329600744,1577.3972520167263,269278.075,164,6.47,https://datadubai.ae/communities/jumeirah-golf-estates/3-bedroom/
+Jumeirah Golf Estates,jumeirah-golf-estates,3 B/R,3-bedroom apartments,3-bedroom,32,ok,4162500.0,2695.3233667827153,1577.3972520167263,269278.075,164,6.47,https://datadubai.ae/communities/jumeirah-golf-estates/3-bedroom/
 Jumeirah Golf Estates,jumeirah-golf-estates,4 B/R,4-bedroom apartments,4-bedroom,13,low,7450000.0,2398.0403470479396,2809.5958969695716,470000.0,107,,
 Jumeirah Golf Estates,jumeirah-golf-estates,5 B/R,5-bedroom apartments,5-bedroom,1,insufficient,,,,850000.0,109,,
 LA MER,la-mer,1 B/R,1-bedroom apartments,1-bedroom,55,ok,2275000.0,2766.0570082449944,802.4495215657097,120000.0,340,5.27,https://datadubai.ae/communities/la-mer/1-bedroom/
-LA MER,la-mer,2 B/R,2-bedroom apartments,2-bedroom,72,ok,4000000.0,3041.064361533083,1273.8011587134285,195000.0,283,4.88,https://datadubai.ae/communities/la-mer/2-bedroom/
+LA MER,la-mer,2 B/R,2-bedroom apartments,2-bedroom,72,ok,4000000.0,3041.064361533083,1273.8011587134285,195462.5,284,4.89,https://datadubai.ae/communities/la-mer/2-bedroom/
 LA MER,la-mer,3 B/R,3-bedroom apartments,3-bedroom,48,ok,7650000.0,3837.611769383698,3176.4299639710393,406288.0,60,5.31,https://datadubai.ae/communities/la-mer/3-bedroom/
 LA MER,la-mer,4 B/R,4-bedroom apartments,4-bedroom,32,ok,,,4574.177551132881,585000.0,24,,https://datadubai.ae/communities/la-mer/4-bedroom/
 LA MER,la-mer,5 B/R,5-bedroom apartments,5-bedroom,13,low,,,7642.699313176404,1100000.0,12,,
@@ -297,11 +297,11 @@ Living Legends,living-legends,5 B/R,5-bedroom apartments,5-bedroom,1,insufficien
 Wasl Gate,wasl-gate,Studio,Studios,studio,326,ok,668522.0,1647.8890394047917,409.99734777247335,50500.0,14,,https://datadubai.ae/communities/wasl-gate/studio/
 Wasl Gate,wasl-gate,1 B/R,1-bedroom apartments,1-bedroom,708,ok,1127090.0,1573.6226768494244,796.6370099406865,62000.0,107,,https://datadubai.ae/communities/wasl-gate/1-bedroom/
 Wasl Gate,wasl-gate,2 B/R,2-bedroom apartments,2-bedroom,755,ok,1832000.0,1488.8361581757308,1239.4642844841246,75000.0,219,7.03,https://datadubai.ae/communities/wasl-gate/2-bedroom/
-Wasl Gate,wasl-gate,3 B/R,3-bedroom apartments,3-bedroom,127,ok,2870000.0,1586.895000669195,1792.7292799030042,100000.0,47,,https://datadubai.ae/communities/wasl-gate/3-bedroom/
+Wasl Gate,wasl-gate,3 B/R,3-bedroom apartments,3-bedroom,127,ok,2870000.0,1586.895000669195,1792.7292799030042,100000.0,48,,https://datadubai.ae/communities/wasl-gate/3-bedroom/
 Wasl Gate,wasl-gate,4 B/R,4-bedroom apartments,4-bedroom,2,insufficient,,,,,0,,
 Sufouh Gardens,sufouh-gardens,Studio,Studios,studio,2,insufficient,,,,50000.0,99,,
 Sufouh Gardens,sufouh-gardens,1 B/R,1-bedroom apartments,1-bedroom,46,ok,1944522.0,2534.3996232727272,767.251534503069,85000.0,148,,https://datadubai.ae/communities/sufouh-gardens/1-bedroom/
-Sufouh Gardens,sufouh-gardens,2 B/R,2-bedroom apartments,2-bedroom,131,ok,2890400.0,2462.1585214043034,1208.6795006923348,103625.0,165,4.6,https://datadubai.ae/communities/sufouh-gardens/2-bedroom/
+Sufouh Gardens,sufouh-gardens,2 B/R,2-bedroom apartments,2-bedroom,131,ok,2890400.0,2462.1585214043034,1208.6795006923348,103312.5,166,4.59,https://datadubai.ae/communities/sufouh-gardens/2-bedroom/
 Sufouh Gardens,sufouh-gardens,3 B/R,3-bedroom apartments,3-bedroom,19,low,3700000.0,1750.0023627923383,2058.9207845082356,190000.0,13,,
 Sufouh Gardens,sufouh-gardens,4 B/R,4-bedroom apartments,4-bedroom,2,insufficient,,,,,0,,
 Mohammed Bin Rashid AL Maktoum District 11,mohammed-bin-rashid-al-maktoum-district-11,1 B/R,1-bedroom apartments,1-bedroom,143,ok,1370000.0,1887.2307073091447,761.761940190547,78000.0,18,,https://datadubai.ae/communities/mohammed-bin-rashid-al-maktoum-district-11/1-bedroom/
@@ -319,10 +319,10 @@ DUBAI HILLS - MAPLE 2,dubai-hills-maple-2,3 B/R,3-bedroom apartments,3-bedroom,7
 DUBAI HILLS - MAPLE 2,dubai-hills-maple-2,4 B/R,4-bedroom apartments,4-bedroom,21,ok,5500000.0,1779.9736532758154,3074.0651759081293,260000.0,160,4.73,https://datadubai.ae/communities/dubai-hills-maple-2/4-bedroom/
 DUBAI HILLS - MAPLE 2,dubai-hills-maple-2,5 B/R,5-bedroom apartments,5-bedroom,2,insufficient,,,,300000.0,45,,
 Madinat Badr,madinat-badr,1 B/R,1-bedroom apartments,1-bedroom,16,low,1230000.0,1334.9428498908287,915.5244004932455,76720.0,140,6.24,
-Madinat Badr,madinat-badr,2 B/R,2-bedroom apartments,2-bedroom,23,ok,2100000.0,1414.5025723215,1393.2805643389063,117000.0,153,5.57,https://datadubai.ae/communities/madinat-badr/2-bedroom/
+Madinat Badr,madinat-badr,2 B/R,2-bedroom apartments,2-bedroom,23,ok,2100000.0,1414.5025723215,1393.2805643389063,117341.825,154,5.59,https://datadubai.ae/communities/madinat-badr/2-bedroom/
 Madinat Badr,madinat-badr,3 B/R,3-bedroom apartments,3-bedroom,4,insufficient,,,,175000.0,32,,
 Dubai Water Canal,dubai-water-canal,Studio,Studios,studio,66,ok,1313500.0,3336.8274621846704,394.92787318907966,,0,,https://datadubai.ae/communities/dubai-water-canal/studio/
-Dubai Water Canal,dubai-water-canal,1 B/R,1-bedroom apartments,1-bedroom,187,ok,2319150.0,2914.4293436293437,784.1508738573032,151000.0,58,5.35,https://datadubai.ae/communities/dubai-water-canal/1-bedroom/
+Dubai Water Canal,dubai-water-canal,1 B/R,1-bedroom apartments,1-bedroom,187,ok,2319150.0,2914.4293436293437,784.1508738573032,150000.0,59,5.31,https://datadubai.ae/communities/dubai-water-canal/1-bedroom/
 Dubai Water Canal,dubai-water-canal,2 B/R,2-bedroom apartments,2-bedroom,155,ok,4100000.0,2847.113724646158,1495.4300741934817,210000.0,215,4.47,https://datadubai.ae/communities/dubai-water-canal/2-bedroom/
 Dubai Water Canal,dubai-water-canal,3 B/R,3-bedroom apartments,3-bedroom,99,ok,9051984.0,3904.3305824528716,2396.1540978637513,320000.0,37,,https://datadubai.ae/communities/dubai-water-canal/3-bedroom/
 Dubai Water Canal,dubai-water-canal,4 B/R,4-bedroom apartments,4-bedroom,17,low,,4182.035430056605,5337.607897438017,,4,,
@@ -335,7 +335,7 @@ Al Barari,al-barari,4 B/R,4-bedroom apartments,4-bedroom,30,ok,7950000.0,3221.55
 Al Barari,al-barari,5 B/R,5-bedroom apartments,5-bedroom,2,insufficient,,,,900000.0,46,,
 Uptown Mirdif,uptown-mirdif,Studio,Studios,studio,6,low,585000.0,1132.8323584743396,500.1450975124173,46000.0,64,,
 Uptown Mirdif,uptown-mirdif,1 B/R,1-bedroom apartments,1-bedroom,9,low,950000.0,870.2257931493183,1006.1027066498577,65000.0,68,,
-Uptown Mirdif,uptown-mirdif,2 B/R,2-bedroom apartments,2-bedroom,11,low,1200000.0,792.2374076179648,1529.1211137977832,90000.0,79,,
+Uptown Mirdif,uptown-mirdif,2 B/R,2-bedroom apartments,2-bedroom,11,low,1200000.0,792.2374076179648,1529.1211137977832,90000.0,80,,
 Uptown Mirdif,uptown-mirdif,3 B/R,3-bedroom apartments,3-bedroom,1,insufficient,,,,131625.0,74,,
 DUBAI HILLS - MAPLE 3,dubai-hills-maple-3,3 B/R,3-bedroom apartments,3-bedroom,12,low,4950000.0,2344.324453974383,2161.985226748231,230000.0,114,,
 DUBAI HILLS - MAPLE 3,dubai-hills-maple-3,4 B/R,4-bedroom apartments,4-bedroom,21,ok,5700000.0,1865.2731896667115,3071.589476512286,275000.0,160,4.82,https://datadubai.ae/communities/dubai-hills-maple-3/4-bedroom/
