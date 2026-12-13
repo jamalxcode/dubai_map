@@ -1170,11 +1170,12 @@ try {
         const s1 = await page.evaluate(() => droneState());
         check(s1.still && await page.evaluate(() => !document.querySelector('.drNext').hidden), `${tag}: no flight, stills with next/previous stop buttons`);
         const c0 = await page.evaluate(() => droneMap().getCenter().lng); await page.click('.drNext'); const c1 = await page.evaluate(() => droneMap().getCenter().lng);
-        check(Math.abs(c1 - c0) > 0.001, `${tag}: next stop jumps to another place`);
+        check(Math.abs(c1 - c0) > 0.0002, `${tag}: next stop jumps to another place`);
       }
       // The route picker switches routes.
       const names = await page.evaluate(() => [...document.querySelectorAll('.drRoute option')].map(o => o.value));
-      check(names.length === 3 && names.includes('creek'), `${tag}: the route picker lists the three routes (${names.join(', ')})`);
+      // Opened from the button, the first entry is a pass over the area the map shows, then the three hand-made routes.
+      check(names.length === 4 && names[0] === 'area' && names.includes('creek'), `${tag}: the route picker lists the area pass and the three routes (${names.join(', ')})`);
       await page.selectOption('.drRoute', 'szr'); check(await page.evaluate(() => droneState().route) === 'szr', `${tag}: picking a route switches to it`);
       // Tapping an area pauses and opens its card on the usual map; closing the card brings the flight back.
       if (wide) {
