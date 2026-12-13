@@ -288,3 +288,5 @@
 .map3d.drone.drPhotoOn .drRec{display:none}
 @media (min-width:1100px){.mapWrap .map3d.drone .drAttr{inset-inline-start:calc(var(--paneW) + 12px)}}
 @media (max-width:860px){.map3d.drone .drAttr{bottom:58px;inset-inline-start:8px;font-size:10.5px}}
+/* Phones under 400 px: the view chips are a little tighter, so the Drone chip does not add a row and push the map down */
+@media (max-width:400px){.viewChips .views{gap:5px}.viewChips .views button{padding:0 9px;font-size:13px}.viewChips .views .timeVBtn::after{font-size:13px}}

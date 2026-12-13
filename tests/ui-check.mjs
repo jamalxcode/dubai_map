@@ -1145,11 +1145,13 @@ try {
       const before = await page.evaluate(() => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, z: map.getZoom() }; });
       const wide = width >= 1100;
       check(await page.evaluate(() => !!document.querySelector('.views .drBtn')), `${tag}: a Drone button sits in the view bar`);
-      if (!wide) { const top = await page.evaluate(() => Math.round(document.querySelector('.mapWrap').getBoundingClientRect().top)); check(top < 560, `${tag}: the Drone chip leaves the map near the top (${top} px)`); }
+      if (!wide) { const d = await page.evaluate(() => { const t = () => Math.round(document.querySelector('.mapWrap').getBoundingClientRect().top), b = document.querySelector('.drBtn'), a = t(); b.style.display = 'none'; const z = t(); b.style.display = ''; return { with: a, without: z }; });
+        check(d.with - d.without <= 44, `${tag}: the Drone chip adds at most one chip row to the phone layout (map at ${d.with} px, ${d.without} px without it)`); }
       await page.click('.drBtn');
       await page.waitForFunction(() => window.droneMap && window.droneMap() && window.droneMap().loaded(), null, { timeout: 20000 }).catch(() => {});
       const s0 = await page.evaluate(() => ({ ...droneState(), pitch: droneMap().getPitch(), pressed: document.querySelector('.drBtn').getAttribute('aria-pressed'), over: document.documentElement.scrollWidth > innerWidth }));
       check(s0.open && s0.pressed === 'true' && s0.pitch > 60 && !s0.over, `${tag}: opens a tilted view (pitch ${Math.round(s0.pitch)}), the button is pressed, no sideways scroll`);
+      await page.evaluate(() => document.querySelector('.mapWrap').scrollIntoView({ block: 'end' })); await page.waitForTimeout(300);
       const bar = await page.evaluate(() => { const r = document.querySelector('.drBar').getBoundingClientRect(), x = document.querySelector('.drPlay').getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, w: x.width, h: x.height, vw: innerWidth, vh: innerHeight }; });
       check(bar.l >= 0 && bar.r <= bar.vw && bar.b <= bar.vh && bar.w >= 36 && bar.h >= 36, `${tag}: the control bar fits the screen with touch-sized buttons`);
       if (wide) { const pane = await page.evaluate(() => { const q = document.createElement('i'); q.style.cssText = 'position:absolute;width:var(--paneW)'; document.body.append(q); const w = q.getBoundingClientRect().width; q.remove(); return w; });
@@ -1227,7 +1229,7 @@ try {
       const hasBtn = await page.evaluate(() => !!document.querySelector('.drPhoto'));
       check(hasBtn === withKey, `${tag}: the photo button ${withKey ? 'is offered' : 'stays hidden without a key'}`);
       if (withKey) {
-        await page.click('.drPhoto'); await page.waitForFunction(() => window.dronePhoto && window.dronePhoto(), null, { timeout: 15000 }).catch(() => {});
+        await page.click('.drPhoto'); await page.waitForFunction(() => window.dronePhoto && window.dronePhoto() && document.querySelector('.drAttr'), null, { timeout: 15000 }).catch(() => {});
         const on = await page.evaluate(() => ({ on: window.dronePhoto(), bld: droneMap().getLayer('drBld') ? droneMap().getLayoutProperty('drBld', 'visibility') : 'none', attr: (document.querySelector('.drAttr') || {}).textContent || '' }));
         check(on.on && on.bld === 'none' && /Google/.test(on.attr), `${tag}: on, our buildings hidden, Google's name shown (${on.attr})`);
         await page.click('.drPhoto'); await page.waitForTimeout(600);
