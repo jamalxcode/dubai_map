@@ -106,7 +106,7 @@
           '<button type="button" class="drStep drPrev" aria-label="' + T('Previous stop') + '" hidden>◀</button>' +
           '<button type="button" class="drPlay" aria-pressed="false" aria-label="' + T('Play') + '">▶</button>' +
           '<button type="button" class="drStep drNext" aria-label="' + T('Next stop') + '" hidden>▶▶</button>' +
-          '<button type="button" class="drSpeed" aria-label="' + T('Speed') + '">1×</button>' +
+          '<button type="button" class="drSpeed" aria-label="' + T('Speed') + ' 1×">1×</button>' +
           '<select class="drRoute" aria-label="' + T('Route') + '"></select>' +
           '<div class="drProg" role="progressbar" aria-label="' + T('Flight progress') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>' +
         '</div></div>';
@@ -117,7 +117,7 @@
     box.querySelector('.m3x').addEventListener('click', closeDrone);
     box.querySelector('.drPlay').addEventListener('click', () => { if (playing) pause(); else start(); });
     box.querySelector('.drResume').addEventListener('click', () => start());
-    box.querySelector('.drSpeed').addEventListener('click', () => { speedIx = (speedIx + 1) % SPEEDS.length; box.querySelector('.drSpeed').textContent = SPEEDS[speedIx] + '×'; countUse('drone-speed', SPEEDS[speedIx] + 'x'); if (still && playing) startStill(); });
+    box.querySelector('.drSpeed').addEventListener('click', () => { speedIx = (speedIx + 1) % SPEEDS.length; box.querySelector('.drSpeed').textContent = SPEEDS[speedIx] + '×'; box.querySelector('.drSpeed').setAttribute('aria-label', T('Speed') + ' ' + SPEEDS[speedIx] + '×'); countUse('drone-speed', SPEEDS[speedIx] + 'x'); if (still && playing) startStill(); });
     box.querySelector('.drPrev').addEventListener('click', () => stepStill(-1));
     box.querySelector('.drNext').addEventListener('click', () => stepStill(1));
     box.querySelectorAll('.drStep').forEach(b => b.hidden = !still);
@@ -336,7 +336,7 @@
     if (wasPlaying && !userHold) start(); else showResume();
   }
   map.on('popupopen', () => { if (away) { awaiting = false; clearTimeout(awayT); } });
-  map.on('popupclose', () => { if (!away || awaiting) return; setTimeout(() => { if (away && !map._popup && !document.querySelector('.areaSheet:not([hidden])')) back(); }, 90); });
+  map.on('popupclose', () => { if (!away || awaiting) return; setTimeout(() => { if (away && !(map._popup && map.hasLayer(map._popup)) && !document.querySelector('.areaSheet:not([hidden])')) back(); }, 90); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && mD && !away) closeDrone(); });
 
   window.openDrone = openDrone; window.closeDrone = closeDrone; window.droneMap = () => mD;

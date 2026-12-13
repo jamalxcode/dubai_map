@@ -1180,7 +1180,7 @@ try {
         await page.waitForTimeout(1500);
         const t1 = await page.evaluate(() => ({ away: droneState().away, popup: !!document.querySelector('.leaflet-popup-content h3, .leaflet-popup-content'), hidden: getComputedStyle(document.querySelector('.map3d.drone')).visibility }));
         check(t1.away && t1.popup && t1.hidden === 'hidden', `${tag}: tapping an area pauses the flight and opens its card on the map`);
-        await page.waitForFunction(() => !!map._popup, null, { timeout: 10000 }).catch(() => {});
+        await page.waitForFunction(() => !!(map._popup && map.hasLayer(map._popup)), null, { timeout: 10000 }).catch(() => {});
         await page.evaluate(() => map.closePopup());
         await page.waitForFunction(() => !droneState().away, null, { timeout: 4000 }).catch(() => {});
         const t2 = await page.evaluate(() => ({ away: droneState().away, vis: getComputedStyle(document.querySelector('.map3d.drone')).visibility }));
