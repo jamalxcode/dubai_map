@@ -20,14 +20,14 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-12T18:17:24+00:00",
+    "last_ok_at": "2026-12-13T02:02:33+00:00",
     "last_pull": {
-      "at": "2026-12-12T18:17:23+00:00",
+      "at": "2026-12-13T02:02:32+00:00",
       "export_files_updated": 0,
       "live": "current",
       "through": "2026-12-11"
     },
-    "live_checked_at": "2026-12-12T18:17:24+00:00",
+    "live_checked_at": "2026-12-13T02:02:33+00:00",
     "live_pages": 99,
     "published_seen": [
       {
@@ -117,7 +117,7 @@
   },
   "fx": {
     "date": "2026-12-11",
-    "last_ok_at": "2026-12-12T02:20:18+00:00",
+    "last_ok_at": "2026-12-13T02:02:54+00:00",
     "state": "ok",
     "status": "ok"
   },
@@ -142,7 +142,7 @@
     "status": "ok"
   },
   "hotel_stats": {
-    "last_try_at": "2026-12-12T02:19:57+00:00",
+    "last_try_at": "2026-12-13T02:02:33+00:00",
     "state": "no_key",
     "status": "no credentials"
   },
