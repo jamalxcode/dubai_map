@@ -294,7 +294,7 @@
         rec.sig = sig; rec.el.className = 'rl rl3 drLbl' + (x.single ? '' : ' grp') + (g.every(o => o.thin) ? ' thin' : '') + (rec.el.classList.contains('on') ? ' on' : '');
         rec.el.style.setProperty('--c', LABEL.colorOf(x.val)); rec.el.style.setProperty('--on', LABEL.inkOf ? LABEL.inkOf(x.val) : '');
         rec.el.innerHTML = '<b>' + safe(txt) + '</b><small>' + safe(name) + '</small>';
-        rec.el.setAttribute('aria-label', txt + ', ' + name); rec.el.title = x.single ? name : g.map(o => T.place(o.a.label)).join(', ');
+        rec.el.title = x.single ? name : g.map(o => T.place(o.a.label)).join(', ');
       }
       rec.d = x.d;
     }

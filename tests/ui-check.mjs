@@ -1136,8 +1136,9 @@ try {
   }
 
   // Drone (13 Dec): a simulated low flight with prices on the areas it passes (drone.js), on the stub style (no buildings).
+  const glBrowser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); // software WebGL, so Drone runs here
   for (const [width, height, scheme, reduced] of [[1350, 900, 'light', false], [344, 700, 'light', false], [320, 700, 'light', false], [1350, 900, 'light', true]]) {
-    const { page, errors } = await open(browser, { width, height }, scheme, '', reduced ? { reducedMotion: 'reduce' } : {});
+    const { page, errors } = await open(glBrowser, { width, height }, scheme, '', reduced ? { reducedMotion: 'reduce' } : {});
     const tag = `Drone at ${width} px${reduced ? ' (reduced motion)' : ''}`;
     if (await page.evaluate(() => !!window.maplibregl && !document.querySelector('.drBtn').hidden)) {
       const before = await page.evaluate(() => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, z: map.getZoom() }; });
@@ -1179,7 +1180,9 @@ try {
         await page.waitForTimeout(1500);
         const t1 = await page.evaluate(() => ({ away: droneState().away, popup: !!document.querySelector('.leaflet-popup-content h3, .leaflet-popup-content'), hidden: getComputedStyle(document.querySelector('.map3d.drone')).visibility }));
         check(t1.away && t1.popup && t1.hidden === 'hidden', `${tag}: tapping an area pauses the flight and opens its card on the map`);
-        await page.evaluate(() => map.closePopup()); await page.waitForTimeout(800);
+        await page.waitForFunction(() => !!map._popup, null, { timeout: 10000 }).catch(() => {});
+        await page.evaluate(() => map.closePopup());
+        await page.waitForFunction(() => !droneState().away, null, { timeout: 4000 }).catch(() => {});
         const t2 = await page.evaluate(() => ({ away: droneState().away, vis: getComputedStyle(document.querySelector('.map3d.drone')).visibility }));
         check(!t2.away && t2.vis === 'visible', `${tag}: closing the card brings the drone view back`);
       }
@@ -1200,6 +1203,7 @@ try {
     check(!errors.length, `${tag}: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
     await page.context().close();
   }
+  await glBrowser.close();
 
   // Street with Google Street View as the main view: a stand-in for Google's Maps JavaScript API (never the real one).
   {
