@@ -76,6 +76,15 @@
     return { id: 'area', name: T('Over {area}', { area: T.place(a.label) }), wp: [at(-1, 0, 300), at(-0.35, side, 250), at(0.35, -side, 250), at(1, 0, 300)] };
   }
 
+  function areaHere(c) {
+    const at = { lat: c.lat, lng: c.lng }; let a = null;
+    try { a = areaAtPoint(at); } catch (_) { a = null; }
+    if (a && a.lat != null) return a;
+    let best = null, bd = 6000; // nearest placed area within 6 km of the map's middle
+    for (const x of (typeof AREAS !== 'undefined' ? AREAS : [])) { if (x.lat == null || x.staff) continue; const m = F.metres(at, x); if (m < bd) { bd = m; best = x; } }
+    return best;
+  }
+
   // ---- Light: four times of day. Sky, haze and the sun's direction on the buildings (clear of the price blues) -----------
   const SUNS = [
     { id: 'golden', name: T('Golden hour'), sky: { 'sky-color': '#E2BC94', 'horizon-color': '#F8E3C6', 'fog-color': '#F3E4CD' }, light: [1.3, 250, 75, '#FFEBD0', 0.3] },
@@ -101,7 +110,9 @@
     map.closePopup();
     const t = ++tok;
     saved = { center: map.getCenter(), zoom: map.getZoom() };  // put back exactly on exit
-    const extra = arg && arg.area ? areaRoute(arg.area) : null;
+    // Opened from the button: fly over whatever the map shows (the area under its middle, else the nearest one), not always the same place.
+    const here = arg && arg.area ? arg.area : (!arg || !arg.route ? areaHere(saved.center) : null);
+    const extra = here ? areaRoute(here) : null;
     routes = extra ? [extra].concat(ROUTES) : ROUTES.slice();
     route = extra || ROUTES.find(r => r.id === (arg && arg.route)) || ROUTES[0];
     path = F.build(route.wp.map(([lat, lng, alt]) => ({ lat, lng, alt })), { step: 10 });

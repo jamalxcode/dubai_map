@@ -1106,6 +1106,10 @@ Three fixes after the owner's screenshots showed tiles loading but not drawn: al
 
 deck.gl drew nothing on the owner's screen although every tile loaded. The photo view now tries 3d-tiles-renderer on three.js first (vendored in `assets/vendor/tiles3d`, MIT and Apache-2.0, with three's Draco decoder), then deck.gl standalone, then deck.gl over the map, keeping the first whose canvas holds picture (checked every two seconds; 25 s after tiles arrive with nothing shown, or 60 s in all, moves on). If none show anything the view turns itself off. The `?dronedebug` panel names the way in use and has buttons for each.
 
+## Pass 114: Drone opens where you are (14 Dec)
+
+The Drone button always flew the Marina route. Opened from the button it now flies a pass over the area under the middle of the map (else the nearest placed area within 6 km, else the Marina route); the three hand-made routes stay in the route list. "Fly over this area" on a card is unchanged.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".
