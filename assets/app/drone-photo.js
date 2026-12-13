@@ -61,6 +61,19 @@
         act('no depth test', () => s.overlay.setProps({ layers: [mk({ parameters: { depthTest: false } })] }));
         act('top view', () => s.map.jumpTo({ center: [55.1384, 25.0777], zoom: 16, pitch: 0, bearing: 0 }));
         act('lift 40m', () => s.overlay.setProps({ layers: [mk({ modelMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 40, 1] })] }));
+        // "auto test": tries each way of drawing the tiles in turn, waits for them to load, and measures how much picture detail the
+        // canvas then holds (a plain background has none), so the result is a few lines of text instead of screenshots.
+        const out = document.createElement('pre'); out.className = 'drAttr'; out.style.cssText = 'inset-block-start:200px;inset-block-end:auto;white-space:pre-wrap;font-size:12px;max-width:70%'; s.box.append(out);
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        const tsOf = () => { const lv = s.overlay && s.overlay._deck && s.overlay._deck.layerManager && s.overlay._deck.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); return lv && lv.state && lv.state.tileset3d; };
+        const measure = () => new Promise(res => { const m = s.map; m.once('render', () => { try { const c = m.getCanvas(), w = 160, h = Math.round(160 * c.height / c.width), o = document.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const px = g.getImageData(0, Math.round(h * .45), w, Math.round(h * .5)).data; let e = 0, n = 0, r = 0, gg = 0, b = 0; for (let i = 0; i + 4 < px.length; i += 4) { e += Math.abs(px[i] - px[i + 4]) + Math.abs(px[i + 1] - px[i + 5]) + Math.abs(px[i + 2] - px[i + 6]); n++; r += px[i]; gg += px[i + 1]; b += px[i + 2]; } res('detail ' + (e / n).toFixed(1) + ' rgb ' + [r, gg, b].map(x => Math.round(x / n)).join(',')); } catch (er) { res('measure failed: ' + er.message); } }); m.triggerRepaint(); });
+        const lift = z => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, z, 1];
+        const variants = [['default', {}, null], ['draw only', { operation: 'draw' }, null], ['no depth test', { parameters: { depthTest: false } }, null], ['lift +40 m', { modelMatrix: lift(40) }, null], ['lift -40 m', { modelMatrix: lift(-40) }, null], ['lift +200 m', { modelMatrix: lift(200) }, null],
+          ['default, no sky, no world', {}, () => { try { s.map.setLayoutProperty('drWorld', 'visibility', 'none'); s.map.setSky({}); } catch (_) { /* none */ } }]];
+        act('auto test (~3 min)', async () => { out.textContent = 'running… do not touch'; const res = [];
+          for (const [name, props, pre] of variants) { pre && pre(); s.overlay.setProps({ layers: [mk(props)] }); const t0 = Date.now(); await wait(4000); for (;;) { const ts = tsOf(); if ((ts && ts.isLoaded && ts.isLoaded()) || Date.now() - t0 > 35000) break; await wait(1000); } await wait(2500);
+            res.push(name + ': ' + await measure() + ' (' + Math.round((Date.now() - t0) / 1000) + 's, selected ' + ((tsOf() || {}).selectedTiles || []).length + ')'); out.textContent = res.join('\n'); }
+          out.textContent = res.join('\n') + '\nDONE'; });
         const iv = setInterval(() => { if (!s.on) { clearInterval(iv); d.remove(); bar.remove(); return; }
           const lv = s.overlay && s.overlay._deck && s.overlay._deck.layerManager && s.overlay._deck.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); const ts = lv && lv.state && lv.state.tileset3d;
           let info = {}; try { const sub = lv.getSubLayers(); info.sub = sub.length; info.subIds = sub.slice(0, 2).map(l => l.constructor.name + ':' + l.id.slice(-24)); const t = ts.selectedTiles.find(x => x.content && x.content.gltf); info.t = t && { type: t.content.type, org: t.content.cartographicOrigin, gl: !!t.content.gltf, bv: t.boundingVolume && t.boundingVolume.center && [...t.boundingVolume.center].map(Math.round) }; } catch (e) { info.e = e.message; }
