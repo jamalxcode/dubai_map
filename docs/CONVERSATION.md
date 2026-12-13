@@ -647,6 +647,21 @@ Done (decisions, pass 109): an area's card has three tabs under its name: Overvi
 
 Done: the tabs were saved with their work (decisions pass 109, the log entry above, and lessons "A sticky bar inside a map pop-up pins to the map" and "Panels that hide must not remove"). Added one more lesson ("Keep shell commands plain"). Branches to delete: `card-tabs`, `docs-tabs`.
 
+### 13 Dec · "Drone mode (cinematic low-altitude flyover)"
+
+Asked: a "Drone" view beside 3D, Peaks and Street: a simulated low flight between real 3D buildings with the price labels over the areas it passes. Routes: Dubai Marina to JBR to the Palm; Sheikh Zayed Road to Downtown; Dubai Creek to Deira to Al Fahidi. Controls (play/pause, 1x/2x, route picker, exit, Resume), a "Fly over this area" action in a card, exit restoring the map exactly, no WebGL fallback, reduced-motion stills, and a screenshot of each route before opening the pull request.
+
+Done (decisions, pass 110): `drone.js` and `flight.js`, styles in `fun.css`, tests (`tests/drone.test.mjs`, a Drone block in `tests/ui-check.mjs`), Arabic strings, and these notes. On its own branch; not pushed to main.
+
+Not built in this pass (open items):
+- Hand-modelled landmarks (Burj Khalifa, Burj Al Arab, Museum of the Future, Dubai Frame) as a three.js custom layer.
+- A procedural water shader for the Gulf and the Creek.
+- A "Record" mode to export a 4K flyover video.
+- "Fly to my area" from the rent check.
+
+Branch to delete after merging: `drone-mode`.
+
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.

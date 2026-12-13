@@ -145,7 +145,7 @@
   // In the phone chip row the view chip beside it already names the view: the chip reads just "Over time" (fun.css), so
   // the views fit on two rows; its text stays the full name, which screen readers read.
   vbtn.dataset.short = T('Over time');
-  (function addBtn() { const v = document.querySelector('.views'), after = v && (v.querySelector('.stBtn') || v.querySelector('.peaksBtn'));
+  (function addBtn() { const v = document.querySelector('.views'), after = v && (v.querySelector('.drBtn') || v.querySelector('.stBtn') || v.querySelector('.peaksBtn'));
     if (after) { after.after(vbtn); syncBtn(); } else setTimeout(addBtn, 300); })();
   async function syncBtn() {
     const t = ++syncing, m = $('metric').value, unit = $('unit').value;

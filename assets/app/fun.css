@@ -235,3 +235,40 @@
 /* Phones: the Over time chip reads "Over time" (time.js data-short), so the view chips fit on two rows (8 Dec). */
 .viewChips .views .timeVBtn{font-size:0}
 .viewChips .views .timeVBtn::after{content:attr(data-short);font-size:13.5px}
+/* Drone: a low flight between the buildings, prices on the areas it passes (drone.js). The map stays left to right. */
+.map3d.drone{direction:ltr}
+[dir=rtl] .map3d.drone .drBar,[dir=rtl] .map3d.drone .drNow,[dir=rtl] .map3d.drone .drNote,[dir=rtl] .map3d.drone .m3x,[dir=rtl] .map3d.drone .drResume{direction:rtl}
+.map3d.drone .drUI{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.map3d.drone .drUI>*{pointer-events:auto}
+.map3d.drone .drLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.map3d.drone .drLabels .rl.drLbl{top:0;left:0;pointer-events:auto;opacity:0;transition:opacity .45s ease;will-change:transform;z-index:1}
+.map3d.drone .drLabels .rl.drLbl.on{opacity:var(--fade,1)}
+.map3d.drone .drLabels .rl.drLbl.grp{cursor:default}
+.map3d.drone .drNow{position:absolute;z-index:3;top:12px;inset-inline-start:50%;transform:translateX(-50%);margin:0;padding:5px 12px;border-radius:999px;background:var(--legend);color:var(--text);font:700 13px/1.2 var(--cond);letter-spacing:.02em;white-space:nowrap;max-width:calc(100% - 200px);overflow:hidden;text-overflow:ellipsis}
+[dir=rtl] .map3d.drone .drNow{transform:translateX(50%)}
+.map3d.drone .drNow[hidden]{display:none}
+.map3d.drone .drNote{bottom:62px}
+.map3d.drone .drBar{position:absolute;z-index:3;bottom:12px;inset-inline-start:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--legend);color:var(--text);box-shadow:0 4px 14px rgba(20,20,20,.22);max-width:calc(100% - 24px)}
+[dir=rtl] .map3d.drone .drBar{transform:translateX(50%)}
+.map3d.drone .drBar button,.map3d.drone .drBar select{font:700 14px/1 var(--cond);min-height:36px;min-width:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+.map3d.drone .drBar select{max-width:210px;font-weight:600}
+.map3d.drone .drBar .drPlay{background:var(--sign);color:var(--on-sign,#fff);border-color:var(--sign);min-width:44px}
+.map3d.drone .drBar button:focus-visible,.map3d.drone .drBar select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.map3d.drone .drProg{position:relative;flex:1 1 90px;min-width:60px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.map3d.drone .drProg i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:var(--gold)}
+.map3d.drone .drResume{position:absolute;z-index:3;bottom:62px;inset-inline-start:50%;transform:translateX(-50%)}
+[dir=rtl] .map3d.drone .drResume{transform:translateX(50%)}
+.map3d.drone .drResume[hidden],.map3d.drone .drStep[hidden]{display:none}
+.map3d.drone.drAway{visibility:hidden;pointer-events:none}
+.views .drBtn[aria-pressed="true"]{background:var(--sign);color:var(--on-sign,#fff);border-color:var(--sign)}
+/* Wide screens: the controls sit in the open part of the map, beside the floating side panel. */
+@media (min-width:1100px){.mapWrap .map3d.drone .drBar,.mapWrap .map3d.drone .drResume{inset-inline-start:calc(var(--paneW) + (100% - var(--paneW)) / 2)}
+  .mapWrap .map3d.drone .drNow{inset-inline-start:calc(var(--paneW) + (100% - var(--paneW)) / 2)}
+  .mapWrap .map3d.drone .m3x{inset-inline-start:calc(var(--paneW) + 12px)}.mapWrap .map3d.drone .drNote{inset-inline-start:calc(var(--paneW) + 12px)}}
+/* Phones: one compact bar along the bottom (the area's card is the 2D map's own sheet, so nothing here covers it). */
+@media (max-width:860px){.map3d.drone .drBar{inset-inline-start:8px;inset-inline-end:8px;transform:none;max-width:none;gap:6px;padding:6px 8px;bottom:8px}
+  [dir=rtl] .map3d.drone .drBar{transform:none}
+  .map3d.drone .drBar select{max-width:42vw;min-width:0;flex:1 1 auto}.map3d.drone .drProg{display:none}
+  .map3d.drone .drNow{max-width:calc(100% - 150px);font-size:12px;top:10px}.map3d.drone .drNote{display:none}.map3d.drone .drResume{bottom:58px}}
+@media (max-width:400px){.map3d.drone .drBar{gap:4px;padding:5px 6px}.map3d.drone .drBar button,.map3d.drone .drBar select{padding:0 7px;font-size:13px}.map3d.drone .drBar select{max-width:36vw}.map3d.drone .drNow{max-width:calc(100% - 130px)}}
+@media (prefers-reduced-motion:reduce){.map3d.drone .drLabels .rl.drLbl{transition:none}}

@@ -291,7 +291,7 @@
   function openStreet(a) {
     if (!canGL()) return;
     if (mS) closeStreet();
-    if (window.close3d) close3d(); if (window.closePeaks) closePeaks();
+    if (window.close3d) close3d(); if (window.closePeaks) closePeaks(); if (window.closeDrone) closeDrone();
     const s = startAt(a);
     box = document.createElement('div'); box.className = 'map3d street';
     box.innerHTML = '<div class="m3" id="mS"></div><button type="button" class="btn primary m3x">' + T('Back to the map') + '</button>' +

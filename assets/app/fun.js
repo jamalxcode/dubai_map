@@ -336,6 +336,7 @@
     if (!canGL()) return;
     if (m3) close3d();
     if (window.closeStreet) closeStreet();
+    if (window.closeDrone) closeDrone();
     if (typeof closePeaks === 'function' && mP) closePeaks();
     box3 = document.createElement('div'); box3.className = 'map3d';
     box3.innerHTML = '<div class="m3" id="m3"></div><button type="button" class="btn primary m3x">' + T('Back to 2D') + '</button>' +
@@ -480,6 +481,7 @@
     if (!canGL()) return;
     if (m3) close3d();
     if (window.closeStreet) closeStreet();
+    if (window.closeDrone) closeDrone();
     const unit = $('unit').value, pm = peakMetric(); SURF = buildSurface(unit, pm); surfVer++;
     if (!SURF) return;
     peaksProtocol();

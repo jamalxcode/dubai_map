@@ -464,3 +464,13 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** a test-editing command that deleted nothing was refused by the session's removal safety check, because a long one-liner mixed a Python edit with a grep pattern full of `$(` and escapes, which the check could not read with certainty. Nothing ran, and the edit had to be sent again.
 - **Rule:** do edits in a short Python heredoc with a quoted delimiter, and keep greps in their own simple command. Never route around the check; resend the same step in plain syntax.
+
+## A filter that is accepted can still match nothing (13 Dec 2026)
+
+- **Problem:** tinting each building by its area's price colour looked possible with `['within', polygon]` in a layer filter: MapLibre accepted the expression without an error, but it matched no building (polygon `within` isn't supported for polygon features), so the layer was silently empty.
+- **Rule:** before building on a map expression, try it on real tiles and count what it draws (`queryRenderedFeatures`); an accepted filter proves nothing. Where it can't work, tint something it can (the ground, as Street does) and write the reason in DECISIONS.
+
+## Globals declared with `let` are not on `window` (13 Dec 2026)
+
+- **Problem:** Drone's first lines read `window.POINTS` and `window.OUTLINES`, which are top-level `let`/`const` in atlas.js, so they were `undefined`: no labels, no tint, and no error.
+- **Rule:** read atlas.js's globals by name (`typeof POINTS !== 'undefined'`), as street.js does; in browser scripts a test hook that checks `window.X` can't see them either. MapLibre also loads lazily, so wait for `window.maplibregl` before opening a map view in a script.

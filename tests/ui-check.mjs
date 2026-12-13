@@ -278,7 +278,7 @@ try {
       await page.keyboard.press('ArrowRight').catch(() => {});
       await page.waitForSelector('.leaflet-popup-content .pics .strip img', { timeout: 5000 }).catch(() => {});
       const see = await page.evaluate(() => ({
-        links: [...document.querySelectorAll('.leaflet-popup-content .see a:not([data-walk]):not([data-peaks-at])')].map(a => a.href),
+        links: [...document.querySelectorAll('.leaflet-popup-content .see a:not([data-walk]):not([data-fly]):not([data-peaks-at])')].map(a => a.href),
         walk: !!document.querySelector('.leaflet-popup-content .see a[data-walk]') || !window.maplibregl,
         photos: [...document.querySelectorAll('.leaflet-popup-content .pics .strip a')].map(a => a.textContent + ' ' + a.title) }));
       check(see.links.length === 3 && see.links.every(u => /^https:\/\/www\.google\.com\//.test(u)) && see.links.some(u => /map_action=pano/.test(u)) && see.walk,
@@ -1133,6 +1133,72 @@ try {
     } else check(true, 'Street: no WebGL in this browser, so the button stays hidden');
     check(!errors.length, `Street: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
     await ctx.close();
+  }
+
+  // Drone (13 Dec): a simulated low flight with prices on the areas it passes (drone.js), on the stub style (no buildings).
+  for (const [width, height, scheme, reduced] of [[1350, 900, 'light', false], [344, 700, 'light', false], [320, 700, 'light', false], [1350, 900, 'light', true]]) {
+    const { page, errors } = await open(browser, { width, height }, scheme, '', reduced ? { reducedMotion: 'reduce' } : {});
+    const tag = `Drone at ${width} px${reduced ? ' (reduced motion)' : ''}`;
+    if (await page.evaluate(() => !!window.maplibregl && !document.querySelector('.drBtn').hidden)) {
+      const before = await page.evaluate(() => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, z: map.getZoom() }; });
+      const wide = width >= 1100;
+      check(await page.evaluate(() => !!document.querySelector('.views .drBtn')), `${tag}: a Drone button sits in the view bar`);
+      if (!wide) { const top = await page.evaluate(() => Math.round(document.querySelector('.mapWrap').getBoundingClientRect().top)); check(top < 560, `${tag}: the Drone chip leaves the map near the top (${top} px)`); }
+      await page.click('.drBtn');
+      await page.waitForFunction(() => window.droneMap && window.droneMap() && window.droneMap().loaded(), null, { timeout: 20000 }).catch(() => {});
+      const s0 = await page.evaluate(() => ({ ...droneState(), pitch: droneMap().getPitch(), pressed: document.querySelector('.drBtn').getAttribute('aria-pressed'), over: document.documentElement.scrollWidth > innerWidth }));
+      check(s0.open && s0.pressed === 'true' && s0.pitch > 60 && !s0.over, `${tag}: opens a tilted view (pitch ${Math.round(s0.pitch)}), the button is pressed, no sideways scroll`);
+      const bar = await page.evaluate(() => { const r = document.querySelector('.drBar').getBoundingClientRect(), x = document.querySelector('.drPlay').getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, w: x.width, h: x.height, vw: innerWidth, vh: innerHeight }; });
+      check(bar.l >= 0 && bar.r <= bar.vw && bar.b <= bar.vh && bar.w >= 36 && bar.h >= 36, `${tag}: the control bar fits the screen with touch-sized buttons`);
+      if (wide) { const pane = await page.evaluate(() => { const q = document.createElement('i'); q.style.cssText = 'position:absolute;width:var(--paneW)'; document.body.append(q); const w = q.getBoundingClientRect().width; q.remove(); return w; });
+        check(bar.l >= pane - 1, `${tag}: the controls sit beside the side panel, not over it`); }
+      await axe(page, tag + ', controls open');
+      if (!reduced) {
+        await page.click('.drPlay'); await page.waitForTimeout(3500);
+        const s1 = await page.evaluate(() => droneState());
+        check(s1.playing && s1.s > 20, `${tag}: playing moves the drone along the route (${Math.round(s1.s)} m)`);
+        await page.click('.drSpeed'); const sp = await page.evaluate(() => droneState().speed); check(sp === 2, `${tag}: speed switches to 2×`);
+        await page.click('.drPlay'); const s2 = await page.evaluate(() => droneState()); check(!s2.playing, `${tag}: pause stops it`);
+        // Dragging by hand pauses and offers "Resume".
+        await page.evaluate(() => { const m = droneMap(); m.fire('movestart', { originalEvent: {} }); });
+        check(await page.evaluate(() => !document.querySelector('.drResume').hidden), `${tag}: after a drag, Resume is offered`);
+      } else {
+        const s1 = await page.evaluate(() => droneState());
+        check(s1.still && await page.evaluate(() => !document.querySelector('.drNext').hidden), `${tag}: no flight, stills with next/previous stop buttons`);
+        const c0 = await page.evaluate(() => droneMap().getCenter().lng); await page.click('.drNext'); const c1 = await page.evaluate(() => droneMap().getCenter().lng);
+        check(Math.abs(c1 - c0) > 0.001, `${tag}: next stop jumps to another place`);
+      }
+      // The route picker switches routes.
+      const names = await page.evaluate(() => [...document.querySelectorAll('.drRoute option')].map(o => o.value));
+      check(names.length === 3 && names.includes('creek'), `${tag}: the route picker lists the three routes (${names.join(', ')})`);
+      await page.selectOption('.drRoute', 'szr'); check(await page.evaluate(() => droneState().route) === 'szr', `${tag}: picking a route switches to it`);
+      // Tapping an area pauses and opens its card on the usual map; closing the card brings the flight back.
+      if (wide) {
+        const area = await page.evaluate(() => { const a = AREAS.filter(x => x.lat != null && !x.staff).sort((p, q) => q.n - p.n)[0]; return a.label; });
+        await page.evaluate(l => { window.__tapArea = l; droneMap().fire('click', { lngLat: { lng: AREAS.find(a => a.label === l).lng, lat: AREAS.find(a => a.label === l).lat } }); }, area);
+        await page.waitForTimeout(1500);
+        const t1 = await page.evaluate(() => ({ away: droneState().away, popup: !!document.querySelector('.leaflet-popup-content h3, .leaflet-popup-content'), hidden: getComputedStyle(document.querySelector('.map3d.drone')).visibility }));
+        check(t1.away && t1.popup && t1.hidden === 'hidden', `${tag}: tapping an area pauses the flight and opens its card on the map`);
+        await page.evaluate(() => map.closePopup()); await page.waitForTimeout(800);
+        const t2 = await page.evaluate(() => ({ away: droneState().away, vis: getComputedStyle(document.querySelector('.map3d.drone')).visibility }));
+        check(!t2.away && t2.vis === 'visible', `${tag}: closing the card brings the drone view back`);
+      }
+      // Exit puts the map back exactly as it was.
+      await page.click('.m3x'); await page.waitForTimeout(400);
+      const after = await page.evaluate(() => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, z: map.getZoom(), gone: !document.querySelector('.map3d'), pressed: document.querySelector('.drBtn').getAttribute('aria-pressed') }; });
+      check(after.gone && after.pressed === 'false' && Math.abs(after.lat - before.lat) < 1e-6 && Math.abs(after.lng - before.lng) < 1e-6 && after.z === before.z, `${tag}: Back to the map restores the view (${after.z} vs ${before.z})`);
+      // From an area's card: "Fly over this area" starts a pass over that area.
+      if (wide) {
+        const area = await page.evaluate(() => { const a = AREAS.filter(x => x.lat != null && !x.staff).sort((p, q) => q.n - p.n)[0]; focusArea(a); return a.label; });
+        await page.waitForTimeout(1200); await showTab(page, 'see');
+        const link = await page.$(`[data-fly="${area}"]`); check(!!link, `${tag}: the card offers "Fly over this area"`);
+        if (link) { await link.click(); await page.waitForTimeout(1500);
+          check(await page.evaluate(() => droneState().open && droneState().route === 'area'), `${tag}: "Fly over this area" opens a flight over it`); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+          check(await page.evaluate(() => !document.querySelector('.map3d')), `${tag}: Escape leaves the drone view`); }
+      }
+    } else check(true, `${tag}: no WebGL in this browser, so the Drone button stays hidden`);
+    check(!errors.length, `${tag}: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
+    await page.context().close();
   }
 
   // Street with Google Street View as the main view: a stand-in for Google's Maps JavaScript API (never the real one).
