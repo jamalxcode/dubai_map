@@ -27,7 +27,7 @@
     tiles.registerPlugin(new T.TileCompressionPlugin()); tiles.registerPlugin(new T.UpdateOnChangePlugin()); tiles.registerPlugin(new T.GLTFExtensionsPlugin({ dracoLoader: draco }));
     // Sharper than the default (16): near buildings stay real photographs instead of stretched coarse meshes; a bigger cache keeps them from being thrown out and reloaded.
     const phone = Math.min(window.innerWidth, window.innerHeight) <= 860;
-    try { tiles.errorTarget = phone ? 8 : 3; tiles.lruCache.minSize = phone ? 600 : 1500; tiles.lruCache.maxSize = phone ? 900 : 2500; tiles.lruCache.maxBytesSize = (phone ? 256 : 768) * 1024 * 1024; } catch (_) { /* defaults */ }
+    try { tiles.errorTarget = phone ? 12 : 6; tiles.lruCache.minSize = phone ? 500 : 1000; tiles.lruCache.maxSize = phone ? 800 : 1800; tiles.lruCache.maxBytesSize = (phone ? 256 : 768) * 1024 * 1024; } catch (_) { /* defaults */ }
     tiles.setCamera(camera); scene.add(tiles.group);
     const probe = document.createElement('canvas'); probe.width = 64; probe.height = 36; const pg = probe.getContext('2d', { willReadFrequently: true });
     let raf = 0, dead = false, frames = 0, drawn = 0, W = 0, H = 0, lastAttr = '';
