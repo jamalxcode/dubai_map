@@ -1140,6 +1140,7 @@ try {
   for (const [width, height, scheme, reduced] of [[1350, 900, 'light', false], [344, 700, 'light', false], [320, 700, 'light', false], [1350, 900, 'light', true]]) {
     const { page, errors } = await open(glBrowser, { width, height }, scheme, '', reduced ? { reducedMotion: 'reduce' } : {});
     const tag = `Drone at ${width} px${reduced ? ' (reduced motion)' : ''}`;
+    await page.waitForFunction(() => window.maplibregl && document.querySelector('.drBtn') && !document.querySelector('.drBtn').hidden, null, { timeout: 15000 }).catch(() => {});
     if (await page.evaluate(() => !!window.maplibregl && !document.querySelector('.drBtn').hidden)) {
       const before = await page.evaluate(() => { const c = map.getCenter(); return { lat: c.lat, lng: c.lng, z: map.getZoom() }; });
       const wide = width >= 1100;
@@ -1214,6 +1215,7 @@ try {
       await page.reload(); await page.waitForFunction(() => window.atlasState === 'ready', null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(1500);
     }
     const tag = `Drone look${withKey ? ' with a Google tiles key' : ''}`;
+    await page.waitForFunction(() => window.maplibregl && document.querySelector('.drBtn') && !document.querySelector('.drBtn').hidden, null, { timeout: 15000 }).catch(() => {});
     if (await page.evaluate(() => !!window.maplibregl && !document.querySelector('.drBtn').hidden)) {
       await page.click('.drBtn'); await page.waitForFunction(() => window.droneMap && window.droneMap() && window.droneMap().loaded(), null, { timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(1500);
