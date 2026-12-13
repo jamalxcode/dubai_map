@@ -76,10 +76,20 @@
     return { id: 'area', name: T('Over {area}', { area: T.place(a.label) }), wp: [at(-1, 0, 300), at(-0.35, side, 250), at(0.35, -side, 250), at(1, 0, 300)] };
   }
 
-  // ---- Colours: a warm golden-hour sky and haze (dusk at night), kept clear of the price blues --------------------
-  const SKY = () => dark()
-    ? { 'sky-color': '#2E2638', 'horizon-color': '#8C5B45', 'fog-color': '#3B2F2D', 'sky-horizon-blend': 0.5, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.12, 'atmosphere-blend': 0.5 }
-    : { 'sky-color': '#E2BC94', 'horizon-color': '#F8E3C6', 'fog-color': '#F3E4CD', 'sky-horizon-blend': 0.5, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.15, 'atmosphere-blend': 0.6 };
+  // ---- Light: four times of day. Sky, haze and the sun's direction on the buildings (clear of the price blues) -----------
+  const SUNS = [
+    { id: 'golden', name: T('Golden hour'), sky: { 'sky-color': '#E2BC94', 'horizon-color': '#F8E3C6', 'fog-color': '#F3E4CD' }, light: [1.3, 250, 75, '#FFEBD0', 0.3] },
+    { id: 'morning', name: T('Morning'), sky: { 'sky-color': '#BFD4E6', 'horizon-color': '#F4EBDD', 'fog-color': '#EEE9E0' }, light: [1.3, 100, 70, '#FFF6E8', 0.28] },
+    { id: 'noon', name: T('Midday'), sky: { 'sky-color': '#8FB8E0', 'horizon-color': '#E6EEF5', 'fog-color': '#E8EDF1' }, light: [1.2, 180, 25, '#FFFFFF', 0.25] },
+    { id: 'dusk', name: T('Dusk'), sky: { 'sky-color': '#2E2638', 'horizon-color': '#8C5B45', 'fog-color': '#3B2F2D' }, light: [1.3, 255, 82, '#F0C0A0', 0.18] }];
+  let sunIx = 0;
+  function applySun() {
+    const u = SUNS[sunIx]; if (!mD) return;
+    try { mD.setSky(Object.assign({ 'sky-horizon-blend': 0.5, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.3, 'atmosphere-blend': u.id === 'dusk' ? 0.5 : 0.6 }, u.sky)); } catch (_) { /* no sky in an older MapLibre */ }
+    try { mD.setLight({ anchor: 'map', position: [u.light[0], u.light[1], u.light[2]], color: u.light[3], intensity: u.light[4] }); } catch (_) { /* default light */ }
+    const b = box && box.querySelector('.drSun'); if (b) { b.title = T('Light') + ': ' + u.name; b.setAttribute('aria-label', T('Light') + ': ' + u.name); }
+    box && (box.dataset.sun = u.id);
+  }
 
   // ---- Open and close ----------------------------------------------------------------------------------------------
   function openDrone(arg) {
@@ -96,10 +106,13 @@
     path = F.build(route.wp.map(([lat, lng, alt]) => ({ lat, lng, alt })), { step: 10 });
     s = 0; speedIx = 0; playing = false; away = false; awaiting = false; userHold = false; still = reduced(); stillIx = 0;
     box = document.createElement('div'); box.className = 'map3d drone';
-    box.innerHTML = '<div class="m3" id="mD"></div>' +
+    box.innerHTML = '<div class="m3" id="mD"></div><div class="drVig" aria-hidden="true"></div>' +
       '<button type="button" class="btn primary m3x">' + T('Back to the map') + '</button>' +
       '<div class="drUI"><div class="drLabels"></div>' +
         '<p class="drNow" aria-live="polite"></p>' +
+        '<div class="drTools"><button type="button" class="drSun" aria-label="' + T('Light') + '">☀</button>' +
+          '<button type="button" class="drStreet" title="' + T('Street view here') + '" aria-label="' + T('Street view here') + '">⚑</button>' +
+          (window.MediaRecorder ? '<button type="button" class="drRec" aria-pressed="false" title="' + T('Record') + '" aria-label="' + T('Record') + '">●</button>' : '') + '</div>' +
         '<p class="m3n drNote">' + T('A simulated flight over the map, not a live view. Buildings: OpenStreetMap contributors.') + '</p>' +
         '<button type="button" class="btn primary drResume" hidden>' + T('Resume') + '</button>' +
         '<div class="drBar" role="group" aria-label="' + T('Flight controls') + '">' +
@@ -118,6 +131,10 @@
     box.querySelector('.drPlay').addEventListener('click', () => { if (playing) pause(); else start(); });
     box.querySelector('.drResume').addEventListener('click', () => start());
     box.querySelector('.drSpeed').addEventListener('click', () => { speedIx = (speedIx + 1) % SPEEDS.length; box.querySelector('.drSpeed').textContent = SPEEDS[speedIx] + '×'; box.querySelector('.drSpeed').setAttribute('aria-label', T('Speed') + ' ' + SPEEDS[speedIx] + '×'); countUse('drone-speed', SPEEDS[speedIx] + 'x'); if (still && playing) startStill(); });
+    sunIx = dark() ? 3 : 0;
+    box.querySelector('.drSun').addEventListener('click', () => { sunIx = (sunIx + 1) % SUNS.length; applySun(); countUse('drone-light', SUNS[sunIx].id); });
+    box.querySelector('.drStreet').addEventListener('click', () => { const c = mD.getCenter(), a = areaAtPoint({ lat: c.lat, lng: c.lng }); if (a && window.openStreet) { countUse('drone-to-street'); openStreet(a); } });
+    const rb = box.querySelector('.drRec'); if (rb) rb.addEventListener('click', toggleRecord);
     box.querySelector('.drPrev').addEventListener('click', () => stepStill(-1));
     box.querySelector('.drNext').addEventListener('click', () => stepStill(1));
     box.querySelectorAll('.drStep').forEach(b => b.hidden = !still);
@@ -126,7 +143,7 @@
       attributionControl: { compact: true }, fadeDuration: 0, pixelRatio: small() ? Math.min(window.devicePixelRatio || 1, 1.5) : undefined,
       canvasContextAttributes: { antialias: !small() } });
     btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); countUse('drone', route.id);
-    mD.on('load', () => { if (t !== tok || !mD) return; style(); pad(); hdg = p0.heading; bnk = 0; pose(0, null); progress(); placeLabels(); nowOver(); });
+    mD.on('load', () => { if (t !== tok || !mD) return; style(); pad(); if (mD.setVerticalFieldOfView) mD.setVerticalFieldOfView(small() ? 55 : 50); document.dispatchEvent(new CustomEvent('drone:ready', { detail: { map: mD, box } })); hdg = p0.heading; bnk = 0; pose(0, null); progress(); placeLabels(); nowOver(); });
     mD.on('move', onMove);
     // Dragging, zooming or tilting by hand takes the flight over: it pauses, and "Resume" flies back onto the path.
     mD.on('movestart', e => { if (e.originalEvent && playing) { pause(); userHold = true; showResume(); } else if (e.originalEvent) { userHold = true; showResume(); } });
@@ -136,7 +153,7 @@
   }
   function closeDrone() {
     if (!mD && !box) return;
-    tok++; stopLoop(); clearInterval(stillT); clearTimeout(awayT); removeEventListener('resize', onResize);
+    document.dispatchEvent(new CustomEvent('drone:close')); stopRecord(); tok++; stopLoop(); clearInterval(stillT); clearTimeout(awayT); removeEventListener('resize', onResize);
     labels.forEach(x => x.el.remove()); labels.clear();
     try { if (mD) mD.remove(); } catch (_) { /* already gone */ }
     mD = null; if (box) box.remove(); box = null; playing = false; away = false; awaiting = false; userHold = false; path = null;
@@ -169,15 +186,33 @@
     // The buildings OpenFreeMap has (an area with none is just ground): tiers of tall towers only (their full-footprint
     // outline is marked hide_3d), warm stone, lighter the taller. Only from zoom 14, where the tiles carry them.
     if (src) mD.addLayer({ id: 'drBld', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 14, filter: ['!=', ['get', 'hide_3d'], true],
-      paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 0, d ? '#4C4237' : '#CBBDA6', 60, d ? '#695D4F' : '#E0D3BC', 250, d ? '#8B7C69' : '#F2E8D4'],
+      paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 0, d ? '#4C4237' : '#D2BFA0', 40, d ? '#5E5347' : '#DCCDB2', 100, d ? '#6E6A66' : '#D4D8DC', 200, d ? '#7C8590' : '#C3CFDB', 350, d ? '#8C98A6' : '#B4C4D6'],
         'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
         'fill-extrusion-opacity': sm ? 1 : 0.94, 'fill-extrusion-vertical-gradient': !sm } }, under);
-    try { mD.setSky(SKY()); } catch (_) { /* an older MapLibre has no sky: the plain background stays */ }
+    applySun();
   }
   // The view changed (Home picker, view bar): the ground colours and the labels follow, after the page has redrawn.
   function refresh() { setTimeout(() => { if (!mD || !mD.getSource('drAreas')) return; mD.getSource('drAreas').setData({ type: 'FeatureCollection', features: areaFeatures() });
     labels.forEach(x => x.el.remove()); labels.clear(); placeLabels(); }, 200); }
   for (const id of ['home', 'metric']) { const el = document.getElementById(id); if (el) el.addEventListener('change', refresh); }
+
+  // ---- Record: the flight as a video file, made by the browser from the map picture (labels are not in it) ------------------
+  let rec = null, recChunks = [];
+  function toggleRecord() { rec ? stopRecord() : startRecord(); }
+  function startRecord() {
+    if (!mD || rec || !window.MediaRecorder) return; const cv = mD.getCanvas(); if (!cv.captureStream) return;
+    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'], mt = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+    try { rec = new MediaRecorder(cv.captureStream(30), mt ? { mimeType: mt, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 }); } catch (_) { rec = null; return; }
+    recChunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+    const r = rec; rec.onstop = () => { if (!recChunks.length) return; const type = r.mimeType || 'video/webm', blob = new Blob(recChunks, { type }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'dubai-drone-' + route.id + (/mp4/.test(type) ? '.mp4' : '.webm'); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); recChunks = []; };
+    rec.start(1000); const b = box && box.querySelector('.drRec'); if (b) { b.setAttribute('aria-pressed', 'true'); b.title = T('Stop recording'); b.setAttribute('aria-label', T('Stop recording')); }
+    countUse('drone-record'); if (!playing) start();
+  }
+  function stopRecord() {
+    if (!rec) return; const r = rec; rec = null; try { if (r.state !== 'inactive') r.stop(); } catch (_) { /* already stopped */ }
+    const b = box && box.querySelector('.drRec'); if (b) { b.setAttribute('aria-pressed', 'false'); b.title = T('Record'); b.setAttribute('aria-label', T('Record')); }
+  }
 
   // ---- The flight --------------------------------------------------------------------------------------------------
   // Where the camera is at distance d along the path: heading eases towards the path's direction and the camera leans into
@@ -185,7 +220,9 @@
   function pose(d, dt) {
     const p = F.at(path, d), want = F.bank(path, d, CRUISE * SPEEDS[speedIx], MAX_BANK), k = dt == null ? 1 : 1 - Math.exp(-dt / 0.4);
     hdg = (hdg + F.angleDiff(p.heading, hdg) * k + 360) % 360; bnk += (want - bnk) * (dt == null ? 1 : 1 - Math.exp(-dt / 0.5));
-    const o = mD.calculateCameraOptionsFromCameraLngLatAltRotation(new maplibregl.LngLat(p.lng, p.lat), p.alt, hdg, PITCH, ROLL_SIGN * bnk);
+    // A little hand-held life: slow, small drifts in heading, pitch and lean (none with reduced motion or in stills).
+    const w = dt != null && !reduced() ? performance.now() / 1000 : 0, sh = w ? [0.25 * Math.sin(w * 1.1) + 0.12 * Math.sin(w * 2.7), 0.35 * Math.sin(w * 0.9 + 1) + 0.15 * Math.sin(w * 2.1), 0.3 * Math.sin(w * 1.7 + 2)] : [0, 0, 0];
+    const o = mD.calculateCameraOptionsFromCameraLngLatAltRotation(new maplibregl.LngLat(p.lng, p.lat), p.alt, hdg + sh[0], PITCH + sh[1], ROLL_SIGN * bnk + sh[2]);
     mD.jumpTo(o);
     cam = { lat: p.lat, lng: p.lng };
   }
@@ -224,7 +261,7 @@
     mD.easeTo(Object.assign({}, o, { duration: 900 })); return true;
   }
   function pause() { playing = false; stopLoop(); clearInterval(stillT); setPlay(false); }
-  function finish() { stopLoop(); setPlay(false); const r = box && box.querySelector('.drNow'); if (r) r.dataset.end = '1'; }
+  function finish() { stopLoop(); setPlay(false); stopRecord(); const r = box && box.querySelector('.drNow'); if (r) r.dataset.end = '1'; }
   function progress() {
     const pct = path.length ? Math.round(s / path.length * 100) : 0, p = box && box.querySelector('.drProg');
     if (p) { p.setAttribute('aria-valuenow', String(pct)); p.firstChild.style.width = pct + '%'; }

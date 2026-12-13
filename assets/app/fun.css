@@ -272,3 +272,11 @@
   .map3d.drone .drNow{max-width:calc(100% - 150px);font-size:12px;top:10px}.map3d.drone .drNote{display:none}.map3d.drone .drResume{bottom:58px}}
 @media (max-width:400px){.map3d.drone .drBar{gap:4px;padding:5px 6px}.map3d.drone .drBar button,.map3d.drone .drBar select{padding:0 7px;font-size:13px}.map3d.drone .drBar select{max-width:36vw}.map3d.drone .drNow{max-width:calc(100% - 130px)}}
 @media (prefers-reduced-motion:reduce){.map3d.drone .drLabels .rl.drLbl{transition:none}}
+/* Drone: the look (vignette, light, tools) */
+.map3d.drone .drVig{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 55%,transparent 58%,rgba(30,18,10,.28) 100%)}
+.map3d.drone[data-sun=dusk] .drVig{background:radial-gradient(ellipse at 50% 55%,transparent 50%,rgba(10,6,20,.45) 100%)}
+.map3d.drone .drTools{position:absolute;z-index:3;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:8px}
+.map3d.drone .drTools button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--legend);color:var(--text);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(20,20,20,.2)}
+.map3d.drone .drTools button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.map3d.drone .drTools .drRec[aria-pressed="true"]{background:#B3261E;color:#fff;border-color:#B3261E}
+@media (max-width:860px){.map3d.drone .drTools button{width:38px;height:38px}.map3d.drone .drTools{top:10px;inset-inline-end:8px}}
