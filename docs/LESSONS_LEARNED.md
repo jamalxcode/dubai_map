@@ -503,3 +503,10 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 - Rule: draw the tiles on deck.gl's own canvas (`interleaved: false`), not inside MapLibre's depth buffer.
 - Rule: a stand-in tile set served locally proves our own wiring only; Google's real tiles can be checked only on the live site, so `?dronedebug` shows tile counts, HTTP statuses and four ways to draw them.
 
+## Google's tiles: pick the drawing way by what shows, not by what loads (14 Dec)
+
+- Problem: deck.gl loaded and selected every Google tile (560 requests, 164 tiles) and drew none on the owner's screen, in three setups; a local stand-in tile set (Draco, texture, Earth-centred matrix, single-sided) drew fine, so the cause could not be reproduced here.
+- Rule: for anything only the live site can show, make the page check its own result (does the canvas hold picture?) and fall back to the next way; do not rely on counts of loaded tiles.
+- Rule: a second renderer (3d-tiles-renderer on three.js, the one Google's documentation shows) takes the map's camera: position from `transform.getCameraLngLat()` and `getCameraAltitude()`, heading, pitch (from straight down) and roll from the map; it lined up with MapLibre's own box to 1-2 px, level and rolled 12 degrees.
+- Rule: deck.gl 9.1's Draco decoder URLs are fixed to Google's static host; the `libraryPath` option does not change them.
+

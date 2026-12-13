@@ -2,10 +2,13 @@
  * city mesh instead of our shapes. Off unless the page carries the Google Map Tiles key (keys.js, written at deploy from the
  * secret GOOGLE_MAP_TILES_KEY; restricted by Google to this site and to that API): without it the button never appears.
  * Off by default each time Drone opens, because Google bills by session: a visitor turns it on with the camera button.
- * deck.gl (assets/vendor/deck, MIT, an unchanged copy, with its Draco decoder) draws the tiles through MapLibre's own camera, so
- * the flight, price labels and controls are the same. Google's terms are kept: its name and the tiles' own copyright credits are
- * shown while the view is on, nothing is saved or recorded from it (Record is off in this view), and the tiles are never cached by us.
- * Any failure turns the view back off and the flight goes on with the usual buildings. */
+ * The tiles are drawn the way that works on the visitor's screen, found by the page itself (14 Dec: deck.gl's drawing loaded every
+ * tile and showed none on the owner's screen): first 3d-tiles-renderer on three.js (drone-photo3.js, the renderer Google's own
+ * documentation shows), then deck.gl's standalone canvas (its official Google example), then deck.gl over the map. Each is judged by
+ * whether its canvas really holds picture; one that loads tiles and shows nothing is dropped for the next. All of them take the map's
+ * camera, so the flight, price labels and controls are the same. Google's terms are kept: its name and the tiles' own copyright
+ * credits are shown while the view is on, nothing is saved or recorded from it (Record is off in this view), and the tiles are never
+ * cached by us. If no way shows anything the view turns itself off and the flight goes on with the usual buildings. */
 (function () {
   'use strict';
   const KEY = window.GMAP_TILES_KEY;
@@ -14,12 +17,12 @@
   const ROOT = 'https://tile.googleapis.com/v1/3dtiles/root.json';
   const abs = p => new URL(p, document.baseURI).href;
   const DEBUG = /dronedebug/.test(location.search), diag = { http: {}, loaded: 0 };
-  let loading = null, st = null; // st: { map, box, btn, overlay, attr, on, ticket }
+  const ORDER = ['three', 'standalone', 'separate'], JUDGE_MS = 25000, GIVE_UP_MS = 60000;
+  let loadingDeck = null, loadingThree = null, st = null; // st: { map, box, btn, attr, on, ticket, mode, ... }
 
-  function loadDeck() {
-    if (window.deck && window.deck.Tile3DLayer) return Promise.resolve();
-    return loading || (loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/vendor/deck/deck.min.js' + VER; s.onload = ok; s.onerror = no; document.head.append(s); }));
-  }
+  const addScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + VER; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const loadDeck = () => (window.deck && window.deck.Tile3DLayer ? Promise.resolve() : loadingDeck || (loadingDeck = addScript('assets/vendor/deck/deck.min.js')));
+  const loadThree = () => (window.DronePhotoThree ? Promise.resolve() : loadingThree || (loadingThree = addScript('assets/app/drone-photo3.js')));
   // The photo view hides every drawn layer of the base map (its own grey 3D buildings, ground, roads, shields) as well as
   // ours, or they sit over Google's photos; the background and sky stay. Each layer's own visibility is remembered and put back.
   let hidden = [];
@@ -32,77 +35,99 @@
       }
     } catch (_) { /* style changing */ }
   }
-  function credits(el, set) { el.innerHTML = '<b>Google</b>' + (set.size ? ' · ' + [...set].map(s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join(', ') : ''); }
+  function credits(s, list) {
+    if (!s.attr) return; const set = new Set(list || []); s.credits = set;
+    s.attr.innerHTML = '<b>Google</b>' + (set.size ? ' · ' + [...set].map(x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join(', ') : '');
+  }
+
+  // ---- The ways of drawing ----------------------------------------------------------------------------------------
+  function stopMode(s) {
+    if (s.three) { try { s.three.stop(); } catch (_) { /* gone */ } s.three = null; }
+    if (s.overlay) { try { s.map.removeControl(s.overlay); } catch (_) { /* gone */ } s.overlay = null; }
+    if (s.sa) { try { s.map.off('move', s.sa.sync); s.sa.deck.finalize(); s.sa.host.remove(); } catch (_) { /* gone */ } s.sa = null; }
+    s.deckDrawn = 0;
+  }
+  const deckLayer = (s, ex) => new deck.Tile3DLayer(Object.assign({ id: 'drPhotoTiles', data: ROOT, operation: 'terrain+draw',
+    loadOptions: { fetch: (u, o) => fetch(u, Object.assign({}, o, { headers: Object.assign({}, o && o.headers, { 'X-GOOG-API-KEY': KEY }) })).then(r => { diag.http[r.status] = (diag.http[r.status] || 0) + 1; return r; }, e => { diag.err = String(e); throw e; }),
+      tileset: { maximumScreenSpaceError: 20, maximumMemoryUsage: window.innerWidth <= 860 ? 256 : 512, memoryAdjustedScreenSpaceError: true }, draco: { workerUrl: abs('assets/vendor/deck/draco-worker.js'), libraryPath: abs('assets/vendor/deck/libs/') } },
+    onTilesetLoad: t => { t.options.onTraversalComplete = tiles => { const c = new Set(); for (const x of tiles) { const cp = x.content && x.content.gltf && x.content.gltf.asset && x.content.gltf.asset.copyright; if (cp) cp.split(';').forEach(q => q.trim() && c.add(q.trim())); }
+      if (s.attr && [...c].join() !== [...(s.credits || [])].join()) credits(s, [...c]); return tiles; }; },
+    onTileError: e => { diag.tileErr = (diag.tileErr || 0) + 1; diag.last = String(e && e.message || e).slice(0, 80); },
+    onTileLoad: () => { diag.loaded++; },
+    onTilesetError: () => { s.deckFailed = true; } }, ex || {}));
+  // Does the deck.gl canvas hold any picture? Sampled right after a frame is drawn, the only moment its buffer can be read.
+  function sampleDeck(s, canvas) {
+    if (!canvas || ++s.deckN % 20) return; try { const p = s.probe || (s.probe = document.createElement('canvas')); p.width = 64; p.height = 36; const g = p.getContext('2d', { willReadFrequently: true }); g.drawImage(canvas, 0, 0, 64, 36);
+      const d = g.getImageData(0, 0, 64, 36).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 12) n++; s.deckDrawn = n / (64 * 36); } catch (_) { /* unreadable */ }
+  }
+  async function startMode(s, name, ticket) {
+    stopMode(s); s.mode = name; s.modeT0 = Date.now(); s.loaded0 = diag.loaded; s.deckN = 0; s.deckDrawn = 0;
+    try {
+      if (name === 'three') {
+        await loadThree(); if (!alive(s, ticket)) return;
+        const h = await window.DronePhotoThree.start({ map: s.map, box: s.box, key: KEY, onAttr: l => credits(s, l) });
+        if (!alive(s, ticket)) { h.stop(); return; } s.three = h; return;
+      }
+      await loadDeck(); if (!alive(s, ticket)) return;
+      const onAfterRender = () => sampleDeck(s, (s.sa && s.sa.deck.canvas) || (s.overlay && s.overlay._deck && s.overlay._deck.canvas));
+      if (name === 'standalone') {
+        const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1'; s.box.append(host);
+        const vs = () => { const m = s.map, c = m.getCenter(); return { longitude: c.lng, latitude: c.lat, zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), padding: m.getPadding ? m.getPadding() : undefined }; };
+        const d = new deck.Deck({ parent: host, controller: false, style: { pointerEvents: 'none' }, views: new deck.MapView({ id: 'm', minimumElevation: -500, fovy: 50 }), viewState: vs(), layers: [deckLayer(s)], onAfterRender });
+        const sync = () => d.setProps({ viewState: vs() }); s.map.on('move', sync); s.sa = { deck: d, host, sync }; return;
+      }
+      s.overlay = new deck.MapboxOverlay({ interleaved: name === 'interleaved', layers: [deckLayer(s)], onAfterRender }); s.map.addControl(s.overlay);
+    } catch (e) { diag.startErr = String(e && e.message || e); s.modeFailed = true; }
+  }
+  const alive = (s, ticket) => st === s && s.on && s.ticket === ticket;
+  // What the current way has achieved: has it got tiles, and does its canvas show them?
+  function status(s) {
+    if (s.three) { const i = s.three.info(); return { drawn: i.drawn, content: (i.used || 0) > 3, info: i }; }
+    return { drawn: s.deckDrawn || 0, content: diag.loaded - s.loaded0 > 5, info: { loaded: diag.loaded - s.loaded0 } };
+  }
+  // Every two seconds: a way that shows picture is kept; one that has tiles and shows nothing for too long, or fails, gives way to the next.
+  function judge(s, ticket) {
+    if (!alive(s, ticket)) return; const k = ORDER.indexOf(s.mode), t = Date.now() - s.modeT0, v = status(s);
+    if (v.drawn > 0.002) { s.good = s.mode; if (!s.debugOnly) return; }
+    else if (!s.good && (s.modeFailed || s.deckFailed || (v.content && t > JUDGE_MS) || t > GIVE_UP_MS)) {
+      s.modeFailed = s.deckFailed = false;
+      if (k + 1 < ORDER.length) startMode(s, ORDER[k + 1], ticket); else fail(s);
+    }
+  }
 
   function off() {
-    if (!st || !st.on) return; st.on = false; st.ticket++;
-    try { if (st.overlay) st.map.removeControl(st.overlay); } catch (_) { /* gone */ } st.overlay = null; if (st.stopStandalone) st.stopStandalone();
+    if (!st || !st.on) return; st.on = false; st.ticket++; clearInterval(st.judgeT); stopMode(st);
     setBuildings(st.map, true); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: false } }));
     if (st.attr) { st.attr.remove(); st.attr = null; } st.box.classList.remove('drPhotoOn'); st.btn.setAttribute('aria-pressed', 'false');
   }
   async function on() {
-    if (!st || st.on) return; const mine = ++st.ticket, s = st; s.on = true; s.btn.setAttribute('aria-pressed', 'true'); s.btn.disabled = true;
+    if (!st || st.on) return; const mine = ++st.ticket, s = st; s.on = true; s.good = null; s.btn.setAttribute('aria-pressed', 'true'); s.btn.disabled = true;
     try {
-      await loadDeck(); if (!st || st !== s || s.ticket !== mine) return;
-      const seen = new Set(); s.attr = document.createElement('p'); s.attr.className = 'drAttr'; credits(s.attr, seen); s.box.append(s.attr);
-      const mk = ex => new deck.Tile3DLayer(Object.assign({ id: 'drPhotoTiles', data: ROOT, operation: 'terrain+draw',
-        loadOptions: { fetch: DEBUG ? (u, o) => fetch(u, Object.assign({}, o, { headers: Object.assign({}, o && o.headers, { 'X-GOOG-API-KEY': KEY }) })).then(r => { diag.http[r.status] = (diag.http[r.status] || 0) + 1; return r; }, e => { diag.err = String(e); throw e; }) : { headers: { 'X-GOOG-API-KEY': KEY } }, tileset: { maximumScreenSpaceError: 20, maximumMemoryUsage: window.innerWidth <= 860 ? 256 : 512, memoryAdjustedScreenSpaceError: true }, draco: { workerUrl: abs('assets/vendor/deck/draco-worker.js'), libraryPath: abs('assets/vendor/deck/libs/') } },
-        onTilesetLoad: t => { t.options.onTraversalComplete = tiles => { const c = new Set(); for (const x of tiles) { const cp = x.content && x.content.gltf && x.content.gltf.asset && x.content.gltf.asset.copyright; if (cp) cp.split(';').forEach(q => q.trim() && c.add(q.trim())); }
-          if (s.attr && [...c].join() !== [...seen].join()) { seen.clear(); c.forEach(q => seen.add(q)); credits(s.attr, seen); } return tiles; }; },
-        onTileError: e => { diag.tileErr = (diag.tileErr || 0) + 1; diag.last = String(e && e.message || e).slice(0, 80); },
-        onTileLoad: () => { diag.loaded++; },
-        onTilesetError: () => { fail(s); } }, ex));
-      if (DEBUG) {
-        const d = document.createElement('pre'); d.className = 'drAttr'; d.style.cssText = 'inset-block-start:70px;inset-block-end:auto;white-space:pre-wrap;font-size:12px;max-width:70%'; s.box.append(d);
-        const bar = document.createElement('div'); bar.className = 'drAttr'; bar.style.cssText = 'inset-block-start:150px;inset-block-end:auto;display:flex;gap:6px;flex-wrap:wrap'; s.box.append(bar);
-        const logs = []; for (const k of ['error', 'warn']) { const o = console[k]; console[k] = function () { logs.push(k + ': ' + [].map.call(arguments, x => String(x && x.message || x)).join(' ').slice(0, 120)); if (logs.length > 4) logs.shift(); return o.apply(this, arguments); }; }
-        const act = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:inherit;padding:4px 8px'; b.onclick = () => { try { fn(); } catch (e) { logs.push('btn: ' + e.message); } }; bar.append(b); };
-        const ban = document.createElement('div'); ban.className = 'drAttr'; ban.style.cssText = 'inset-block-start:110px;inset-block-end:auto;inset-inline-start:50%;transform:translateX(-50%);font:700 18px/1.2 sans-serif'; s.box.append(ban);
-        act('CYCLE all (2 min)', async () => { const step = window.__cyc || 22000, V = [['1 separate canvas', () => s.mkOverlay('separate')], ['2 standalone Deck (official recipe)', () => s.mkOverlay('standalone')], ['3 interleaved', () => s.mkOverlay('interleaved')], ['4 separate, depth test off', () => s.mkOverlay('separate', { parameters: { depthTest: false } })], ['5 separate, seen from above', () => { s.mkOverlay('separate'); s.map.jumpTo({ center: [55.1384, 25.0777], zoom: 16, pitch: 0, bearing: 0 }); }]];
-          for (let i = 0; i < V.length && s.on; i++) { ban.textContent = 'VARIANT ' + V[i][0] + ' — screenshot at the end'; V[i][1](); await new Promise(r => setTimeout(r, step)); }
-          ban.textContent = 'cycle finished'; });
-        act('interleaved', () => s.mkOverlay('interleaved'));
-        act('standalone', () => s.mkOverlay('standalone'));
-        act('separate canvas', () => s.mkOverlay('separate'));
-        act('draw only', () => s.mkOverlay('separate', { operation: 'draw' }));
-        act('no depth test', () => s.mkOverlay('separate', { parameters: { depthTest: false } }));
-        act('top view', () => s.map.jumpTo({ center: [55.1384, 25.0777], zoom: 16, pitch: 0, bearing: 0 }));
-        act('lift 40m', () => s.mkOverlay('separate', { modelMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 40, 1] }));
-        const iv = setInterval(() => { if (!s.on) { clearInterval(iv); d.remove(); bar.remove(); ban.remove(); return; }
-          const dk = (s.overlay && s.overlay._deck) || (s.sa && s.sa.deck); const lv = dk && dk.layerManager && dk.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); const ts = lv && lv.state && lv.state.tileset3d;
-          let info = {}; try { const sub = lv.getSubLayers(); info.sub = sub.length; info.subIds = sub.slice(0, 2).map(l => l.constructor.name + ':' + l.id.slice(-24)); const t = ts.selectedTiles.find(x => x.content && x.content.gltf); info.t = t && { type: t.content.type, org: t.content.cartographicOrigin, gl: !!t.content.gltf, bv: t.boundingVolume && t.boundingVolume.center && [...t.boundingVolume.center].map(Math.round) }; } catch (e) { info.e = e.message; }
-          let cam = null; try { const tr = s.map.transform; cam = { z: +s.map.getZoom().toFixed(1), p: Math.round(s.map.getPitch()), fov: tr.fov, near: tr.nearZ, far: tr.farZ }; } catch (_) { /* none */ }
-          d.textContent = JSON.stringify({ diag, selected: ts && ts.selectedTiles && ts.selectedTiles.length, tiles: ts && ts.tiles && ts.tiles.length, info, cam, logs }); }, 1000);
-      }
-      // Drawn on deck.gl's own transparent canvas over the map, with its own depth buffer: sharing the map's (interleaved) left every
-      // tile hidden on the owner's screen (14 Dec). The debug view can flip it back to check.
-      // Three ways to draw the tiles: on deck.gl's own canvas over the map (default), inside the map's canvas (interleaved), or
-      // deck.gl's official example recipe: a plain Deck with its own MapView, steered by the map's camera (standalone).
-      s.stopStandalone = () => { if (s.sa) { try { s.map.off('move', s.sa.sync); s.sa.deck.finalize(); s.sa.host.remove(); } catch (_) { /* gone */ } s.sa = null; } };
-      s.mkOverlay = (mode, props) => {
-        if (s.overlay) { try { s.map.removeControl(s.overlay); } catch (_) { /* gone */ } s.overlay = null; } s.stopStandalone();
-        const layer = mk(props || {});
-        if (mode === 'standalone') {
-          const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1'; s.box.append(host);
-          const vs = () => { const m = s.map, c = m.getCenter(); return { longitude: c.lng, latitude: c.lat, zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), padding: m.getPadding ? m.getPadding() : undefined }; };
-          const d = new deck.Deck({ parent: host, controller: false, style: { pointerEvents: 'none' }, views: new deck.MapView({ id: 'm', minimumElevation: -500, fovy: 50 }), viewState: vs(), layers: [layer] });
-          const sync = () => d.setProps({ viewState: vs() }); s.map.on('move', sync); s.sa = { deck: d, host, sync }; return;
-        }
-        s.overlay = new deck.MapboxOverlay({ interleaved: mode === 'interleaved', layers: [layer] }); s.map.addControl(s.overlay);
-      };
-      s.mkOverlay('separate');
+      s.attr = document.createElement('p'); s.attr.className = 'drAttr'; credits(s, []); s.box.append(s.attr);
       setBuildings(s.map, false); s.box.classList.add('drPhotoOn'); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: true } })); if (window.countUse) countUse('drone-photo');
+      if (DEBUG) debugPanel(s, mine);
+      s.judgeT = setInterval(() => judge(s, mine), 2000);
+      await startMode(s, ORDER[0], mine);
     } catch (_) { fail(s); } finally { s.btn.disabled = false; }
   }
   function fail(s) { if (st !== s) return; off(); s.btn.title = T('Photo view unavailable'); s.btn.setAttribute('aria-label', T('Photo view unavailable')); }
+
+  // ---- ?dronedebug: what the page sees, and the ways of drawing by hand ---------------------------------------------
+  function debugPanel(s, ticket) {
+    const d = document.createElement('pre'); d.className = 'drAttr'; d.style.cssText = 'inset-block-start:70px;inset-block-end:auto;white-space:pre-wrap;font-size:12px;max-width:70%'; s.box.append(d);
+    const bar = document.createElement('div'); bar.className = 'drAttr'; bar.style.cssText = 'inset-block-start:150px;inset-block-end:auto;display:flex;gap:6px;flex-wrap:wrap'; s.box.append(bar);
+    for (const m of ['three', 'standalone', 'separate', 'interleaved']) { const b = document.createElement('button'); b.textContent = m; b.style.cssText = 'font:inherit;padding:4px 8px'; b.onclick = () => { s.good = null; clearInterval(s.judgeT); startMode(s, m, ticket); }; bar.append(b); }
+    const iv = setInterval(() => { if (!alive(s, ticket)) { clearInterval(iv); d.remove(); bar.remove(); return; } let v = {}; try { v = status(s); } catch (_) { /* none */ }
+      d.textContent = JSON.stringify({ mode: s.mode, good: s.good, secs: Math.round((Date.now() - s.modeT0) / 1000), status: v, diag, err: diag.startErr }); }, 1000);
+  }
 
   document.addEventListener('drone:ready', e => {
     const box = e.detail.box, tools = box.querySelector('.drTools'); if (!tools) return;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'drPhoto'; btn.textContent = '📷'; btn.setAttribute('aria-pressed', 'false');
     btn.title = T('Photo view (Google 3D)'); btn.setAttribute('aria-label', T('Photo view (Google 3D)')); tools.prepend(btn);
-    st = { map: e.detail.map, box, btn, overlay: null, attr: null, on: false, ticket: 0 };
+    st = { map: e.detail.map, box, btn, attr: null, on: false, ticket: 0 };
     btn.addEventListener('click', () => { st.on ? off() : on(); });
   });
-  document.addEventListener('drone:close', () => { if (st) { st.ticket++; st.on = false; st = null; } });
+  document.addEventListener('drone:close', () => { if (st) { st.ticket++; st.on = false; clearInterval(st.judgeT); stopMode(st); st = null; } });
   window.dronePhoto = () => st && st.on;
 })();

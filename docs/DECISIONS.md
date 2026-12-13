@@ -1102,6 +1102,10 @@ Asked: "do it all" for the photo-real ideas (atmosphere, sun, street view, build
 
 Three fixes after the owner's screenshots showed tiles loading but not drawn: all base map layers are hidden in the photo view (not just ours); the tile cache is sized like deck.gl's Google example; the tiles are drawn on deck.gl's own canvas instead of inside the map's depth buffer. `?dronedebug` adds a status box and buttons (interleaved, separate canvas, draw only, no depth test, lift 40 m, top view) so the owner can compare on the live site. Left out: an automatic pixel test (it read the same for every setting).
 
+## Pass 113: the photo view finds a way that shows (14 Dec)
+
+deck.gl drew nothing on the owner's screen although every tile loaded. The photo view now tries 3d-tiles-renderer on three.js first (vendored in `assets/vendor/tiles3d`, MIT and Apache-2.0, with three's Draco decoder), then deck.gl standalone, then deck.gl over the map, keeping the first whose canvas holds picture (checked every two seconds; 25 s after tiles arrive with nothing shown, or 60 s in all, moves on). If none show anything the view turns itself off. The `?dronedebug` panel names the way in use and has buttons for each.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".
