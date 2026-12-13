@@ -45,14 +45,28 @@
     try {
       await loadDeck(); if (!st || st !== s || s.ticket !== mine) return;
       const seen = new Set(); s.attr = document.createElement('p'); s.attr.className = 'drAttr'; credits(s.attr, seen); s.box.append(s.attr);
-      const layer = new deck.Tile3DLayer({ id: 'drPhotoTiles', data: ROOT, operation: 'terrain+draw',
+      const mk = ex => new deck.Tile3DLayer(Object.assign({ id: 'drPhotoTiles', data: ROOT, operation: 'terrain+draw',
         loadOptions: { fetch: DEBUG ? (u, o) => fetch(u, Object.assign({}, o, { headers: Object.assign({}, o && o.headers, { 'X-GOOG-API-KEY': KEY }) })).then(r => { diag.http[r.status] = (diag.http[r.status] || 0) + 1; return r; }, e => { diag.err = String(e); throw e; }) : { headers: { 'X-GOOG-API-KEY': KEY } }, draco: { workerUrl: abs('assets/vendor/deck/draco-worker.js'), libraryPath: abs('assets/vendor/deck/libs/') } },
         onTilesetLoad: t => { t.options.onTraversalComplete = tiles => { const c = new Set(); for (const x of tiles) { const cp = x.content && x.content.gltf && x.content.gltf.asset && x.content.gltf.asset.copyright; if (cp) cp.split(';').forEach(q => q.trim() && c.add(q.trim())); }
           if (s.attr && [...c].join() !== [...seen].join()) { seen.clear(); c.forEach(q => seen.add(q)); credits(s.attr, seen); } return tiles; }; },
         onTileError: e => { diag.tileErr = (diag.tileErr || 0) + 1; diag.last = String(e && e.message || e).slice(0, 80); },
         onTileLoad: () => { diag.loaded++; },
-        onTilesetError: () => { fail(s); } });
-      if (DEBUG) { const d = document.createElement('pre'); d.className = 'drAttr'; d.style.cssText = 'inset-block-start:70px;inset-block-end:auto;white-space:pre-wrap;font-size:12px'; s.box.append(d); s.dbg = d; const iv = setInterval(() => { if (!s.on) { clearInterval(iv); d.remove(); return; } const lv = s.overlay && s.overlay._deck && s.overlay._deck.layerManager && s.overlay._deck.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); const ts = lv && lv.state && lv.state.tileset3d; d.textContent = JSON.stringify({ diag, selected: ts && ts.selectedTiles && ts.selectedTiles.length, tiles: ts && ts.tiles && ts.tiles.length }); }, 1000); }
+        onTilesetError: () => { fail(s); } }, ex)); const layer = mk();
+      if (DEBUG) {
+        const d = document.createElement('pre'); d.className = 'drAttr'; d.style.cssText = 'inset-block-start:70px;inset-block-end:auto;white-space:pre-wrap;font-size:12px;max-width:70%'; s.box.append(d);
+        const bar = document.createElement('div'); bar.className = 'drAttr'; bar.style.cssText = 'inset-block-start:150px;inset-block-end:auto;display:flex;gap:6px;flex-wrap:wrap'; s.box.append(bar);
+        const logs = []; for (const k of ['error', 'warn']) { const o = console[k]; console[k] = function () { logs.push(k + ': ' + [].map.call(arguments, x => String(x && x.message || x)).join(' ').slice(0, 120)); if (logs.length > 4) logs.shift(); return o.apply(this, arguments); }; }
+        const act = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:inherit;padding:4px 8px'; b.onclick = () => { try { fn(); } catch (e) { logs.push('btn: ' + e.message); } }; bar.append(b); };
+        act('draw only', () => s.overlay.setProps({ layers: [mk({ operation: 'draw' })] }));
+        act('no depth test', () => s.overlay.setProps({ layers: [mk({ parameters: { depthTest: false } })] }));
+        act('top view', () => s.map.jumpTo({ center: [55.1384, 25.0777], zoom: 16, pitch: 0, bearing: 0 }));
+        act('lift 40m', () => s.overlay.setProps({ layers: [mk({ modelMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 40, 1] })] }));
+        const iv = setInterval(() => { if (!s.on) { clearInterval(iv); d.remove(); bar.remove(); return; }
+          const lv = s.overlay && s.overlay._deck && s.overlay._deck.layerManager && s.overlay._deck.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); const ts = lv && lv.state && lv.state.tileset3d;
+          let info = {}; try { const sub = lv.getSubLayers(); info.sub = sub.length; info.subIds = sub.slice(0, 2).map(l => l.constructor.name + ':' + l.id.slice(-24)); const t = ts.selectedTiles.find(x => x.content && x.content.gltf); info.t = t && { type: t.content.type, org: t.content.cartographicOrigin, gl: !!t.content.gltf, bv: t.boundingVolume && t.boundingVolume.center && [...t.boundingVolume.center].map(Math.round) }; } catch (e) { info.e = e.message; }
+          let cam = null; try { const tr = s.map.transform; cam = { z: +s.map.getZoom().toFixed(1), p: Math.round(s.map.getPitch()), fov: tr.fov, near: tr.nearZ, far: tr.farZ }; } catch (_) { /* none */ }
+          d.textContent = JSON.stringify({ diag, selected: ts && ts.selectedTiles && ts.selectedTiles.length, tiles: ts && ts.tiles && ts.tiles.length, info, cam, logs }); }, 1000);
+      }
       s.overlay = new deck.MapboxOverlay({ interleaved: true, layers: [layer] }); s.map.addControl(s.overlay);
       setBuildings(s.map, false); s.box.classList.add('drPhotoOn'); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: true } })); if (window.countUse) countUse('drone-photo');
     } catch (_) { fail(s); } finally { s.btn.disabled = false; }
