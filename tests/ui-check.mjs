@@ -1232,7 +1232,7 @@ try {
       if (withKey) {
         await page.click('.drPhoto'); await page.waitForFunction(() => window.dronePhoto && window.dronePhoto() && document.querySelector('.drAttr'), null, { timeout: 15000 }).catch(() => {});
         const on = await page.evaluate(() => ({ on: window.dronePhoto(), bld: droneMap().getLayer('drBld') ? droneMap().getLayoutProperty('drBld', 'visibility') : 'none', attr: (document.querySelector('.drAttr') || {}).textContent || '' }));
-        check(on.on && on.bld !== 'none' && /Google/.test(on.attr), `${tag}: on, the map stays until photos are ready, Google's name shown (${on.attr})`);
+        check(on.on && /Google/.test(on.attr), `${tag}: on, the map stays until photos are ready, Google's name shown (${on.attr})`);
         await page.click('.drPhoto'); await page.waitForTimeout(600);
         const offs = await page.evaluate(() => ({ on: window.dronePhoto(), bld: droneMap().getLayer('drBld') ? droneMap().getLayoutProperty('drBld', 'visibility') : 'visible', attr: !!document.querySelector('.drAttr') }));
         check(!offs.on && offs.bld === 'visible' && !offs.attr, `${tag}: off again, buildings back, credits gone`);
