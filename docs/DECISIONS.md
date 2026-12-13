@@ -1098,6 +1098,10 @@ Asked: "do it all" for the photo-real ideas (atmosphere, sun, street view, build
 - **Photo view (`drone-photo.js`):** Google's Photorealistic 3D Tiles through deck.gl (vendored, MIT, with its Draco decoder), drawn inside the Drone's own MapLibre map so the flight and labels are unchanged. Needs the secret `GOOGLE_MAP_TILES_KEY`, written into `keys.js` at deploy; the button does not exist without it. Off each time Drone opens, because Google bills per session. Google's name and the tiles' credits are shown while on; nothing is recorded or cached. No Cesium account was needed: deck.gl reads the tiles directly.
 - **What could not be tested here:** Google's host and tiles are blocked in the build sandbox and the key only works from the live site, so the real imagery and the Draco decoding were not seen. The tests use a stand-in tileset and check the wiring only.
 
+## Pass 112: making the Drone photo view show Google's tiles (14 Dec)
+
+Three fixes after the owner's screenshots showed tiles loading but not drawn: all base map layers are hidden in the photo view (not just ours); the tile cache is sized like deck.gl's Google example; the tiles are drawn on deck.gl's own canvas instead of inside the map's depth buffer. `?dronedebug` adds a status box and buttons (interleaved, separate canvas, draw only, no depth test, lift 40 m, top view) so the owner can compare on the live site. Left out: an automatic pixel test (it read the same for every setting).
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

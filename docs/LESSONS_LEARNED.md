@@ -494,3 +494,12 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** hand-drawn landmark models sat inside the tiles' own flat boxes for the same buildings, so the model was hidden or doubled.
 - **Rule:** when a model replaces a tile building, filter that building out (here by its unique height, since MapLibre can't filter polygons by place).
+
+## Google's 3D tiles loaded but nothing showed (14 Dec)
+
+- Problem: the Drone photo view's tiles downloaded and were "selected" but nothing was drawn; then the base map's own grey buildings covered them.
+- Rule: when a view replaces the base map's look, hide every drawn base layer (the style has its own `building-3d`), not only ours, and put each layer's visibility back after.
+- Rule: size deck.gl's tile cache as its Google example does (`maximumMemoryUsage` 512 MB, 256 on phones): the 32 MB default threw tiles away as fast as they loaded.
+- Rule: draw the tiles on deck.gl's own canvas (`interleaved: false`), not inside MapLibre's depth buffer.
+- Rule: a stand-in tile set served locally proves our own wiring only; Google's real tiles can be checked only on the live site, so `?dronedebug` shows tile counts, HTTP statuses and four ways to draw them.
+
