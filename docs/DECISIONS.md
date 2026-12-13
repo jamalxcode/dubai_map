@@ -1083,6 +1083,7 @@ Asked: a "Drone" view next to 3D, Peaks and Street: a simulated drone flight at 
 - **A tapped area opens its card on the 2D map:** a card's tabs, photos and the phone sheet work only in a Leaflet pop-up, so a tap on a label or the ground hides the drone view, shows the 2D map with the card as usual, and closing the card brings the drone back where it was (a fallback of 6 s if no card appears). Dragging or tilting by hand pauses; Resume eases back onto the path.
 - **Exit** puts the 2D map's centre and zoom back exactly as saved on opening; opening 3D, Peaks or Street closes Drone and the other way round.
 - **Fallbacks and cost:** the button is hidden without WebGL (the classic OSM map path is untouched). Phones use a lower pixel ratio, no antialiasing and flat building shading. With reduced motion there is no flight: stills at each waypoint, next/previous buttons, one every 5 s when played. Buildings are absent in the tests' stub style and Drone works without them.
+- **Tests:** unit tests for the path maths, the routes (inside Dubai, 190 to 340 m, Arabic names) and the wiring (`tests/drone.test.mjs`); a Drone block in `tests/ui-check.mjs` run in its own software-WebGL browser (the default headless one often has no WebGL) at 1350, 344 and 320 px and in reduced motion. Merged to main on 13 Dec.
 - **Left for later (CONVERSATION.md):** hand-modelled landmarks as a three.js layer, a water shader, a "Record" mode for a 4K video, "Fly to my area" from the rent check.
 
 ## Change log

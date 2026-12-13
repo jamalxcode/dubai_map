@@ -651,7 +651,7 @@ Done: the tabs were saved with their work (decisions pass 109, the log entry abo
 
 Asked: a "Drone" view beside 3D, Peaks and Street: a simulated low flight between real 3D buildings with the price labels over the areas it passes. Routes: Dubai Marina to JBR to the Palm; Sheikh Zayed Road to Downtown; Dubai Creek to Deira to Al Fahidi. Controls (play/pause, 1x/2x, route picker, exit, Resume), a "Fly over this area" action in a card, exit restoring the map exactly, no WebGL fallback, reduced-motion stills, and a screenshot of each route before opening the pull request.
 
-Done (decisions, pass 110): `drone.js` and `flight.js`, styles in `fun.css`, tests (`tests/drone.test.mjs`, a Drone block in `tests/ui-check.mjs`), Arabic strings, and these notes. On its own branch; not pushed to main.
+Done (decisions, pass 110): `drone.js` and `flight.js`, styles in `fun.css`, tests (`tests/drone.test.mjs`, a Drone block in `tests/ui-check.mjs`), Arabic strings, and these notes. Merged to main on 13 Dec after the owner saw a screenshot of each route and said "yes merge it to main"; all three suites passed and Deploy succeeded. Two choices the owner was told about: a tapped area opens its card on the 2D map and the drone view returns when it is closed (no docked card), and the waypoints are hand-placed and only eyeballed on real tiles (the Marina route's JBR leg briefly faces the sea; worth a look by the owner).
 
 Not built in this pass (open items):
 - Hand-modelled landmarks (Burj Khalifa, Burj Al Arab, Museum of the Future, Dubai Frame) as a three.js custom layer.

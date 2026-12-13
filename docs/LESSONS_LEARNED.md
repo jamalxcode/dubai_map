@@ -474,3 +474,13 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** Drone's first lines read `window.POINTS` and `window.OUTLINES`, which are top-level `let`/`const` in atlas.js, so they were `undefined`: no labels, no tint, and no error.
 - **Rule:** read atlas.js's globals by name (`typeof POINTS !== 'undefined'`), as street.js does; in browser scripts a test hook that checks `window.X` can't see them either. MapLibre also loads lazily, so wait for `window.maplibregl` before opening a map view in a script.
+
+## Leaflet keeps `map._popup` after a pop-up closes (13 Dec 2026)
+
+- **Problem:** Drone waited for the card to close by checking `!map._popup`, which stayed set after the pop-up was removed, so the drone never came back (a test caught it).
+- **Rule:** ask `map.hasLayer(map._popup)` (or listen to `popupclose` and check that), never just `map._popup`.
+
+## Run WebGL checks in a browser that has WebGL (13 Dec 2026)
+
+- **Problem:** the plain headless browser in `ui-check.mjs` often has no WebGL, so a new map view's checks silently turned into "no WebGL, button hidden" passes at three of four widths.
+- **Rule:** a feature that needs WebGL gets its own browser launched with software GL (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`); and an `aria-label` on a button must contain its visible text ("Speed 1×"), or axe reports `label-content-name-mismatch`.
