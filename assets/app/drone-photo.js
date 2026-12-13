@@ -36,7 +36,7 @@
 
   function off() {
     if (!st || !st.on) return; st.on = false; st.ticket++;
-    try { if (st.overlay) st.map.removeControl(st.overlay); } catch (_) { /* gone */ } st.overlay = null;
+    try { if (st.overlay) st.map.removeControl(st.overlay); } catch (_) { /* gone */ } st.overlay = null; if (st.stopStandalone) st.stopStandalone();
     setBuildings(st.map, true); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: false } }));
     if (st.attr) { st.attr.remove(); st.attr = null; } st.box.classList.remove('drPhotoOn'); st.btn.setAttribute('aria-pressed', 'false');
   }
@@ -57,22 +57,40 @@
         const bar = document.createElement('div'); bar.className = 'drAttr'; bar.style.cssText = 'inset-block-start:150px;inset-block-end:auto;display:flex;gap:6px;flex-wrap:wrap'; s.box.append(bar);
         const logs = []; for (const k of ['error', 'warn']) { const o = console[k]; console[k] = function () { logs.push(k + ': ' + [].map.call(arguments, x => String(x && x.message || x)).join(' ').slice(0, 120)); if (logs.length > 4) logs.shift(); return o.apply(this, arguments); }; }
         const act = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:inherit;padding:4px 8px'; b.onclick = () => { try { fn(); } catch (e) { logs.push('btn: ' + e.message); } }; bar.append(b); };
-        act('interleaved', () => s.mkOverlay(true));
-        act('separate canvas', () => s.mkOverlay(false));
-        act('draw only', () => s.overlay.setProps({ layers: [mk({ operation: 'draw' })] }));
-        act('no depth test', () => s.overlay.setProps({ layers: [mk({ parameters: { depthTest: false } })] }));
+        const ban = document.createElement('div'); ban.className = 'drAttr'; ban.style.cssText = 'inset-block-start:110px;inset-block-end:auto;inset-inline-start:50%;transform:translateX(-50%);font:700 18px/1.2 sans-serif'; s.box.append(ban);
+        act('CYCLE all (2 min)', async () => { const step = window.__cyc || 22000, V = [['1 separate canvas', () => s.mkOverlay('separate')], ['2 standalone Deck (official recipe)', () => s.mkOverlay('standalone')], ['3 interleaved', () => s.mkOverlay('interleaved')], ['4 separate, depth test off', () => s.mkOverlay('separate', { parameters: { depthTest: false } })], ['5 separate, seen from above', () => { s.mkOverlay('separate'); s.map.jumpTo({ center: [55.1384, 25.0777], zoom: 16, pitch: 0, bearing: 0 }); }]];
+          for (let i = 0; i < V.length && s.on; i++) { ban.textContent = 'VARIANT ' + V[i][0] + ' — screenshot at the end'; V[i][1](); await new Promise(r => setTimeout(r, step)); }
+          ban.textContent = 'cycle finished'; });
+        act('interleaved', () => s.mkOverlay('interleaved'));
+        act('standalone', () => s.mkOverlay('standalone'));
+        act('separate canvas', () => s.mkOverlay('separate'));
+        act('draw only', () => s.mkOverlay('separate', { operation: 'draw' }));
+        act('no depth test', () => s.mkOverlay('separate', { parameters: { depthTest: false } }));
         act('top view', () => s.map.jumpTo({ center: [55.1384, 25.0777], zoom: 16, pitch: 0, bearing: 0 }));
-        act('lift 40m', () => s.overlay.setProps({ layers: [mk({ modelMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 40, 1] })] }));
-        const iv = setInterval(() => { if (!s.on) { clearInterval(iv); d.remove(); bar.remove(); return; }
-          const lv = s.overlay && s.overlay._deck && s.overlay._deck.layerManager && s.overlay._deck.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); const ts = lv && lv.state && lv.state.tileset3d;
+        act('lift 40m', () => s.mkOverlay('separate', { modelMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 40, 1] }));
+        const iv = setInterval(() => { if (!s.on) { clearInterval(iv); d.remove(); bar.remove(); ban.remove(); return; }
+          const dk = (s.overlay && s.overlay._deck) || (s.sa && s.sa.deck); const lv = dk && dk.layerManager && dk.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); const ts = lv && lv.state && lv.state.tileset3d;
           let info = {}; try { const sub = lv.getSubLayers(); info.sub = sub.length; info.subIds = sub.slice(0, 2).map(l => l.constructor.name + ':' + l.id.slice(-24)); const t = ts.selectedTiles.find(x => x.content && x.content.gltf); info.t = t && { type: t.content.type, org: t.content.cartographicOrigin, gl: !!t.content.gltf, bv: t.boundingVolume && t.boundingVolume.center && [...t.boundingVolume.center].map(Math.round) }; } catch (e) { info.e = e.message; }
           let cam = null; try { const tr = s.map.transform; cam = { z: +s.map.getZoom().toFixed(1), p: Math.round(s.map.getPitch()), fov: tr.fov, near: tr.nearZ, far: tr.farZ }; } catch (_) { /* none */ }
           d.textContent = JSON.stringify({ diag, selected: ts && ts.selectedTiles && ts.selectedTiles.length, tiles: ts && ts.tiles && ts.tiles.length, info, cam, logs }); }, 1000);
       }
       // Drawn on deck.gl's own transparent canvas over the map, with its own depth buffer: sharing the map's (interleaved) left every
       // tile hidden on the owner's screen (14 Dec). The debug view can flip it back to check.
-      s.mkOverlay = inter => { if (s.overlay) try { s.map.removeControl(s.overlay); } catch (_) { /* gone */ } s.overlay = new deck.MapboxOverlay({ interleaved: inter, layers: [mk()] }); s.map.addControl(s.overlay); };
-      s.mkOverlay(false);
+      // Three ways to draw the tiles: on deck.gl's own canvas over the map (default), inside the map's canvas (interleaved), or
+      // deck.gl's official example recipe: a plain Deck with its own MapView, steered by the map's camera (standalone).
+      s.stopStandalone = () => { if (s.sa) { try { s.map.off('move', s.sa.sync); s.sa.deck.finalize(); s.sa.host.remove(); } catch (_) { /* gone */ } s.sa = null; } };
+      s.mkOverlay = (mode, props) => {
+        if (s.overlay) { try { s.map.removeControl(s.overlay); } catch (_) { /* gone */ } s.overlay = null; } s.stopStandalone();
+        const layer = mk(props || {});
+        if (mode === 'standalone') {
+          const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1'; s.box.append(host);
+          const vs = () => { const m = s.map, c = m.getCenter(); return { longitude: c.lng, latitude: c.lat, zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), padding: m.getPadding ? m.getPadding() : undefined }; };
+          const d = new deck.Deck({ parent: host, controller: false, style: { pointerEvents: 'none' }, views: new deck.MapView({ id: 'm', minimumElevation: -500, fovy: 50 }), viewState: vs(), layers: [layer] });
+          const sync = () => d.setProps({ viewState: vs() }); s.map.on('move', sync); s.sa = { deck: d, host, sync }; return;
+        }
+        s.overlay = new deck.MapboxOverlay({ interleaved: mode === 'interleaved', layers: [layer] }); s.map.addControl(s.overlay);
+      };
+      s.mkOverlay('separate');
       setBuildings(s.map, false); s.box.classList.add('drPhotoOn'); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: true } })); if (window.countUse) countUse('drone-photo');
     } catch (_) { fail(s); } finally { s.btn.disabled = false; }
   }
