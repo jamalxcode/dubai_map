@@ -484,3 +484,13 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 
 - **Problem:** the plain headless browser in `ui-check.mjs` often has no WebGL, so a new map view's checks silently turned into "no WebGL, button hidden" passes at three of four widths.
 - **Rule:** a feature that needs WebGL gets its own browser launched with software GL (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`); and an `aria-label` on a button must contain its visible text ("Speed 1×"), or axe reports `label-content-name-mismatch`.
+
+## Sample inside a bounding box before testing a polygon (13 Dec 2026)
+
+- **Problem:** Drone's water glitter threw 140,000 random points at the Gulf's outline (thousands of vertices each), which froze the page for minutes.
+- **Rule:** cap the tries, skip outlines whose bounding box misses the area, and test the bounding box before the point-in-polygon walk.
+
+## Don't draw the same landmark twice (13 Dec 2026)
+
+- **Problem:** hand-drawn landmark models sat inside the tiles' own flat boxes for the same buildings, so the model was hidden or doubled.
+- **Rule:** when a model replaces a tile building, filter that building out (here by its unique height, since MapLibre can't filter polygons by place).

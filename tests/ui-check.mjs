@@ -1203,6 +1203,40 @@ try {
     check(!errors.length, `${tag}: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
     await page.context().close();
   }
+  // Drone's look and photo view (13 Dec): the light button cycles, the street button is there, and the photo view stays hidden
+  // without a Google key, and with a stand-in key and stand-in Google tiles it turns on and off, restoring the buildings.
+  for (const withKey of [false, true]) {
+    const { page, errors } = await open(glBrowser, { width: 1350, height: 900 }, 'light', '', { reducedMotion: 'reduce' });
+    if (withKey) {
+      await page.route(/assets\/app\/keys\.js/, r => r.fulfill({ contentType: 'application/javascript', body: "window.GMAP_TILES_KEY = 'TESTKEY';" }));
+      await page.route(/tile\.googleapis\.com/, r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+        body: JSON.stringify({ asset: { version: '1.0' }, geometricError: 5000, root: { boundingVolume: { region: [0.96, 0.43, 0.97, 0.44, -100, 1000] }, geometricError: 2000, refine: 'REPLACE' } }) }));
+      await page.reload(); await page.waitForFunction(() => window.atlasState === 'ready', null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(1500);
+    }
+    const tag = `Drone look${withKey ? ' with a Google tiles key' : ''}`;
+    if (await page.evaluate(() => !!window.maplibregl && !document.querySelector('.drBtn').hidden)) {
+      await page.click('.drBtn'); await page.waitForFunction(() => window.droneMap && window.droneMap() && window.droneMap().loaded(), null, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const sun0 = await page.evaluate(() => document.querySelector('.map3d.drone').dataset.sun); await page.click('.drSun');
+      const sun1 = await page.evaluate(() => document.querySelector('.map3d.drone').dataset.sun);
+      check(sun0 && sun1 && sun0 !== sun1, `${tag}: the light button changes the time of day (${sun0} to ${sun1})`);
+      check(await page.evaluate(() => !!document.querySelector('.drStreet') && !!document.querySelector('.drVig')), `${tag}: street button and vignette are there`);
+      await axe(page, tag + ', tools shown');
+      const hasBtn = await page.evaluate(() => !!document.querySelector('.drPhoto'));
+      check(hasBtn === withKey, `${tag}: the photo button ${withKey ? 'is offered' : 'stays hidden without a key'}`);
+      if (withKey) {
+        await page.click('.drPhoto'); await page.waitForFunction(() => window.dronePhoto && window.dronePhoto(), null, { timeout: 15000 }).catch(() => {});
+        const on = await page.evaluate(() => ({ on: window.dronePhoto(), bld: droneMap().getLayer('drBld') ? droneMap().getLayoutProperty('drBld', 'visibility') : 'none', attr: (document.querySelector('.drAttr') || {}).textContent || '' }));
+        check(on.on && on.bld === 'none' && /Google/.test(on.attr), `${tag}: on, our buildings hidden, Google's name shown (${on.attr})`);
+        await page.click('.drPhoto'); await page.waitForTimeout(600);
+        const offs = await page.evaluate(() => ({ on: window.dronePhoto(), bld: droneMap().getLayer('drBld') ? droneMap().getLayoutProperty('drBld', 'visibility') : 'visible', attr: !!document.querySelector('.drAttr') }));
+        check(!offs.on && offs.bld === 'visible' && !offs.attr, `${tag}: off again, buildings back, credits gone`);
+      }
+      await page.click('.m3x');
+    } else check(true, `${tag}: no WebGL in this browser, so Drone stays hidden`);
+    check(!errors.length, `${tag}: no script errors${errors.length ? ': ' + errors.join('; ') : ''}`);
+    await page.context().close();
+  }
   await glBrowser.close();
 
   // Street with Google Street View as the main view: a stand-in for Google's Maps JavaScript API (never the real one).

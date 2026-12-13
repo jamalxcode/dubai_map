@@ -89,6 +89,7 @@
     try { mD.setLight({ anchor: 'map', position: [u.light[0], u.light[1], u.light[2]], color: u.light[3], intensity: u.light[4] }); } catch (_) { /* default light */ }
     const b = box && box.querySelector('.drSun'); if (b) { b.title = T('Light') + ': ' + u.name; b.setAttribute('aria-label', T('Light') + ': ' + u.name); }
     box && (box.dataset.sun = u.id);
+    document.dispatchEvent(new CustomEvent('drone:sun', { detail: { id: u.id, light: u.light } }));
   }
 
   // ---- Open and close ----------------------------------------------------------------------------------------------
@@ -185,7 +186,7 @@
     mD.addLayer({ id: 'drAreaLine', type: 'line', source: 'drAreas', paint: { 'line-color': ['get', 'c'], 'line-width': 2.5, 'line-opacity': 0.85 } }, under);
     // The buildings OpenFreeMap has (an area with none is just ground): tiers of tall towers only (their full-footprint
     // outline is marked hide_3d), warm stone, lighter the taller. Only from zoom 14, where the tiles carry them.
-    if (src) mD.addLayer({ id: 'drBld', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 14, filter: ['!=', ['get', 'hide_3d'], true],
+    if (src) mD.addLayer({ id: 'drBld', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 14, filter: ['all', ['!=', ['get', 'hide_3d'], true], ['!', ['>=', ['coalesce', ['get', 'render_height'], 8], 820]], ['!', ['all', ['>=', ['coalesce', ['get', 'render_height'], 8], 320], ['<=', ['coalesce', ['get', 'render_height'], 8], 322]]]], // not the 828 m and 321 m boxes: drone-world.js draws the Burj Khalifa and Burj Al Arab instead
       paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 0, d ? '#4C4237' : '#D2BFA0', 40, d ? '#5E5347' : '#DCCDB2', 100, d ? '#6E6A66' : '#D4D8DC', 200, d ? '#7C8590' : '#C3CFDB', 350, d ? '#8C98A6' : '#B4C4D6'],
         'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
         'fill-extrusion-opacity': sm ? 1 : 0.94, 'fill-extrusion-vertical-gradient': !sm } }, under);
@@ -200,7 +201,7 @@
   let rec = null, recChunks = [];
   function toggleRecord() { rec ? stopRecord() : startRecord(); }
   function startRecord() {
-    if (!mD || rec || !window.MediaRecorder) return; const cv = mD.getCanvas(); if (!cv.captureStream) return;
+    if (!mD || rec || !window.MediaRecorder || (window.dronePhoto && window.dronePhoto())) return; // Google's terms: nothing recorded from its photo view const cv = mD.getCanvas(); if (!cv.captureStream) return;
     const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'], mt = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
     try { rec = new MediaRecorder(cv.captureStream(30), mt ? { mimeType: mt, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 }); } catch (_) { rec = null; return; }
     recChunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };

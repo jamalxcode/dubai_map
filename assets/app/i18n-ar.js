@@ -419,6 +419,8 @@
     "Walk the streets at eye level, with each area's prices": 'تجوّل في الشوارع على مستوى النظر، مع أسعار كل منطقة',
     'Walk the streets here': 'تجوّل في شوارعها',
     'Fly over this area': 'حلّق فوق هذه المنطقة',
+    'Photo view (Google 3D)': 'عرض بالصور (ثلاثي الأبعاد من Google)',
+    'Photo view unavailable': 'عرض الصور غير متاح',
     'Golden hour': 'الساعة الذهبية',
     'Morning': 'الصباح',
     'Midday': 'الظهيرة',

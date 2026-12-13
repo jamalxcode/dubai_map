@@ -1086,6 +1086,18 @@ Asked: a "Drone" view next to 3D, Peaks and Street: a simulated drone flight at 
 - **Tests:** unit tests for the path maths, the routes (inside Dubai, 190 to 340 m, Arabic names) and the wiring (`tests/drone.test.mjs`); a Drone block in `tests/ui-check.mjs` run in its own software-WebGL browser (the default headless one often has no WebGL) at 1350, 344 and 320 px and in reduced motion. Merged to main on 13 Dec.
 - **Left for later (CONVERSATION.md):** hand-modelled landmarks as a three.js layer, a water shader, a "Record" mode for a 4K video, "Fly to my area" from the rent check.
 
+## Decision on 2026-12-13 (pass 111): making Drone look closer to life
+
+Asked: "do it all" for the photo-real ideas (atmosphere, sun, street view, building colours, record, water, traffic, landmarks, satellite ground, and Google's photo tiles once the owner had made a Google Map Tiles key).
+- **Look (`drone.js`):** four times of day (Golden hour, Morning, Midday, Dusk) set the sky, haze and MapLibre's sun on the buildings (`setLight`; light kept weak and nearly white, because a strong warm light turned the stone brown); a vignette; slow hand-held drift in heading, pitch and lean (none with reduced motion); a wider lens (50 degrees, 55 on phones). Dark mode opens at dusk.
+- **Building colours:** OpenFreeMap has a `colour` for only about 3% of buildings, so it can't colour them. Instead height sets the material: sandstone low, glass blue-grey tall.
+- **Street view here:** the flag button opens Street at the area under the view. It leaves the flight (Street closes Drone); it does not return to it.
+- **Record:** the browser's own recorder on the map canvas, saved as WebM or MP4 at screen size, labels not included. Off while the photo view is on (Google's terms).
+- **World (`drone-world.js`, three.js r149 vendored, MIT):** one custom layer: the Burj Khalifa, Burj Al Arab, Museum of the Future and Dubai Frame drawn from simple shapes (the tiles' 828 m and 321 m boxes are hidden so they don't double up); cars on the motorways and main roads near the camera, driven along the tiles' own road lines; and twinkling sun glitter on the water. The water is not a true shader, and the landmarks are not scans. Coordinates were recalled, good to about 100 m.
+- **Left out: satellite ground.** The keyless EOX Sentinel-2 tiles are licensed non-commercial and the host is blocked in this session, so it could not be tried.
+- **Photo view (`drone-photo.js`):** Google's Photorealistic 3D Tiles through deck.gl (vendored, MIT, with its Draco decoder), drawn inside the Drone's own MapLibre map so the flight and labels are unchanged. Needs the secret `GOOGLE_MAP_TILES_KEY`, written into `keys.js` at deploy; the button does not exist without it. Off each time Drone opens, because Google bills per session. Google's name and the tiles' credits are shown while on; nothing is recorded or cached. No Cesium account was needed: deck.gl reads the tiles directly.
+- **What could not be tested here:** Google's host and tiles are blocked in the build sandbox and the key only works from the live site, so the real imagery and the Draco decoding were not seen. The tests use a stand-in tileset and check the wiring only.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

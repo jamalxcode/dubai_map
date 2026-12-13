@@ -1,0 +1,57 @@
+/* Drone, photo view: Google's Photorealistic 3D Tiles drawn into the Drone map (the owner's request, 13 Dec). A real photographed
+ * city mesh instead of our shapes. Off unless the page carries the Google Map Tiles key (keys.js, written at deploy from the
+ * secret GOOGLE_MAP_TILES_KEY; restricted by Google to this site and to that API): without it the button never appears.
+ * Off by default each time Drone opens, because Google bills by session: a visitor turns it on with the camera button.
+ * deck.gl (assets/vendor/deck, MIT, an unchanged copy, with its Draco decoder) draws the tiles through MapLibre's own camera, so
+ * the flight, price labels and controls are the same. Google's terms are kept: its name and the tiles' own copyright credits are
+ * shown while the view is on, nothing is saved or recorded from it (Record is off in this view), and the tiles are never cached by us.
+ * Any failure turns the view back off and the flight goes on with the usual buildings. */
+(function () {
+  'use strict';
+  const KEY = window.GMAP_TILES_KEY;
+  if (!KEY || /^__/.test(KEY) || typeof T === 'undefined') return;
+  const SRC = (document.currentScript && document.currentScript.src) || '', VER = (SRC.match(/\?v=[^&]*/) || [''])[0];
+  const ROOT = 'https://tile.googleapis.com/v1/3dtiles/root.json';
+  const abs = p => new URL(p, document.baseURI).href;
+  let loading = null, st = null; // st: { map, box, btn, overlay, attr, on, ticket }
+
+  function loadDeck() {
+    if (window.deck && window.deck.Tile3DLayer) return Promise.resolve();
+    return loading || (loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/vendor/deck/deck.min.js' + VER; s.onload = ok; s.onerror = no; document.head.append(s); }));
+  }
+  const LAYERS = ['drBld', 'drAreaFill', 'drAreaLine'];
+  function setBuildings(map, show) { for (const id of LAYERS) try { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show ? 'visible' : 'none'); } catch (_) { /* layer gone */ } }
+  function credits(el, set) { el.innerHTML = '<b>Google</b>' + (set.size ? ' · ' + [...set].map(s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join(', ') : ''); }
+
+  function off() {
+    if (!st || !st.on) return; st.on = false; st.ticket++;
+    try { if (st.overlay) st.map.removeControl(st.overlay); } catch (_) { /* gone */ } st.overlay = null;
+    setBuildings(st.map, true); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: false } }));
+    if (st.attr) { st.attr.remove(); st.attr = null; } st.box.classList.remove('drPhotoOn'); st.btn.setAttribute('aria-pressed', 'false');
+  }
+  async function on() {
+    if (!st || st.on) return; const mine = ++st.ticket, s = st; s.on = true; s.btn.setAttribute('aria-pressed', 'true'); s.btn.disabled = true;
+    try {
+      await loadDeck(); if (!st || st !== s || s.ticket !== mine) return;
+      const seen = new Set(); s.attr = document.createElement('p'); s.attr.className = 'drAttr'; credits(s.attr, seen); s.box.append(s.attr);
+      const layer = new deck.Tile3DLayer({ id: 'drPhotoTiles', data: ROOT, operation: 'terrain+draw',
+        loadOptions: { fetch: { headers: { 'X-GOOG-API-KEY': KEY } }, draco: { workerUrl: abs('assets/vendor/deck/draco-worker.js'), libraryPath: abs('assets/vendor/deck/libs/') } },
+        onTilesetLoad: t => { t.options.onTraversalComplete = tiles => { const c = new Set(); for (const x of tiles) { const cp = x.content && x.content.gltf && x.content.gltf.asset && x.content.gltf.asset.copyright; if (cp) cp.split(';').forEach(q => q.trim() && c.add(q.trim())); }
+          if (s.attr && [...c].join() !== [...seen].join()) { seen.clear(); c.forEach(q => seen.add(q)); credits(s.attr, seen); } return tiles; }; },
+        onTilesetError: () => { fail(s); } });
+      s.overlay = new deck.MapboxOverlay({ interleaved: true, layers: [layer] }); s.map.addControl(s.overlay);
+      setBuildings(s.map, false); s.box.classList.add('drPhotoOn'); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: true } })); if (window.countUse) countUse('drone-photo');
+    } catch (_) { fail(s); } finally { s.btn.disabled = false; }
+  }
+  function fail(s) { if (st !== s) return; off(); s.btn.title = T('Photo view unavailable'); s.btn.setAttribute('aria-label', T('Photo view unavailable')); }
+
+  document.addEventListener('drone:ready', e => {
+    const box = e.detail.box, tools = box.querySelector('.drTools'); if (!tools) return;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'drPhoto'; btn.textContent = '📷'; btn.setAttribute('aria-pressed', 'false');
+    btn.title = T('Photo view (Google 3D)'); btn.setAttribute('aria-label', T('Photo view (Google 3D)')); tools.prepend(btn);
+    st = { map: e.detail.map, box, btn, overlay: null, attr: null, on: false, ticket: 0 };
+    btn.addEventListener('click', () => { st.on ? off() : on(); });
+  });
+  document.addEventListener('drone:close', () => { if (st) { st.ticket++; st.on = false; st = null; } });
+  window.dronePhoto = () => st && st.on;
+})();

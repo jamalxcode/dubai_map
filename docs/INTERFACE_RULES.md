@@ -164,6 +164,13 @@ One look for every block of the side panel (and the same blocks on phones): sect
 - **Motion:** 45 m/s ground speed (90 at 2x), pitch 74 degrees, lean up to 12 degrees into turns, height 190 to 340 m. `prefers-reduced-motion`: no flight; still views at each waypoint, every 5 s when played; labels don't fade.
 - **Keys and touch:** Escape leaves (not while an area's card is showing); a drag, zoom or tilt pauses; a tap on a label or the ground opens that area's card on the 2D map and the drone returns when it is closed.
 
+### Drone: look, tools and photo view (13 Dec)
+
+- **Tools:** a column of 40 px buttons at the top end: photo view (only with the Google key), light (cycles four times of day), street view here, record. Each has a title and `aria-label`; the speed button's label contains its visible text.
+- **Vignette** over the map (not over labels), stronger at dusk. Hand-held drift only while flying and not with reduced motion.
+- **Photo view:** off on every open. While on: our buildings and ground tint are hidden, Record is hidden, "Google" and the tiles' credits sit above the bar (kept on phones). A failure turns it off and the button's label says it is unavailable.
+- **World:** landmarks, cars and glitter hide while the photo view is on. Cars and glitter are fewer on phones.
+
 ### Moving, From space and Mapillary (8 Dec)
 
 - **Moving:** a layer switch after Boats (`metroBtn moveBtn`), shown only when `data/timetable.json` exists; it is remembered (`localStorage` `moving`). Dots on a canvas pane between the lines and the labels: Metro oxblood and Tram gold (`LINE_COLOURS`), boats espresso (ivory at night), buses warm gray and smaller, each with an ivory ring (espresso at night). Buses show from zoom 13 or with Bus on, and only in view. A dot's card: the line, "Timetabled hh:mm to hh:mm", and "Where RTA's timetable (dates) puts it now, not a live position." Credit "Timetable positions: RTA" while on.

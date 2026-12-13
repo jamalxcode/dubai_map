@@ -662,6 +662,15 @@ Not built in this pass (open items):
 Branch to delete after merging: `drone-mode`.
 
 
+### 13 Dec · "do it all" (making Drone photo real)
+
+Asked after a list of ten ideas and a Street View question: do all the free ones, and use Google's tiles once the owner had a key. The owner made a Google Cloud project, billing (free trial), a Map Tiles API key restricted to this site and that API, and the secret `GOOGLE_MAP_TILES_KEY`.
+
+Done (decisions, pass 111): sun presets, vignette, drift, wider lens, street button, record, landmarks, traffic, water glitter, and the photo view. Not done: satellite ground (licence and blocked host). Not seen by anyone yet: the real Google imagery (only testable on the live site).
+
+Branch to delete after merging: `drone-photoreal`.
+
+
 ## Open items
 
 1. **Dubai Pulse API key** (optional since 30 Nov: the map is complete without it; listed under the status page's "Optional extras"; was waiting on Digital Dubai support since 16 Nov): data.dubai's sign-up page rejects visitors from outside the UAE. Once access to `dld_rent_contracts-open-api` is granted, add `DUBAI_PULSE_KEY` / `DUBAI_PULSE_SECRET` as repo secrets. This unlocks contract-level detail (trends, AED/m², new vs renewal) and replaces the interim sources. Ways forward: (a) follow up the Digital Dubai support case; (b) someone with a UAE connection registers on data.dubai (UAE Pass) and requests the key for this project, then the owner adds it as the two secrets; (c) meanwhile, a rent-contracts CSV downloaded by hand from Dubai Pulse or DLD's open-data page (within their terms) can be committed to `data/inbox/`: the next pull imports it (`fetch_ejari.ingest_inbox`) and removes it from main. No VPN or other way round the sign-up block.
