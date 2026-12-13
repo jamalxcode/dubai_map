@@ -19,8 +19,18 @@
     if (window.deck && window.deck.Tile3DLayer) return Promise.resolve();
     return loading || (loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/vendor/deck/deck.min.js' + VER; s.onload = ok; s.onerror = no; document.head.append(s); }));
   }
-  const LAYERS = ['drBld', 'drAreaFill', 'drAreaLine'];
-  function setBuildings(map, show) { for (const id of LAYERS) try { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show ? 'visible' : 'none'); } catch (_) { /* layer gone */ } }
+  // The photo view hides every drawn layer of the base map (its own grey 3D buildings, ground, roads, shields) as well as
+  // ours, or they sit over Google's photos; the background and sky stay. Each layer's own visibility is remembered and put back.
+  let hidden = [];
+  function setBuildings(map, show) {
+    try {
+      if (show) { for (const [id, v] of hidden) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v); hidden = []; return; }
+      for (const l of map.getStyle().layers) {
+        if (l.type === 'background' || l.type === 'sky' || l.type === 'custom' || (l.layout && l.layout.visibility === 'none')) continue;
+        hidden.push([l.id, (l.layout && l.layout.visibility) || 'visible']); map.setLayoutProperty(l.id, 'visibility', 'none');
+      }
+    } catch (_) { /* style changing */ }
+  }
   function credits(el, set) { el.innerHTML = '<b>Google</b>' + (set.size ? ' · ' + [...set].map(s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join(', ') : ''); }
 
   function off() {
