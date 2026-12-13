@@ -16,10 +16,11 @@
 
   async function start(o) {
     await loadLib(); const T = window.Tiles3D, map = o.map, box = o.box;
-    const canvas = document.createElement('canvas'); canvas.className = 'drPhoto3'; canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1'; box.append(canvas);
+    const canvas = document.createElement('canvas'); canvas.className = 'drPhoto3'; canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .7s'; box.append(canvas);
     const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
     renderer.setClearColor(0x000000, 0); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    const scene = new T.Scene(); scene.add(new T.AmbientLight(0xffffff, Math.PI * 0.85)); const sun = new T.DirectionalLight(0xfff4e0, Math.PI * 0.5); sun.position.set(1e3, 1e3, 1e3); scene.add(sun);
+    const scene = new T.Scene(); // Google's pictures already carry their own light and shadow: an ambient light of exactly 1 shows them as they are (more than that burns the bright sand out to white).
+    scene.add(new T.AmbientLight(0xffffff, Math.PI));
     const camera = new T.PerspectiveCamera(50, 1, 3, 2e7);
     const draco = new T.DRACOLoader(); draco.setDecoderPath(abs('assets/vendor/tiles3d/draco/'));
     const tiles = new T.TilesRenderer();
@@ -30,7 +31,7 @@
     try { tiles.errorTarget = phone ? 12 : 6; tiles.lruCache.minSize = phone ? 500 : 1000; tiles.lruCache.maxSize = phone ? 800 : 1800; tiles.lruCache.maxBytesSize = (phone ? 256 : 768) * 1024 * 1024; } catch (_) { /* defaults */ }
     tiles.setCamera(camera); scene.add(tiles.group);
     const probe = document.createElement('canvas'); probe.width = 64; probe.height = 36; const pg = probe.getContext('2d', { willReadFrequently: true });
-    let raf = 0, dead = false, frames = 0, drawn = 0, W = 0, H = 0, lastAttr = '';
+    let raf = 0, dead = false, frames = 0, drawn = 0, W = 0, H = 0, lastAttr = '', quietSince = 0, t0 = Date.now();
     function seeFraction() { try { pg.clearRect(0, 0, 64, 36); pg.drawImage(canvas, 0, 0, 64, 36); const d = pg.getImageData(0, 0, 64, 36).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 12) n++; drawn = n / (64 * 36); } catch (_) { /* unreadable */ } }
     function frameOnce() {
       raf = 0; if (dead) return;
@@ -47,11 +48,15 @@
       // The map's side panel takes part of the window: the picture's centre moves with the map's padding.
       const pad = map.getPadding ? map.getPadding() : null; if (pad) { const dx = ((pad.left || 0) - (pad.right || 0)) / 2, dy = ((pad.top || 0) - (pad.bottom || 0)) / 2; camera.setViewOffset(w, h, -dx, -dy, w, h); }
       camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-      tiles.update(); renderer.render(scene, camera); frames++; if (frames % 15 === 0) { seeFraction(); const at = []; try { tiles.getAttributions(at); } catch (_) { /* none */ } const txt = at.filter(a => a.type === 'string').map(a => a.value).join(';'); if (txt !== lastAttr) { lastAttr = txt; o.onAttr && o.onAttr(txt.split(';').map(s => s.trim()).filter(Boolean)); } }
+      tiles.update(); renderer.render(scene, camera); frames++; { const q = tiles.stats || {}; if ((q.downloading || 0) + (q.parsing || 0) > 0) quietSince = 0; else if (!quietSince) quietSince = Date.now(); } if (frames % 15 === 0) { seeFraction(); const at = []; try { tiles.getAttributions(at); } catch (_) { /* none */ } const txt = at.filter(a => a.type === 'string').map(a => a.value).join(';'); if (txt !== lastAttr) { lastAttr = txt; o.onAttr && o.onAttr(txt.split(';').map(s => s.trim()).filter(Boolean)); } }
       raf = requestAnimationFrame(frameOnce);
     }
     raf = requestAnimationFrame(frameOnce);
-    return { stop() { dead = true; cancelAnimationFrame(raf); try { tiles.dispose(); renderer.dispose(); draco.dispose(); } catch (_) { /* gone */ } canvas.remove(); }, info() { const s = tiles.stats || {}; return { frames, drawn: +drawn.toFixed(3), dl: s.downloading, parse: s.parsing, failed: s.failed, used: s.used, active: s.active, visible: tiles.visibleTiles ? tiles.visibleTiles.size : undefined }; }, canvas };
+    // Ready: tiles are in the picture and nothing has been loading for a second (or 25 s have passed with a picture on the canvas), so the
+    // photos can replace the map without showing coarse tiles that are about to be swapped for sharp ones.
+    const ready = () => { const s = tiles.stats || {}; return (s.used || 0) > 0 && ((drawn > 0.05 && quietSince && Date.now() - quietSince > 1000) || (drawn > 0.002 && Date.now() - t0 > 25000)); };
+    const reveal = () => { canvas.style.opacity = '1'; };
+    return { ready, reveal, stop() { dead = true; cancelAnimationFrame(raf); try { tiles.dispose(); renderer.dispose(); draco.dispose(); } catch (_) { /* gone */ } canvas.remove(); }, info() { const s = tiles.stats || {}; return { frames, drawn: +drawn.toFixed(3), dl: s.downloading, parse: s.parsing, failed: s.failed, used: s.used, active: s.active, visible: tiles.visibleTiles ? tiles.visibleTiles.size : undefined }; }, canvas };
   }
   window.DronePhotoThree = { start };
 })();

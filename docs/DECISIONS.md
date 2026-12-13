@@ -1110,6 +1110,10 @@ deck.gl drew nothing on the owner's screen although every tile loaded. The photo
 
 The Drone button always flew the Marina route. Opened from the button it now flies a pass over the area under the middle of the map (else the nearest placed area within 6 km, else the Marina route); the three hand-made routes stay in the route list. "Fly over this area" on a card is unchanged.
 
+## Pass 115: photos replace the map only when ready; unlit look (14 Dec)
+
+Over empty desert the photo view showed a blown-out, blurry sheet: the picture was switched on at once, while only Google's coarsest tiles had arrived, and it was lit twice (the tiles already carry light and shadow; the extra directional light burned the sand to white). Now the flight's own map stays on screen with a "Loading Google photos…" note until the photos are in the picture and nothing has loaded for a second (or 25 s have passed with a picture on the canvas); then the photos fade in and the map's layers are hidden. The scene's light is a single ambient light of exactly 1 (the tiles as they are). Tile detail stays at 6 (12 on phones). Checked with a stand-in tile: the map stays, then the photos fade in at 25 s and the layers hide.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

@@ -510,3 +510,8 @@ Grouped by topic; newest lessons are mixed in where they belong. The decisions t
 - Rule: a second renderer (3d-tiles-renderer on three.js, the one Google's documentation shows) takes the map's camera: position from `transform.getCameraLngLat()` and `getCameraAltitude()`, heading, pitch (from straight down) and roll from the map; it lined up with MapLibre's own box to 1-2 px, level and rolled 12 degrees.
 - Rule: deck.gl 9.1's Draco decoder URLs are fixed to Google's static host; the `libraryPath` option does not change them.
 
+## Don't show half-loaded photos, don't light them twice (14 Dec)
+
+- Rule: a view that streams detail shows the previous view until the new one is ready (nothing left loading, picture on the canvas), then fades in; switching at once shows the coarsest tiles as blur.
+- Rule: Google's 3D tiles carry baked light and shadow; light them with one ambient light of exactly 1, never extra directional light (bright sand burns out to white).
+

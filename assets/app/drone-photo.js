@@ -65,7 +65,7 @@
     try {
       if (name === 'three') {
         await loadThree(); if (!alive(s, ticket)) return;
-        const h = await window.DronePhotoThree.start({ map: s.map, box: s.box, key: KEY, onAttr: l => credits(s, l) });
+        const h = await window.DronePhotoThree.start({ map: s.map, box: s.box, key: KEY, onAttr: l => { s.lastCredits = l; if (s.revealed) credits(s, l); } });
         if (!alive(s, ticket)) { h.stop(); return; } s.three = h; return;
       }
       await loadDeck(); if (!alive(s, ticket)) return;
@@ -88,6 +88,7 @@
   // Every two seconds: a way that shows picture is kept; one that has tiles and shows nothing for too long, or fails, gives way to the next.
   function judge(s, ticket) {
     if (!alive(s, ticket)) return; const k = ORDER.indexOf(s.mode), t = Date.now() - s.modeT0, v = status(s);
+    if (!s.revealed && (s.mode === 'three' ? s.three && s.three.ready() : v.drawn > 0.002)) reveal(s);
     if (v.drawn > 0.002) { s.good = s.mode; if (!s.debugOnly) return; }
     else if (!s.good && (s.modeFailed || s.deckFailed || (v.content && t > JUDGE_MS) || t > GIVE_UP_MS)) {
       s.modeFailed = s.deckFailed = false;
@@ -95,6 +96,10 @@
     }
   }
 
+  // The photos replace the map only once they are ready: until then the flight's own map stays on screen with a note.
+  function reveal(s) {
+    s.revealed = true; if (s.three && s.three.reveal) s.three.reveal(); setBuildings(s.map, false); s.box.classList.add('drPhotoOn'); credits(s, [...(s.lastCredits || [])]);
+  }
   function off() {
     if (!st || !st.on) return; st.on = false; st.ticket++; clearInterval(st.judgeT); stopMode(st);
     setBuildings(st.map, true); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: false } }));
@@ -104,9 +109,9 @@
     if (!st || st.on) return; const mine = ++st.ticket, s = st; s.on = true; s.good = null; s.btn.setAttribute('aria-pressed', 'true'); s.btn.disabled = true;
     try {
       s.attr = document.createElement('p'); s.attr.className = 'drAttr'; credits(s, []); s.box.append(s.attr);
-      setBuildings(s.map, false); s.box.classList.add('drPhotoOn'); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: true } })); if (window.countUse) countUse('drone-photo');
+      s.revealed = false; credits(s, [T('Loading Google photos…')]); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: true } })); if (window.countUse) countUse('drone-photo');
       if (DEBUG) debugPanel(s, mine);
-      s.judgeT = setInterval(() => judge(s, mine), 2000);
+      s.judgeT = setInterval(() => judge(s, mine), 1000);
       await startMode(s, ORDER[0], mine);
     } catch (_) { fail(s); } finally { s.btn.disabled = false; }
   }

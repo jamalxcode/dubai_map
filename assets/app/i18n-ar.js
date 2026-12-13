@@ -421,6 +421,7 @@
     'Fly over this area': 'حلّق فوق هذه المنطقة',
     'Photo view (Google 3D)': 'عرض بالصور (ثلاثي الأبعاد من Google)',
     'Photo view unavailable': 'عرض الصور غير متاح',
+    'Loading Google photos…': 'جارٍ تحميل صور Google…',
     'Golden hour': 'الساعة الذهبية',
     'Morning': 'الصباح',
     'Midday': 'الظهيرة',
