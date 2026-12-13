@@ -13,6 +13,7 @@
   const SRC = (document.currentScript && document.currentScript.src) || '', VER = (SRC.match(/\?v=[^&]*/) || [''])[0];
   const ROOT = 'https://tile.googleapis.com/v1/3dtiles/root.json';
   const abs = p => new URL(p, document.baseURI).href;
+  const DEBUG = /dronedebug/.test(location.search), diag = { http: {}, loaded: 0 };
   let loading = null, st = null; // st: { map, box, btn, overlay, attr, on, ticket }
 
   function loadDeck() {
@@ -45,10 +46,13 @@
       await loadDeck(); if (!st || st !== s || s.ticket !== mine) return;
       const seen = new Set(); s.attr = document.createElement('p'); s.attr.className = 'drAttr'; credits(s.attr, seen); s.box.append(s.attr);
       const layer = new deck.Tile3DLayer({ id: 'drPhotoTiles', data: ROOT, operation: 'terrain+draw',
-        loadOptions: { fetch: { headers: { 'X-GOOG-API-KEY': KEY } }, draco: { workerUrl: abs('assets/vendor/deck/draco-worker.js'), libraryPath: abs('assets/vendor/deck/libs/') } },
+        loadOptions: { fetch: DEBUG ? (u, o) => fetch(u, Object.assign({}, o, { headers: Object.assign({}, o && o.headers, { 'X-GOOG-API-KEY': KEY }) })).then(r => { diag.http[r.status] = (diag.http[r.status] || 0) + 1; return r; }, e => { diag.err = String(e); throw e; }) : { headers: { 'X-GOOG-API-KEY': KEY } }, draco: { workerUrl: abs('assets/vendor/deck/draco-worker.js'), libraryPath: abs('assets/vendor/deck/libs/') } },
         onTilesetLoad: t => { t.options.onTraversalComplete = tiles => { const c = new Set(); for (const x of tiles) { const cp = x.content && x.content.gltf && x.content.gltf.asset && x.content.gltf.asset.copyright; if (cp) cp.split(';').forEach(q => q.trim() && c.add(q.trim())); }
           if (s.attr && [...c].join() !== [...seen].join()) { seen.clear(); c.forEach(q => seen.add(q)); credits(s.attr, seen); } return tiles; }; },
+        onTileError: e => { diag.tileErr = (diag.tileErr || 0) + 1; diag.last = String(e && e.message || e).slice(0, 80); },
+        onTileLoad: () => { diag.loaded++; },
         onTilesetError: () => { fail(s); } });
+      if (DEBUG) { const d = document.createElement('pre'); d.className = 'drAttr'; d.style.cssText = 'inset-block-start:70px;inset-block-end:auto;white-space:pre-wrap;font-size:12px'; s.box.append(d); s.dbg = d; const iv = setInterval(() => { if (!s.on) { clearInterval(iv); d.remove(); return; } const lv = s.overlay && s.overlay._deck && s.overlay._deck.layerManager && s.overlay._deck.layerManager.getLayers().find(l => l.id === 'drPhotoTiles'); const ts = lv && lv.state && lv.state.tileset3d; d.textContent = JSON.stringify({ diag, selected: ts && ts.selectedTiles && ts.selectedTiles.length, tiles: ts && ts.tiles && ts.tiles.length }); }, 1000); }
       s.overlay = new deck.MapboxOverlay({ interleaved: true, layers: [layer] }); s.map.addControl(s.overlay);
       setBuildings(s.map, false); s.box.classList.add('drPhotoOn'); document.dispatchEvent(new CustomEvent('drone:photo', { detail: { on: true } })); if (window.countUse) countUse('drone-photo');
     } catch (_) { fail(s); } finally { s.btn.disabled = false; }
