@@ -38,7 +38,6 @@ jobs:
         env:
           GMAPS_EMBED_KEY: ${{ secrets.GOOGLE_MAPS_EMBED_KEY }}
           MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
-          GMAP_TILES_KEY: ${{ secrets.GOOGLE_MAP_TILES_KEY }}
         run: |
           mkdir -p _site/data _site/assets
           # Version the page's own scripts and styles so browsers never mix a new page with old cached files.
@@ -64,8 +63,6 @@ jobs:
           if [ -n "$GMAPS_EMBED_KEY" ]; then sed -i "s|__GMAPS_EMBED_KEY__|${GMAPS_EMBED_KEY}|" _site/assets/app/keys.js; echo "Street View photos on"; else echo "No GOOGLE_MAPS_EMBED_KEY: Street View photos off"; fi
           # Mapillary client token (public by design): street photos in Street when Google can't show them. No secret: off.
           if [ -n "$MAPILLARY_TOKEN" ]; then sed -i "s#__MAPILLARY_TOKEN__#${MAPILLARY_TOKEN}#" _site/assets/app/keys.js; echo "Mapillary street photos on"; else echo "No MAPILLARY_TOKEN: Mapillary street photos off"; fi
-          # Google Map Tiles API key (restricted by Google to this site and to that API): the Drone's photo view (Google 3D tiles). No secret: that button stays hidden.
-          if [ -n "$GMAP_TILES_KEY" ]; then sed -i "s|__GMAP_TILES_KEY__|${GMAP_TILES_KEY}|" _site/assets/app/keys.js; echo "Drone photo view on"; else echo "No GOOGLE_MAP_TILES_KEY: Drone photo view off"; fi
           cp assets/share.png _site/assets/
           # One small page per area (a/<slug>/) so a shared link shows that area's figure in its preview.
           python3 scripts/share_pages.py _site

@@ -154,23 +154,6 @@ One look for every block of the side panel (and the same blocks on phones): sect
 
 - Hotel and holiday home cards: "Live prices for your dates", a check-in date (today to 500 days ahead, two weeks ahead by default) and nights (1 to 14), with Booking.com and Expedia links searched for the place with those dates, 2 adults, 1 room; changing them updates the links at once, and the dates are kept for the visit (sessionStorage) so the next card opens with them. Hotel cards also link Google Hotels.
 
-### Drone (13 Dec)
-
-- **Button:** "Drone" (`peaksBtn drBtn`) in the view bar after Street, before Over time; hidden where WebGL isn't available. A card's See it tab has "Fly over this area".
-- **Overlay:** `.map3d.drone`, above Leaflet's controls (z-index 1001), the canvas left to right; text and controls mirror in Arabic. "Back to the map" top start; "Over {area}" pill top centre; a note bottom start (hidden at 860 px and below); the bar bottom centre.
-- **Bar:** play/pause (44 px wide), speed 1x/2x, route picker, a progress line (hidden on phones). Every button is at least 36 px high. In reduced motion, previous/next stop buttons appear. "Resume" shows above the bar after the view was moved by hand.
-- **Breakpoints:** at 1100 px and up the bar, pill, note and exit button are placed in the open part beside the side panel (`--paneW`), and the camera is padded by the panel's width, so the middle of the view is the open part. At 860 px and below the bar is one compact line along the bottom (select shrinks to 42vw, 36vw under 400 px); the area's card is the 2D map's own sheet, so nothing here covers it. Tested at 320 and 344 px.
-- **Look:** warm golden-hour sky and haze (dusk colours in dark mode), buildings warm stone, lighter the taller; each area's ground in its price colour (the blue scale), labels as on the map (thin figures dashed, groups stacked), fading with distance. Fog stays light over the ground.
-- **Motion:** 45 m/s ground speed (90 at 2x), pitch 74 degrees, lean up to 12 degrees into turns, height 190 to 340 m. `prefers-reduced-motion`: no flight; still views at each waypoint, every 5 s when played; labels don't fade.
-- **Keys and touch:** Escape leaves (not while an area's card is showing); a drag, zoom or tilt pauses; a tap on a label or the ground opens that area's card on the 2D map and the drone returns when it is closed.
-
-### Drone: look, tools and photo view (13 Dec)
-
-- **Tools:** a column of 40 px buttons at the top end: photo view (only with the Google key), light (cycles four times of day), street view here, record. Each has a title and `aria-label`; the speed button's label contains its visible text.
-- **Vignette** over the map (not over labels), stronger at dusk. Hand-held drift only while flying and not with reduced motion.
-- **Photo view:** off on every open. While on: our buildings and ground tint are hidden, Record is hidden, "Google" and the tiles' credits sit above the bar (kept on phones). A failure turns it off and the button's label says it is unavailable.
-- **World:** landmarks, cars and glitter hide while the photo view is on. Cars and glitter are fewer on phones.
-
 ### Moving, From space and Mapillary (8 Dec)
 
 - **Moving:** a layer switch after Boats (`metroBtn moveBtn`), shown only when `data/timetable.json` exists; it is remembered (`localStorage` `moving`). Dots on a canvas pane between the lines and the labels: Metro oxblood and Tram gold (`LINE_COLOURS`), boats espresso (ivory at night), buses warm gray and smaller, each with an ivory ring (espresso at night). Buses show from zoom 13 or with Bus on, and only in view. A dot's card: the line, "Timetabled hh:mm to hh:mm", and "Where RTA's timetable (dates) puts it now, not a live position." Credit "Timetable positions: RTA" while on.

@@ -1114,6 +1114,10 @@ The Drone button always flew the Marina route. Opened from the button it now fli
 
 Over empty desert the photo view showed a blown-out, blurry sheet: the picture was switched on at once, while only Google's coarsest tiles had arrived, and it was lit twice (the tiles already carry light and shadow; the extra directional light burned the sand to white). Now the flight's own map stays on screen with a "Loading Google photos…" note until the photos are in the picture and nothing has loaded for a second (or 25 s have passed with a picture on the canvas); then the photos fade in and the map's layers are hidden. The scene's light is a single ambient light of exactly 1 (the tiles as they are). Tile detail stays at 6 (12 on phones). Checked with a stand-in tile: the map stays, then the photos fade in at 25 s and the layers hide.
 
+## Pass 116: Drone removed (14 Dec)
+
+The owner asked for Drone to be removed: its photo view (Google's Photorealistic 3D Tiles) never showed reliably on their screen despite five rounds of fixes (drawing way chosen by what shows, three.js renderer, tile detail, reveal when ready, unlit look), and the plain flight over OpenFreeMap's grey buildings was not liked on its own. Removed: the Drone button and flight (`drone.js`, `flight.js`, `drone-world.js`, `drone-photo.js`, `drone-photo3.js`), the vendored three.js, deck.gl and 3d-tiles-renderer bundles, "Fly over this area" on a card, its styles, Arabic strings and tests, and the `GMAP_TILES_KEY` placeholder and deploy step (the secret `GOOGLE_MAP_TILES_KEY` is no longer read; the owner can delete it, and the Map Tiles API key and its quota, in Google Cloud). Passes 110 to 115 stay below as history. If a flyover comes back, start from `docs/LESSONS_LEARNED.md` (the photo-view sections) and test with real tiles early.
+
 ## Change log
 
 - 2026-11-18: Night prices: a booking partner's widget in hotel cards (loads when tapped) and DET's official rate on the night dial; "1 place to stay".

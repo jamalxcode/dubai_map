@@ -1128,7 +1128,7 @@ function popup(a){
       .map(([u,t])=>'<a href="'+safe(u)+'" target="_blank" rel="noopener">'+t+'</a>').join('<span class="sep" aria-hidden="true">·</span>')+
       // Walk its streets at eye level with the prices on signs (street.js), where the browser can draw it.
       (a.lat!=null&&window.openStreet&&window.maplibregl?'<span class="sep" aria-hidden="true">·</span><a href="#" data-walk="'+safe(a.label)+'">'+T('Walk the streets here')+'</a>':'')+
-      (a.lat!=null&&window.openDrone&&window.maplibregl?'<span class="sep" aria-hidden="true">·</span><a href="#" data-fly="'+safe(a.label)+'">'+T('Fly over this area')+'</a>':'')+
+      
       (a.lat!=null&&window.openPeaksAt&&window.maplibregl?'<span class="sep" aria-hidden="true">·</span><a href="#" data-peaks-at="'+safe(a.label)+'">'+T('See as mountains')+'</a>':'')+'</p>'+
     // Google's Street View photo of the area's point, inside the card (needs the Maps Embed key; loads when opened).
     (a.lat!=null&&svKey()?'<details class="svBox" data-lat="'+a.lat+'" data-lng="'+a.lng+'"><summary>'+T('Street View photo')+'</summary></details>':'')+

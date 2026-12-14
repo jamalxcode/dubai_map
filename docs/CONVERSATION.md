@@ -687,3 +687,10 @@ Branch to delete after merging: `drone-photoreal`.
 6. Expansion to other cities in the region (new source adapter per registry).
 7. **Own domain** (owner, later): when the site moves from GitHub Pages to its own domain, add a `CNAME` file with the domain and its DNS record, set `SITE_URL` for `scripts/share_pages.py` and `scripts/check_fresh.py` (pages.yml / freshness.yml env), and update the two `og:` addresses in `index.html`. Shared card links need no change (they use the page's own address); links already sent keep working only if GitHub Pages redirects, which it does for a custom domain on the same repository.
 8. **Newer bus and boat timetables** (optional; the map shows routes and stops, not departure times): the RTA feed copy reachable from GitHub (Mobility Database) runs to 31 Dec 2025. Someone in the UAE can download `rta_gtfs-open` from Dubai Pulse, re-save it as `rta_gtfs.zip` and add it to `data/inbox/` on main; the weekly run then uses it. The status page lists this under "Needs you".
+
+### 14 Dec · "remove drone view, its not working"
+
+Asked: take Drone out. Done (decisions, pass 116): button, flight, photo view, vendored libraries, styles, Arabic strings, tests and the Google Map Tiles key step removed. For the owner: the secret `GOOGLE_MAP_TILES_KEY` and the Map Tiles API key in Google Cloud are no longer used and can be deleted.
+
+Branches to delete after merging (sessions cannot delete them): `drone-mode`, `drone-photoreal`, `drone-photo-fix`, `drone-photo-debug`, `drone-photo-debug2`, `drone-photo-auto`, `drone-photo-cycle`, `drone-photo-three`, `drone-photo-sharp`, `drone-photo-balance`, `drone-photo-reveal`, `drone-here`, `remove-drone`.
+
