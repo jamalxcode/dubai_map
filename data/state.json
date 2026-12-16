@@ -2,17 +2,17 @@
   "crosscheck": {
     "ccp": {
       "areas": 102,
-      "last_ok_at": "2026-12-15T18:17:23+00:00",
-      "last_try_at": "2026-12-15T18:17:22+00:00",
+      "last_ok_at": "2026-12-16T19:59:07+00:00",
+      "last_try_at": "2026-12-16T19:59:07+00:00",
       "rows": 352,
       "state": "ok",
       "status": "ok",
-      "through": "2026-12-14"
+      "through": "2026-12-16"
     },
     "dred": {
       "areas": 30,
-      "last_ok_at": "2026-12-15T18:17:22+00:00",
-      "last_try_at": "2026-12-15T18:17:22+00:00",
+      "last_ok_at": "2026-12-16T19:59:07+00:00",
+      "last_try_at": "2026-12-16T19:59:06+00:00",
       "rows": 30,
       "state": "ok",
       "status": "ok",
@@ -20,14 +20,15 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-16T10:17:22+00:00",
+    "last_ok_at": "2026-12-16T19:59:06+00:00",
     "last_pull": {
-      "at": "2026-12-16T10:17:21+00:00",
+      "at": "2026-12-16T19:56:27+00:00",
       "export_files_updated": 0,
-      "live": "current",
-      "through": "2026-12-15"
+      "live": "updated",
+      "pages": 99,
+      "through": "2026-12-16"
     },
-    "live_checked_at": "2026-12-16T10:17:22+00:00",
+    "live_checked_at": "2026-12-16T19:59:06+00:00",
     "live_pages": 99,
     "published_seen": [
       {
@@ -113,11 +114,15 @@
       {
         "seen_at": "2026-12-16T02:20:01+00:00",
         "through": "2026-12-15"
+      },
+      {
+        "seen_at": "2026-12-16T19:59:06+00:00",
+        "through": "2026-12-16"
       }
     ],
     "state": "ok",
     "status": "ok",
-    "through": "2026-12-15"
+    "through": "2026-12-16"
   },
   "dld": {
     "state": "off",
