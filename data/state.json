@@ -142,22 +142,22 @@
     "status": "ok"
   },
   "holiday_homes": {
-    "last_ok_at": "2026-12-19T15:42:11+00:00",
-    "last_run_at": "2026-12-19T15:42:11+00:00",
+    "last_ok_at": "2026-12-19T21:33:05+00:00",
+    "last_run_at": "2026-12-19T21:33:05+00:00",
     "list_at": "2026-12-19T08:07:30+00:00",
     "listed": 253,
-    "priced": 70,
+    "priced": 72,
     "state": "ok",
     "status": "ok"
   },
   "hotel_prices": {
-    "hotels": 393,
-    "last_ok_at": "2026-12-19T15:35:29+00:00",
-    "last_run_at": "2026-12-19T15:35:29+00:00",
+    "hotels": 394,
+    "last_ok_at": "2026-12-19T21:28:12+00:00",
+    "last_run_at": "2026-12-19T21:28:12+00:00",
     "list_at": "2026-12-19T08:02:04+00:00",
     "listed": 2629,
     "matched": 527,
-    "priced": 393,
+    "priced": 394,
     "state": "ok",
     "status": "ok"
   },
