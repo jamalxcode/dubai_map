@@ -9,7 +9,7 @@
   "huggingface:data/areas.csv": "\"a3f2c872c8666c4de8b78a6377300550aa1d1dfb\"",
   "huggingface:data/communities.csv": "\"1aa18a9580be70cf4403d609e2209bb26af99b16\"",
   "huggingface:data/community_bedrooms.csv": "\"c13227bfbcd70ef56cb56d7bad51345d47640b35\"",
-  "huggingface:data/community_monthly.csv": "\"a888311c66b276009e04b5918f639013f48131ce\"",
-  "huggingface:data/projects.csv": "\"015f0f323a4c9ae91d41bd9dff42d5a2566df4f8\"",
+  "huggingface:data/community_monthly.csv": "\"2550d9827dcc627dfcf5800583ed9a613f04e8eb\"",
+  "huggingface:data/projects.csv": "\"78d0e21509d6dc32fc1473c95c3a607fc9b67c99\"",
   "huggingface:data/rents_by_community.csv": "\"669b20bb9744fdaf4f730db6771e6fb6c3873b6f\""
 }
