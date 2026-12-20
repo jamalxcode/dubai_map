@@ -173,7 +173,7 @@
   "routes": {
     "feed_from": "2025-08-29",
     "feed_to": "2025-12-31",
-    "last_ok_at": "2026-12-13T18:34:22+00:00",
+    "last_ok_at": "2026-12-20T09:50:12+00:00",
     "state": "ok",
     "status": "ok",
     "timetable": "ok",
