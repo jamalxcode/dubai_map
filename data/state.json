@@ -20,14 +20,15 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-21T08:59:31+00:00",
+    "last_ok_at": "2026-12-21T19:53:19+00:00",
     "last_pull": {
-      "at": "2026-12-21T08:59:31+00:00",
+      "at": "2026-12-21T19:50:19+00:00",
       "export_files_updated": 0,
-      "live": "current",
-      "through": "2026-12-18"
+      "live": "updated",
+      "pages": 99,
+      "through": "2026-12-21"
     },
-    "live_checked_at": "2026-12-21T08:59:31+00:00",
+    "live_checked_at": "2026-12-21T19:53:19+00:00",
     "live_pages": 99,
     "published_seen": [
       {
@@ -125,11 +126,15 @@
       {
         "seen_at": "2026-12-19T08:00:52+00:00",
         "through": "2026-12-18"
+      },
+      {
+        "seen_at": "2026-12-21T19:53:19+00:00",
+        "through": "2026-12-21"
       }
     ],
     "state": "ok",
     "status": "ok",
-    "through": "2026-12-18"
+    "through": "2026-12-21"
   },
   "dld": {
     "state": "off",
