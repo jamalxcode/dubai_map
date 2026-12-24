@@ -20,14 +20,15 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-23T23:01:19+00:00",
+    "last_ok_at": "2026-12-24T08:58:00+00:00",
     "last_pull": {
-      "at": "2026-12-23T23:01:19+00:00",
+      "at": "2026-12-24T08:55:07+00:00",
       "export_files_updated": 0,
-      "live": "current",
-      "through": "2026-12-22"
+      "live": "updated",
+      "pages": 99,
+      "through": "2026-12-23"
     },
-    "live_checked_at": "2026-12-23T17:22:56+00:00",
+    "live_checked_at": "2026-12-24T08:58:00+00:00",
     "live_pages": 99,
     "published_seen": [
       {
@@ -133,19 +134,23 @@
       {
         "seen_at": "2026-12-23T08:53:23+00:00",
         "through": "2026-12-22"
+      },
+      {
+        "seen_at": "2026-12-24T08:58:00+00:00",
+        "through": "2026-12-23"
       }
     ],
     "state": "ok",
     "status": "ok",
-    "through": "2026-12-22"
+    "through": "2026-12-23"
   },
   "dld": {
     "state": "off",
     "status": "off (waiting for DLD's permission)"
   },
   "fx": {
-    "date": "2026-12-22",
-    "last_ok_at": "2026-12-23T08:53:44+00:00",
+    "date": "2026-12-23",
+    "last_ok_at": "2026-12-24T08:58:21+00:00",
     "state": "ok",
     "status": "ok"
   },
@@ -170,7 +175,7 @@
     "status": "ok"
   },
   "hotel_stats": {
-    "last_try_at": "2026-12-23T08:53:23+00:00",
+    "last_try_at": "2026-12-24T08:58:00+00:00",
     "state": "no_key",
     "status": "no credentials"
   },
