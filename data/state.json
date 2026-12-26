@@ -1,18 +1,18 @@
 {
   "crosscheck": {
     "ccp": {
-      "areas": 102,
-      "last_ok_at": "2026-12-25T09:07:33+00:00",
-      "last_try_at": "2026-12-25T09:07:32+00:00",
-      "rows": 353,
+      "areas": 103,
+      "last_ok_at": "2026-12-26T16:27:49+00:00",
+      "last_try_at": "2026-12-26T16:27:48+00:00",
+      "rows": 356,
       "state": "ok",
       "status": "ok",
-      "through": "2026-12-24"
+      "through": "2026-12-25"
     },
     "dred": {
       "areas": 30,
-      "last_ok_at": "2026-12-25T09:07:32+00:00",
-      "last_try_at": "2026-12-25T09:07:32+00:00",
+      "last_ok_at": "2026-12-26T16:27:48+00:00",
+      "last_try_at": "2026-12-26T16:27:48+00:00",
       "rows": 30,
       "state": "ok",
       "status": "ok",
@@ -20,15 +20,14 @@
     }
   },
   "datadubai": {
-    "last_ok_at": "2026-12-26T08:46:15+00:00",
+    "last_ok_at": "2026-12-26T16:27:48+00:00",
     "last_pull": {
-      "at": "2026-12-26T08:42:52+00:00",
+      "at": "2026-12-26T16:27:47+00:00",
       "export_files_updated": 0,
-      "live": "updated",
-      "pages": 99,
+      "live": "current",
       "through": "2026-12-25"
     },
-    "live_checked_at": "2026-12-26T08:46:15+00:00",
+    "live_checked_at": "2026-12-26T16:27:48+00:00",
     "live_pages": 99,
     "published_seen": [
       {
