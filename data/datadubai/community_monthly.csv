@@ -115,7 +115,7 @@ Jumeirah Village Circle,jumeirah-village-circle,2026-04,Apr 2026,813,1591.22,131
 Jumeirah Village Circle,jumeirah-village-circle,2026-05,May 2026,531,1447.63,1212.29,1692.87,1000000.0,556
 Jumeirah Village Circle,jumeirah-village-circle,2026-06,Jun 2026,720,1468.24,1229.29,1732.72,1005521.5,756
 Jumeirah Village Circle,jumeirah-village-circle,2026-07,Jul 2026,857,1392.13,1176.48,1623.74,970000.0,896
-Jumeirah Village Circle,jumeirah-village-circle,2026-08,Aug 2026,711,1438.58,1219.77,1642.72,1048622.5,736
+Jumeirah Village Circle,jumeirah-village-circle,2026-08,Aug 2026,711,1438.58,1219.77,1642.72,1049989.5,736
 Jumeirah Village Circle,jumeirah-village-circle,2026-09,Sep 2026,789,1411.72,1173.97,1649.99,987112.5,792
 Jumeirah Village Circle,jumeirah-village-circle,2026-10,Oct 2026,806,1452.09,1238.52,1730.6,996960.0,815
 Jumeirah Village Circle,jumeirah-village-circle,2026-11,Nov 2026,768,1488.75,1276.81,1805.38,1050000.0,794
@@ -173,7 +173,7 @@ Majan,majan,2026-02,Feb 2026,461,1381.12,1002.1,1832.32,760115.5,476
 Majan,majan,2026-03,Mar 2026,594,1328.58,850.55,1655.95,724000.0,629
 Majan,majan,2026-04,Apr 2026,266,1503.45,1289.49,1821.61,1060000.0,287
 Majan,majan,2026-05,May 2026,798,1383.99,1350.33,1580.76,595000.0,824
-Majan,majan,2026-06,Jun 2026,253,1607.28,1352.18,1801.36,769000.0,267
+Majan,majan,2026-06,Jun 2026,252,1607.3,1354.23,1802.95,769000.0,267
 Majan,majan,2026-07,Jul 2026,232,1464.99,1291.9,1774.71,854000.0,268
 Majan,majan,2026-08,Aug 2026,233,1480.0,1343.24,1688.09,934542.0,243
 Majan,majan,2026-09,Sep 2026,527,1402.97,1350.33,1548.51,675000.0,552
@@ -289,13 +289,13 @@ Business Bay,business-bay,2025-10,Oct 2025,862,2412.3,1979.21,2780.46,1640000.0,
 Business Bay,business-bay,2025-11,Nov 2025,673,2448.04,1992.1,2756.44,1775000.0,849
 Business Bay,business-bay,2025-12,Dec 2025,811,2544.62,2051.0,2902.75,2100000.0,1001
 Business Bay,business-bay,2026-01,Jan 2026,523,2513.68,1862.31,3109.39,2297000.0,691
-Business Bay,business-bay,2026-02,Feb 2026,445,2382.77,1762.87,2823.86,2036264.0,637
+Business Bay,business-bay,2026-02,Feb 2026,446,2383.85,1762.93,2823.97,2036264.0,637
 Business Bay,business-bay,2026-03,Mar 2026,338,2491.89,2031.34,2802.3,2000000.0,399
 Business Bay,business-bay,2026-04,Apr 2026,261,2350.85,1711.63,2685.54,2780413.5,462
 Business Bay,business-bay,2026-05,May 2026,183,2167.39,1582.82,2494.94,2250000.0,338
 Business Bay,business-bay,2026-06,Jun 2026,290,2245.63,1658.23,2627.8,2150000.0,407
-Business Bay,business-bay,2026-07,Jul 2026,257,2058.05,1616.97,2404.32,1744315.0,376
-Business Bay,business-bay,2026-08,Aug 2026,248,2079.21,1644.26,2476.69,1626000.0,335
+Business Bay,business-bay,2026-07,Jul 2026,257,2058.05,1616.97,2404.32,1738630.0,375
+Business Bay,business-bay,2026-08,Aug 2026,248,2079.21,1644.26,2476.69,1623000.0,334
 Business Bay,business-bay,2026-09,Sep 2026,289,1988.22,1548.88,2467.22,1917000.0,389
 Business Bay,business-bay,2026-10,Oct 2026,289,1979.8,1703.74,2431.7,1967914.0,390
 Business Bay,business-bay,2026-11,Nov 2026,328,2209.12,1736.17,2535.19,1850000.0,462
@@ -332,10 +332,10 @@ Palm Deira,palm-deira,2026-03,Mar 2026,431,2778.04,2420.79,3082.6,2703000.0,433
 Palm Deira,palm-deira,2026-04,Apr 2026,717,3013.02,2562.81,3349.07,3142828.0,722
 Palm Deira,palm-deira,2026-05,May 2026,366,3049.12,2595.41,3390.46,3172134.0,368
 Palm Deira,palm-deira,2026-06,Jun 2026,254,2921.2,2347.71,3483.27,2992185.5,266
-Palm Deira,palm-deira,2026-07,Jul 2026,186,2656.82,2253.2,3244.15,2755699.0,197
+Palm Deira,palm-deira,2026-07,Jul 2026,186,2656.82,2253.2,3244.15,2750763.5,196
 Palm Deira,palm-deira,2026-08,Aug 2026,132,2506.99,2086.31,3188.63,2905873.0,133
 Palm Deira,palm-deira,2026-09,Sep 2026,145,2682.12,2198.26,3206.97,2695733.0,150
-Palm Deira,palm-deira,2026-10,Oct 2026,161,2550.0,2116.18,3246.13,3048232.0,195
+Palm Deira,palm-deira,2026-10,Oct 2026,160,2550.58,2119.06,3247.51,3048232.0,195
 Palm Deira,palm-deira,2026-11,Nov 2026,137,2492.4,2095.36,3261.2,6536500.0,420
 Down Town Jabal Ali,down-town-jabal-ali,2021-12,Dec 2021,20,976.44,857.21,1224.99,471323.5,20
 Down Town Jabal Ali,down-town-jabal-ali,2022-01,Jan 2022,9,1010.56,754.61,1227.34,441453.0,9
@@ -636,7 +636,7 @@ Jumeirah Village Triangle,jumeirah-village-triangle,2026-07,Jul 2026,126,1577.7,
 Jumeirah Village Triangle,jumeirah-village-triangle,2026-08,Aug 2026,136,1615.37,1410.69,1923.69,1100000.0,159
 Jumeirah Village Triangle,jumeirah-village-triangle,2026-09,Sep 2026,147,1576.28,1396.01,1816.34,1124657.0,159
 Jumeirah Village Triangle,jumeirah-village-triangle,2026-10,Oct 2026,190,1582.21,1386.58,1867.5,1100000.0,206
-Jumeirah Village Triangle,jumeirah-village-triangle,2026-11,Nov 2026,212,1683.93,1376.72,1983.97,1030756.0,266
+Jumeirah Village Triangle,jumeirah-village-triangle,2026-11,Nov 2026,212,1683.93,1376.72,1983.97,1000000.0,271
 Dubai South Residential District,dubai-south-residential-district,2021-12,Dec 2021,30,729.84,704.26,794.97,1022925.0,31
 Dubai South Residential District,dubai-south-residential-district,2022-01,Jan 2022,87,736.12,695.47,898.29,1375000.0,88
 Dubai South Residential District,dubai-south-residential-district,2022-02,Feb 2022,18,683.7,618.26,732.12,415000.0,18
@@ -915,9 +915,9 @@ Dubai Investment Park First,dubai-investment-park-first,2026-02,Feb 2026,18,1025
 Dubai Investment Park First,dubai-investment-park-first,2026-03,Mar 2026,61,1062.53,900.96,1238.64,1252556.0,75
 Dubai Investment Park First,dubai-investment-park-first,2026-04,Apr 2026,260,1240.65,1078.92,1259.1,1317000.0,262
 Dubai Investment Park First,dubai-investment-park-first,2026-05,May 2026,391,1225.48,1112.7,1260.06,885600.0,401
-Dubai Investment Park First,dubai-investment-park-first,2026-06,Jun 2026,211,1121.29,927.53,1328.23,1124500.0,234
+Dubai Investment Park First,dubai-investment-park-first,2026-06,Jun 2026,209,1124.77,928.91,1329.06,1124500.0,234
 Dubai Investment Park First,dubai-investment-park-first,2026-07,Jul 2026,221,1161.23,920.75,1255.6,1156000.0,227
-Dubai Investment Park First,dubai-investment-park-first,2026-08,Aug 2026,134,1222.89,1002.56,1404.55,1300412.0,144
+Dubai Investment Park First,dubai-investment-park-first,2026-08,Aug 2026,135,1220.72,1000.7,1403.88,1300412.0,144
 Dubai Investment Park First,dubai-investment-park-first,2026-09,Sep 2026,273,1145.5,939.6,1279.56,1023120.0,295
 Dubai Investment Park First,dubai-investment-park-first,2026-10,Oct 2026,194,1173.25,935.53,1400.17,1212000.0,215
 Dubai Investment Park First,dubai-investment-park-first,2026-11,Nov 2026,127,1197.58,1031.66,1452.77,1150000.0,141
@@ -1027,11 +1027,11 @@ DownTown Dubai,downtown-dubai,2025-11,Nov 2025,448,3751.45,2707.94,3931.77,28000
 DownTown Dubai,downtown-dubai,2025-12,Dec 2025,311,3212.44,2516.06,3884.55,2850000.0,320
 DownTown Dubai,downtown-dubai,2026-01,Jan 2026,246,3058.97,2526.82,3671.45,3298250.0,246
 DownTown Dubai,downtown-dubai,2026-02,Feb 2026,223,2794.21,2322.79,3323.25,3200000.0,230
-DownTown Dubai,downtown-dubai,2026-03,Mar 2026,146,2855.05,2323.94,3495.49,2975000.0,148
+DownTown Dubai,downtown-dubai,2026-03,Mar 2026,147,2862.15,2325.3,3517.77,2975000.0,148
 DownTown Dubai,downtown-dubai,2026-04,Apr 2026,124,2714.59,2254.26,3386.75,2975000.0,125
 DownTown Dubai,downtown-dubai,2026-05,May 2026,106,2576.04,2046.34,3232.14,3000000.0,115
 DownTown Dubai,downtown-dubai,2026-06,Jun 2026,137,2659.71,2065.85,3264.14,2725000.0,138
-DownTown Dubai,downtown-dubai,2026-07,Jul 2026,152,2461.1,2021.29,2980.31,2600000.0,158
+DownTown Dubai,downtown-dubai,2026-07,Jul 2026,152,2461.1,2021.29,2980.31,2600000.0,157
 DownTown Dubai,downtown-dubai,2026-08,Aug 2026,140,2554.65,2090.04,3185.72,3050000.0,141
 DownTown Dubai,downtown-dubai,2026-09,Sep 2026,141,2648.32,2180.98,3178.62,3037500.0,164
 DownTown Dubai,downtown-dubai,2026-10,Oct 2026,147,2648.32,1986.52,3224.05,2933944.0,154
@@ -1155,7 +1155,7 @@ Dubai Marina,dubai-marina,2026-07,Jul 2026,185,2147.05,1531.03,2995.41,2200000.0
 Dubai Marina,dubai-marina,2026-08,Aug 2026,172,2129.56,1521.86,2973.52,2444548.0,186
 Dubai Marina,dubai-marina,2026-09,Sep 2026,137,1982.19,1388.06,2777.65,2175000.0,159
 Dubai Marina,dubai-marina,2026-10,Oct 2026,138,1760.82,1385.4,2567.34,1807500.0,146
-Dubai Marina,dubai-marina,2026-11,Nov 2026,146,1889.29,1410.92,2292.22,2000000.0,158
+Dubai Marina,dubai-marina,2026-11,Nov 2026,146,1889.29,1410.92,2292.22,2000000.0,157
 Meydan Racecourse Community,meydan-racecourse-community,2021-12,Dec 2021,6,1096.63,943.43,1299.03,1582117.0,8
 Meydan Racecourse Community,meydan-racecourse-community,2022-01,Jan 2022,6,1125.13,1057.0,1196.03,1550000.0,7
 Meydan Racecourse Community,meydan-racecourse-community,2022-02,Feb 2022,8,1207.5,1104.15,1285.46,1862000.0,9
@@ -1399,7 +1399,7 @@ DMCC Master Community,dmcc-master-community,2026-02,Feb 2026,160,1572.27,1306.24
 DMCC Master Community,dmcc-master-community,2026-03,Mar 2026,114,1622.74,1320.65,2338.68,1710000.0,149
 DMCC Master Community,dmcc-master-community,2026-04,Apr 2026,137,2476.2,1504.64,3002.5,1698612.0,179
 DMCC Master Community,dmcc-master-community,2026-05,May 2026,87,1430.4,1198.82,1995.2,1363000.0,109
-DMCC Master Community,dmcc-master-community,2026-06,Jun 2026,121,1595.77,1271.81,2160.8,1510000.0,174
+DMCC Master Community,dmcc-master-community,2026-06,Jun 2026,119,1603.46,1283.85,2179.31,1510000.0,174
 DMCC Master Community,dmcc-master-community,2026-07,Jul 2026,99,1586.63,1249.1,2135.62,1600000.0,151
 DMCC Master Community,dmcc-master-community,2026-08,Aug 2026,86,1709.74,1382.9,2095.95,1634006.0,125
 DMCC Master Community,dmcc-master-community,2026-09,Sep 2026,89,1433.47,1138.23,1838.94,1580000.0,167
@@ -1572,7 +1572,7 @@ Silicon Oasis,silicon-oasis,2025-09,Sep 2025,398,1526.96,956.81,1917.6,867000.0,
 Silicon Oasis,silicon-oasis,2025-10,Oct 2025,381,1319.32,998.87,1893.83,909688.0,395
 Silicon Oasis,silicon-oasis,2025-11,Nov 2025,344,1555.43,980.2,1929.38,896000.0,363
 Silicon Oasis,silicon-oasis,2025-12,Dec 2025,230,1348.63,955.77,1885.67,950000.0,248
-Silicon Oasis,silicon-oasis,2026-01,Jan 2026,182,1124.38,910.9,1541.95,1006888.5,204
+Silicon Oasis,silicon-oasis,2026-01,Jan 2026,181,1127.2,912.75,1543.5,1006888.5,204
 Silicon Oasis,silicon-oasis,2026-02,Feb 2026,173,1120.41,914.99,1375.76,960000.0,199
 Silicon Oasis,silicon-oasis,2026-03,Mar 2026,128,1220.91,950.0,1539.92,1289828.0,143
 Silicon Oasis,silicon-oasis,2026-04,Apr 2026,133,1210.38,933.17,1590.37,1164678.0,147
@@ -2147,7 +2147,7 @@ Palm Jumeirah,palm-jumeirah,2025-11,Nov 2025,89,2717.44,2234.21,3832.2,5750000.0
 Palm Jumeirah,palm-jumeirah,2025-12,Dec 2025,99,2818.66,2235.12,3638.86,4438800.0,117
 Palm Jumeirah,palm-jumeirah,2026-01,Jan 2026,61,2619.28,2177.73,3286.0,4400000.0,88
 Palm Jumeirah,palm-jumeirah,2026-02,Feb 2026,86,3009.32,2488.65,3594.19,5075000.0,114
-Palm Jumeirah,palm-jumeirah,2026-03,Mar 2026,45,2432.51,2098.09,3080.14,4900000.0,79
+Palm Jumeirah,palm-jumeirah,2026-03,Mar 2026,45,2432.51,2098.09,3080.14,4900000.0,78
 Palm Jumeirah,palm-jumeirah,2026-04,Apr 2026,39,2329.62,2111.89,2873.31,4410790.0,58
 Palm Jumeirah,palm-jumeirah,2026-05,May 2026,35,2482.49,1998.15,3408.18,4713005.0,47
 Palm Jumeirah,palm-jumeirah,2026-06,Jun 2026,57,2241.1,1992.71,3120.73,3950000.0,69
@@ -2276,7 +2276,7 @@ Liwan1,liwan1,2025-09,Sep 2025,126,1133.43,1028.65,1396.49,843500.0,129
 Liwan1,liwan1,2025-10,Oct 2025,107,1100.0,1000.0,1520.48,980000.0,111
 Liwan1,liwan1,2025-11,Nov 2025,115,1151.86,1027.06,1398.25,905000.0,120
 Liwan1,liwan1,2025-12,Dec 2025,235,1497.96,1366.3,1727.34,850000.0,236
-Liwan1,liwan1,2026-01,Jan 2026,136,1083.68,916.26,1279.89,869700.0,139
+Liwan1,liwan1,2026-01,Jan 2026,135,1090.34,927.1,1281.41,869700.0,139
 Liwan1,liwan1,2026-02,Feb 2026,71,1049.21,831.62,1291.58,895888.5,72
 Liwan1,liwan1,2026-03,Mar 2026,100,1204.84,1041.06,1435.41,985500.0,102
 Liwan1,liwan1,2026-04,Apr 2026,61,958.23,698.25,1203.51,859000.0,62
@@ -2469,16 +2469,16 @@ Dubai Harbour,dubai-harbour,2025-10,Oct 2025,82,3751.05,3328.32,4217.16,5100000.
 Dubai Harbour,dubai-harbour,2025-11,Nov 2025,77,3885.94,3308.77,4521.15,4950000.0,81
 Dubai Harbour,dubai-harbour,2025-12,Dec 2025,100,4197.63,3549.85,4741.46,5112500.0,102
 Dubai Harbour,dubai-harbour,2026-01,Jan 2026,45,3529.3,3230.33,3846.8,4500000.0,63
-Dubai Harbour,dubai-harbour,2026-02,Feb 2026,89,3633.49,3238.9,4164.58,4795960.0,117
-Dubai Harbour,dubai-harbour,2026-03,Mar 2026,33,3868.96,3515.95,4378.01,4685000.0,36
+Dubai Harbour,dubai-harbour,2026-02,Feb 2026,91,3651.08,3240.29,4208.97,4795960.0,117
+Dubai Harbour,dubai-harbour,2026-03,Mar 2026,33,3868.96,3515.95,4378.01,4570000.0,35
 Dubai Harbour,dubai-harbour,2026-04,Apr 2026,38,3657.51,3037.47,4209.63,4870000.0,47
 Dubai Harbour,dubai-harbour,2026-05,May 2026,33,3567.84,3351.03,4015.44,6187944.0,36
-Dubai Harbour,dubai-harbour,2026-06,Jun 2026,30,3562.48,3242.41,3948.11,4200000.0,35
+Dubai Harbour,dubai-harbour,2026-06,Jun 2026,31,3591.73,3249.69,3986.32,4200000.0,35
 Dubai Harbour,dubai-harbour,2026-07,Jul 2026,35,3589.04,3150.19,4042.62,4156888.0,39
 Dubai Harbour,dubai-harbour,2026-08,Aug 2026,22,3498.82,3170.74,3949.21,4188888.0,23
 Dubai Harbour,dubai-harbour,2026-09,Sep 2026,25,2983.24,2781.72,3706.76,3000000.0,25
 Dubai Harbour,dubai-harbour,2026-10,Oct 2026,33,3270.25,2987.24,3864.33,3887500.0,36
-Dubai Harbour,dubai-harbour,2026-11,Nov 2026,37,3321.77,2765.72,3999.99,3970000.0,43
+Dubai Harbour,dubai-harbour,2026-11,Nov 2026,38,3388.4,2789.37,4030.73,3970000.0,43
 City Walk,city-walk,2021-12,Dec 2021,8,1833.03,1705.19,1910.49,3330000.0,8
 City Walk,city-walk,2022-01,Jan 2022,5,1651.95,1633.65,1891.81,3330000.0,5
 City Walk,city-walk,2022-02,Feb 2022,11,1859.67,1725.97,1913.19,2725000.0,10
@@ -2611,7 +2611,7 @@ Living Legends,living-legends,2025-11,Nov 2025,36,1098.85,1006.47,1196.77,119750
 Living Legends,living-legends,2025-12,Dec 2025,45,1100.0,1068.61,1193.14,955962.0,57
 Living Legends,living-legends,2026-01,Jan 2026,30,1120.8,1073.46,1198.06,1600000.0,35
 Living Legends,living-legends,2026-02,Feb 2026,25,1151.19,1099.62,1187.32,4725000.0,59
-Living Legends,living-legends,2026-03,Mar 2026,22,1140.21,1053.64,1211.17,2115000.0,35
+Living Legends,living-legends,2026-03,Mar 2026,21,1155.37,1059.75,1220.02,2115000.0,35
 Living Legends,living-legends,2026-04,Apr 2026,27,1182.88,1086.18,1219.86,2094500.0,42
 Living Legends,living-legends,2026-05,May 2026,13,1100.0,864.7,1118.29,1647500.0,20
 Living Legends,living-legends,2026-06,Jun 2026,14,1154.88,1101.99,1195.06,1550000.0,19
@@ -2880,7 +2880,7 @@ Dubai Water Canal,dubai-water-canal,2025-12,Dec 2025,74,3254.69,2988.76,3597.35,
 Dubai Water Canal,dubai-water-canal,2026-01,Jan 2026,34,3060.78,2771.86,3328.19,2403690.5,34
 Dubai Water Canal,dubai-water-canal,2026-02,Feb 2026,58,3481.48,3098.75,3862.86,4802602.5,54
 Dubai Water Canal,dubai-water-canal,2026-03,Mar 2026,71,2858.25,2280.57,3229.89,2860000.0,67
-Dubai Water Canal,dubai-water-canal,2026-04,Apr 2026,52,3326.37,2684.47,3655.92,3054000.0,43
+Dubai Water Canal,dubai-water-canal,2026-04,Apr 2026,53,3334.81,2684.48,3781.16,3054000.0,43
 Dubai Water Canal,dubai-water-canal,2026-05,May 2026,26,2926.33,2581.98,3123.38,3264000.0,23
 Dubai Water Canal,dubai-water-canal,2026-06,Jun 2026,32,2995.2,2665.05,3493.13,2617490.0,29
 Dubai Water Canal,dubai-water-canal,2026-07,Jul 2026,36,3001.2,2748.38,3296.0,3417976.0,42
@@ -4556,7 +4556,7 @@ Dubai International Financial Center,dubai-international-financial-center,2025-1
 Dubai International Financial Center,dubai-international-financial-center,2026-01,Jan 2026,2,,,,,2
 Dubai International Financial Center,dubai-international-financial-center,2026-02,Feb 2026,12,3747.49,3720.91,3969.61,4440000.0,12
 Dubai International Financial Center,dubai-international-financial-center,2026-03,Mar 2026,6,3652.16,3539.71,3705.36,5489584.0,6
-Dubai International Financial Center,dubai-international-financial-center,2026-04,Apr 2026,10,4448.46,3971.25,4477.24,7325000.0,5
+Dubai International Financial Center,dubai-international-financial-center,2026-04,Apr 2026,11,4456.2,4126.78,4571.87,7325000.0,5
 Dubai International Financial Center,dubai-international-financial-center,2026-05,May 2026,5,3716.51,3706.85,3745.08,3880000.0,5
 Dubai International Financial Center,dubai-international-financial-center,2026-06,Jun 2026,7,3687.77,3553.9,3706.54,3857500.0,6
 Dubai International Financial Center,dubai-international-financial-center,2026-07,Jul 2026,3,,,,,3
