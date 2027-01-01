@@ -166,22 +166,22 @@
     "status": "ok"
   },
   "holiday_homes": {
-    "last_ok_at": "2027-01-01T10:02:53+00:00",
-    "last_run_at": "2027-01-01T10:02:53+00:00",
+    "last_ok_at": "2027-01-01T18:25:44+00:00",
+    "last_run_at": "2027-01-01T18:25:44+00:00",
     "list_at": "2027-01-01T09:57:46+00:00",
     "listed": 252,
-    "priced": 78,
+    "priced": 79,
     "state": "ok",
     "status": "ok"
   },
   "hotel_prices": {
-    "hotels": 400,
-    "last_ok_at": "2027-01-01T09:57:34+00:00",
-    "last_run_at": "2027-01-01T09:57:34+00:00",
+    "hotels": 401,
+    "last_ok_at": "2027-01-01T18:20:15+00:00",
+    "last_run_at": "2027-01-01T18:20:15+00:00",
     "list_at": "2027-01-01T09:53:49+00:00",
     "listed": 2632,
     "matched": 528,
-    "priced": 400,
+    "priced": 401,
     "state": "ok",
     "status": "ok"
   },
@@ -204,15 +204,15 @@
     "via": "mirror"
   },
   "serp_stays": {
-    "homes": 307,
+    "homes": 324,
     "hotels": 9,
-    "last_ok_at": "2027-01-01T10:02:56+00:00",
-    "last_run_at": "2027-01-01T10:02:56+00:00",
-    "last_try_at": "2027-01-01T10:02:53+00:00",
+    "last_ok_at": "2027-01-01T18:25:47+00:00",
+    "last_run_at": "2027-01-01T18:25:47+00:00",
+    "last_try_at": "2027-01-01T18:25:44+00:00",
     "month": "2027-01",
-    "rot": 15,
+    "rot": 16,
     "state": "ok",
     "status": "ok",
-    "used": 2
+    "used": 4
   }
 }
